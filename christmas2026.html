@@ -1811,9 +1811,10 @@ function hsRenderControls() {
     ? `<div class="row-btns"><button class="btn" onclick="hostSleighSet('warmup', 0, ${s.take + 1}, true, 0, 0)">Next hot take (${s.take + 1} of ${takes})</button><button class="btn ghost" onclick="${write1}">Skip to round 1</button></div>`
     : `<button class="btn" onclick="${write1}">Start round 1</button>`;
   else if (s.phase === 'writing') html = `<div class="row-btns"><button class="btn" onclick="hostSleighSet('voting', ${s.round}, null, null, ${VOTE_SECONDS}, 0)">Close writing and start voting</button>${extend}</div>`;
-  else if (s.phase === 'voting') html = `<div class="row-btns"><button class="btn" onclick="hostSleighSet('reveal', ${s.round}, null, null, 0, 0)">Close voting and start the reveal</button>${extend}</div>`;
+  else if (s.phase === 'voting') html = `<div class="row-btns"><button class="btn" onclick="hostSleighStartReveal(${s.round})">Close voting and start the reveal</button>${extend}</div>`;
   else if (s.phase === 'reveal' && s.reveal_step < entries.length) {
-    html = `<button class="btn" onclick="hostSleighSet('reveal', ${s.round}, null, null, 0, ${s.reveal_step + 1})">Reveal the next answer (${s.reveal_step + 1} of ${entries.length})</button>`;
+    html = `<button class="btn" onclick="hostSleighSet('reveal', ${s.round}, null, null, 0, ${s.reveal_step + 1})">Reveal the next answer (${s.reveal_step + 1} of ${entries.length})</button>
+      <p class="small" style="margin:0.75rem 0 0;">Each click shows one more answer on the shared screen, counting down to #1. Read each one aloud.</p>`;
   } else if (s.phase === 'reveal') {
     if (s.round < SLEIGH_ROUNDS) html = `<button class="btn" onclick="hostSleighSet('writing', ${s.round + 1}, null, null, ${WRITE_SECONDS}, 0)">Start round ${s.round + 1}</button>`;
     else if (s.round === SLEIGH_ROUNDS) html = `<button class="btn" onclick="hostSleighSet('writing', ${SLEIGH_FINALE}, null, null, ${WRITE_SECONDS}, 0)">Start the finale</button>`;
@@ -1859,6 +1860,16 @@ async function hostSleighSet(phase, round, take, takeOpen, seconds, step) {
   if (error) { console.error(error); $('hs-error').textContent = "That didn't go through. Try again."; HS.controlsKey = null; }
   else if (H.tv !== 'sleigh') await sb.rpc('host_set_tv', { pass: H.pass, p_screen: 'sleigh' });   // moving the game forward puts it on the shared screen
   await hRefresh();
+}
+// Shows "The votes are in" for a moment, then the first answer, so the reveal never waits on a second click.
+async function hostSleighStartReveal(round) {
+  await hostSleighSet('reveal', round, null, null, 0, 0);
+  if (!HS.state || HS.state.phase !== 'reveal' || HS.state.round !== round) return;
+  if (!revealEntries(HS.results, round).length) return;   // no answers this round
+  document.querySelectorAll('#hs-controls button').forEach(b => b.disabled = true);
+  setTimeout(() => {
+    if (HS.state && HS.state.phase === 'reveal' && HS.state.round === round && HS.state.reveal_step === 0) hostSleighSet('reveal', round, null, null, 0, 1);
+  }, 3000);
 }
 async function hostSleighExtend() {
   const { error } = await sb.rpc('host_sleigh_extend', { pass: H.pass, p_seconds: EXTEND_SECONDS });
