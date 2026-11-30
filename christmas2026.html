@@ -459,6 +459,22 @@
       <p class="live" id="h-live">Connecting live updates...</p>
     </section>
 
+    <section class="panel" id="h-test" style="display:none; margin-top:1rem;">
+      <h3 class="panel-title">Test players</h3>
+      <p class="small center" style="margin:0 0 1rem;">This panel only shows because the link ends in <code>&amp;test</code>. Add pretend players, then let them guess, write, and vote alongside you.</p>
+      <div class="row-btns" style="align-items:center;">
+        <label for="h-test-n">Total test players</label>
+        <input id="h-test-n" class="field" type="number" min="1" max="60" value="20" style="width:5.5rem; padding:0.5rem 0.75rem;">
+        <button class="btn ghost" onclick="hostTestAdd()">Add test players</button>
+      </div>
+      <div class="row-btns" style="align-items:center; margin-top:1rem;">
+        <button class="btn" onclick="hostTestStep(false)">Make test players act now</button>
+        <label><input type="checkbox" id="h-test-auto"> Act on their own every few seconds</label>
+      </div>
+      <p class="small center" id="h-test-msg" style="margin:0.75rem 0 0;"></p>
+      <div class="resets" style="margin-top:0.75rem;"><button onclick="hostTestRemove()">Remove test players</button></div>
+    </section>
+
     <p class="small center" style="margin:1.25rem 0 0.4rem;">Controls for</p>
     <div class="host-tabs" role="group" aria-label="Controls for">
       <button id="h-tab-price" onclick="hostTab('price')">The Price is Nice</button>
@@ -1036,6 +1052,7 @@ async function hostStart() {
   $('h-tab-sleigh').setAttribute('aria-pressed', String(tab === 'sleigh'));
   $('h-price').style.display = tab === 'price' ? 'block' : 'none';
   $('h-sleigh').style.display = tab === 'sleigh' ? 'block' : 'none';
+  $('h-test').style.display = IS_TEST ? 'block' : 'none';
   $('h-tv-url').textContent = (location.origin + location.pathname).replace(/^https?:\/\//, '') + '?tv';
   const { data, error } = await sb.rpc('host_prices', { pass: H.pass });
   if (error) console.error(error);
@@ -1049,6 +1066,7 @@ async function hostStart() {
     ch.on('postgres_changes', { event: '*', schema: 'public', table: t }, () => { clearTimeout(H.timer); H.timer = setTimeout(hRefresh, 300); }));
   ch.subscribe(status => { H.live = status === 'SUBSCRIBED'; hRenderLive(); if (H.live) hRefresh(); });
   setInterval(hsRenderTimer, 1000);
+  if (IS_TEST) setInterval(() => { if ($('h-test-auto').checked && !document.hidden) hostTestStep(true); }, 5000);
   setInterval(() => { if (!document.hidden) hRefresh(); }, 4000);   // backup refresh
   setTimeout(() => { if (H.live === null) { H.live = false; hRenderLive(); } }, 8000);
   hRefresh();
@@ -1861,6 +1879,34 @@ async function hostSleighSet(phase, round, take, takeOpen, seconds, step) {
   else if (H.tv !== 'sleigh') await sb.rpc('host_set_tv', { pass: H.pass, p_screen: 'sleigh' });   // moving the game forward puts it on the shared screen
   await hRefresh();
 }
+// ----- Test players (host page with ?host&test) -----
+const IS_TEST = params.has('test');
+async function hostTestAdd() {
+  const n = Math.max(1, Math.min(60, Number($('h-test-n').value) || 20));
+  const { data, error } = await sb.rpc('host_test_add', { pass: H.pass, p_count: n });
+  $('h-test-msg').textContent = error ? "Couldn't add test players. Run the latest supabase-setup.sql, then try again." : data ? `Added ${plural(data, 'test player')}.` : `You already have ${n} or more test players.`;
+  if (error) console.error(error);
+  await hRefresh();
+}
+let testBusy = false;
+async function hostTestStep(quiet) {
+  if (testBusy) return;
+  testBusy = true;
+  try {
+    const { data, error } = await sb.rpc('host_test_step', { pass: H.pass });
+    if (error) { console.error(error); $('h-test-msg').textContent = "Test players couldn't act. Run the latest supabase-setup.sql, then try again."; return; }
+    if (!quiet || !/^Nothing/.test(data)) $('h-test-msg').textContent = data;
+    await hRefresh();
+  } finally { testBusy = false; }
+}
+async function hostTestRemove() {
+  if (!confirm('Remove all test players, with their guesses, answers, and votes?')) return;
+  const { data, error } = await sb.rpc('host_test_remove', { pass: H.pass });
+  $('h-test-msg').textContent = error ? "That didn't go through. Try again." : `Removed ${plural(data || 0, 'test player')}.`;
+  if (error) console.error(error);
+  await hRefresh();
+}
+
 // Shows "The votes are in" for a moment, then the first answer, so the reveal never waits on a second click.
 async function hostSleighStartReveal(round) {
   await hostSleighSet('reveal', round, null, null, 0, 0);
