@@ -285,6 +285,31 @@
   .host-tabs button[aria-pressed="true"] { background: var(--navy); color: var(--on-navy); }
   .row-btns { display: flex; flex-wrap: wrap; gap: 0.75rem; justify-content: center; }
 
+  /* ---------- Real or Fake ---------- */
+  .rof-ph { width: 100%; height: 100%; min-height: 8rem; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.4rem; color: var(--muted); font-size: 0.85rem; }
+  .rof-ph .flag { font-size: 4rem; line-height: 1; }
+  .game-card .pic.rof-pic { display: flex; align-items: center; justify-content: center; }
+  .rof-country { text-align: center; font-family: var(--display); font-weight: 600; font-size: 1.35rem; color: var(--navy); margin: 0 0 0.4rem; }
+  .rof-statement { text-align: center; font-weight: 600; font-size: 1.15rem; line-height: 1.4; margin: 0 0 0.5rem; }
+  .stamp { display: inline-block; font-family: var(--display); font-weight: 700; letter-spacing: 0.08em; border: 3px solid currentColor; border-radius: 10px; padding: 0.05em 0.6em; transform: rotate(-4deg); }
+  .stamp.real { color: var(--steel); }
+  .stamp.fake { color: var(--alert); }
+  .rof-result { text-align: center; margin-top: 1rem; }
+  .rof-result .stamp { font-size: 2rem; margin: 0.25rem 0 0.75rem; }
+  body.tv .stamp.real { color: #9CC9E8; }
+  body.tv .stamp.fake { color: #F0A7B3; }
+  .tv-rof { display: grid; grid-template-columns: 22em 1fr; gap: 3em; align-items: center; flex: 1; min-height: 0; }
+  .tv-rof .art { width: 22em; height: 18em; }
+  .tv-rof .rof-ph .flag { font-size: 7em; }
+  .tv-rof .rof-ph { font-size: 1.1em; }
+  .tv-rof-country { font-family: var(--display); font-weight: 600; font-size: 2.6em; line-height: 1.1; color: #F4F7FB; margin: 0 0 0.3em; }
+  .tv-rof-statement { font-weight: 700; font-size: 2.6em; line-height: 1.2; color: #F4F7FB; margin: 0; max-width: 20em; }
+  .tv-stamp { font-size: 4.5em; margin: 0.35em 0 0.15em; }
+  .tv-rof-flags { display: grid; grid-template-columns: repeat(3, 8em); gap: 1em; }
+  .tv-rof-flags .art { height: 7em; padding: 0.4em; }
+  .tv-rof-flags .rof-ph .flag { font-size: 3.6em; }
+  .tv-rof-flags .rof-ph span:last-child { display: none; }
+
   @media (max-width: 420px) { .guess-amount { font-size: 2.2rem; } .gift-name { font-size: 1.3rem; } }
 </style>
 </head>
@@ -314,6 +339,10 @@
       <button class="game-card" onclick="openSleigh()">
         <img class="pic photo" id="menu-sleigh-pic" alt="">
         <span class="gc"><span class="gc-title">Sleighed Customer Success</span><span class="gc-text">Write the office's hottest takes, then vote for the best ones.</span></span>
+      </button>
+      <button class="game-card" onclick="openRof()">
+        <span class="pic rof-pic" id="menu-rof-pic"></span>
+        <span class="gc"><span class="gc-title">Real or Fake?</span><span class="gc-text">Spot which Christmas traditions from around the world are real, and which ones we made up.</span></span>
       </button>
     </div>
     <p class="small center" style="margin-top:1rem;">The host will tell you which game is up.</p>
@@ -379,6 +408,44 @@
       <p class="line" id="s-final-me" style="margin-top:0.75rem;"></p>
       <div id="s-final-top" style="margin-top:1rem; text-align:left;"></div>
       <p class="small">Merry Christmas from Sleighed Customer Success!</p>
+    </div>
+  </section>
+
+  <section id="r-game" style="display:none;">
+    <button class="linkish back" onclick="showMenu()">← All games</button>
+    <header class="masthead" style="padding-top:0.25rem;">
+      <span class="flake" aria-hidden="true">❄</span>
+      <h1>Real or Fake?</h1>
+      <p>Christmas traditions from around the world. Some are real, and some we made up.</p>
+    </header>
+    <p class="whoami">Playing as <strong id="r-me"></strong></p>
+
+    <div id="r-offline" class="panel center" style="display:none;"><p style="margin:0;">This game isn't set up in the database yet. The host needs to run the latest supabase-setup.sql.</p></div>
+
+    <div id="r-lobby" class="panel soft center waiting" style="display:none;">
+      <span class="flake" aria-hidden="true">❄</span>
+      <p style="margin:0.5rem 0 0;">Waiting for the host to show the first tradition.</p>
+      <p class="small" style="margin:0.5rem 0 0;">Keep this page open. It updates on its own.</p>
+    </div>
+
+    <div id="r-play" class="panel" style="display:none;">
+      <p class="day-label" id="r-num"></p>
+      <div class="art card-art" id="r-art"></div>
+      <h2 class="rof-country" id="r-country"></h2>
+      <p class="rof-statement" id="r-statement"></p>
+      <div class="agree-row">
+        <button id="r-real" aria-pressed="false" onclick="rVote(true)">Real</button>
+        <button id="r-fake" aria-pressed="false" onclick="rVote(false)">Fake</button>
+      </div>
+      <p class="small center" id="r-note"></p>
+      <div id="r-result"></div>
+      <p class="error" id="r-error"></p>
+    </div>
+
+    <div id="r-final" class="panel center" style="display:none;">
+      <h2 style="font-size:1.6rem; color:var(--navy);">That's every tradition</h2>
+      <p class="line" id="r-final-me" style="margin-top:0.75rem;"></p>
+      <div id="r-final-top" style="margin-top:1rem; text-align:left;"></div>
     </div>
   </section>
 
@@ -479,6 +546,7 @@
     <div class="host-tabs" role="group" aria-label="Controls for">
       <button id="h-tab-price" onclick="hostTab('price')">The Price is Nice</button>
       <button id="h-tab-sleigh" onclick="hostTab('sleigh')">Sleighed Customer Success</button>
+      <button id="h-tab-rof" onclick="hostTab('rof')">Real or Fake</button>
     </div>
 
   <div id="h-price">
@@ -502,7 +570,7 @@
 
     <div class="resets">
       <button onclick="hostReset()">Restart The Price is Nice (keeps players)</button>
-      <button onclick="hostResetAll()">Remove all players and scores in both games</button>
+      <button onclick="hostResetAll()">Remove all players and scores in every game</button>
     </div>
   </div>
   <div id="h-sleigh" style="display:none;">
@@ -526,6 +594,19 @@
       <button onclick="hostSleighReset()">Restart Sleighed Customer Success (keeps players)</button>
     </div>
   </div>
+  <div id="h-rof" style="display:none;">
+    <p class="status" id="hr-status"></p>
+    <section class="panel soft controls" id="hr-controls"></section>
+    <p class="error" id="hr-error"></p>
+    <section class="panel">
+      <h3 class="panel-title">Real or Fake standings</h3>
+      <div id="hr-standings"></div>
+    </section>
+    <div class="resets">
+      <button onclick="hostRofReset()">Restart Real or Fake (keeps players)</button>
+    </div>
+  </div>
+
   </div>
 </main>
 
@@ -542,7 +623,7 @@
       <div class="tv-welcome">
         <div>
           <h1 class="tv-title">Holiday Games</h1>
-          <p class="tv-lede">Open the link in the Teams chat and enter your name. Up first: The Price is Nice. Then: Sleighed Customer Success.</p>
+          <p class="tv-lede">Open the link in the Teams chat and enter your name. Tonight: The Price is Nice, Sleighed Customer Success, and Real or Fake.</p>
           <p class="tv-url" id="tv-url"></p>
           <p class="tv-count" id="tv-count"></p>
           <div class="tv-chips" id="tv-players"></div>
@@ -579,6 +660,7 @@
     </section>
 
     <section class="tv-screen" id="tv-sleigh"></section>
+    <section class="tv-screen" id="tv-rof"></section>
 
     <div class="reaction" id="tv-reaction" aria-live="polite">
       <div class="art" id="tv-r-art"></div>
@@ -779,13 +861,13 @@ function guestBoot() {
   if (!player) {
     $('g-mast').style.display = 'block';
     $('g-title').textContent = 'Holiday Games';
-    $('g-sub').textContent = 'Two games from Scaled Customer Success. Start by telling us your name.';
+    $('g-sub').textContent = 'Three games from Scaled Customer Success. Start by telling us your name.';
     $('g-name').style.display = 'block';
-    ['g-menu', 'g-game', 's-game'].forEach(id => $(id).style.display = 'none');
+    ['g-menu', 'g-game', 's-game', 'r-game'].forEach(id => $(id).style.display = 'none');
     return;
   }
   const last = loadJSON(VIEW_KEY);   // a refresh returns you to the game you were playing
-  if (last === 'price') openPrice(); else if (last === 'sleigh') openSleigh(); else showMenu();
+  if (last === 'price') openPrice(); else if (last === 'sleigh') openSleigh(); else if (last === 'rof') openRof(); else showMenu();
 }
 function saveName() {
   const input = $('g-name-input');
@@ -801,7 +883,7 @@ function changeName() {
   $('g-name-input').value = player ? player.name : '';
   $('g-mast').style.display = 'block';
   $('g-name').style.display = 'block';
-  ['g-menu', 'g-game', 's-game'].forEach(id => $(id).style.display = 'none');
+  ['g-menu', 'g-game', 's-game', 'r-game'].forEach(id => $(id).style.display = 'none');
 }
 $('g-name-input').addEventListener('keydown', e => { if (e.key === 'Enter') saveName(); });
 
@@ -1048,10 +1130,10 @@ async function hostStart() {
   let tab = 'price';
   try { tab = sessionStorage.getItem('holiday_games_host_tab') || 'price'; } catch (e) {}
   H.tab = tab;
-  $('h-tab-price').setAttribute('aria-pressed', String(tab === 'price'));
-  $('h-tab-sleigh').setAttribute('aria-pressed', String(tab === 'sleigh'));
-  $('h-price').style.display = tab === 'price' ? 'block' : 'none';
-  $('h-sleigh').style.display = tab === 'sleigh' ? 'block' : 'none';
+  ['price', 'sleigh', 'rof'].forEach(t => {
+    $('h-tab-' + t).setAttribute('aria-pressed', String(tab === t));
+    $('h-' + t).style.display = tab === t ? 'block' : 'none';
+  });
   $('h-test').style.display = IS_TEST ? 'block' : 'none';
   $('h-tv-url').textContent = (location.origin + location.pathname).replace(/^https?:\/\//, '') + '?tv';
   const { data, error } = await sb.rpc('host_prices', { pass: H.pass });
@@ -1062,7 +1144,7 @@ async function hostStart() {
   if (H.started) { hRefresh(); return; }
   H.started = true;
   const ch = sb.channel('host');
-  ['price_state', 'guesses', 'price_reveals', 'players', 'tv_state', 'sleigh_state', 'sleigh_results', 'sleigh_take_votes'].forEach(t =>
+  ['price_state', 'guesses', 'price_reveals', 'players', 'tv_state', 'sleigh_state', 'sleigh_results', 'sleigh_take_votes', 'rof_state', 'rof_votes', 'rof_reveals'].forEach(t =>
     ch.on('postgres_changes', { event: '*', schema: 'public', table: t }, () => { clearTimeout(H.timer); H.timer = setTimeout(hRefresh, 300); }));
   ch.subscribe(status => { H.live = status === 'SUBSCRIBED'; hRenderLive(); if (H.live) hRefresh(); });
   setInterval(hsRenderTimer, 1000);
@@ -1093,9 +1175,11 @@ async function hRefresh() {
   hRender();
   await hsRefresh();
   hsRender();
+  await hrRefresh();
+  hrRender();
 }
 function hRenderTv() {
-  const opts = [['welcome', 'Welcome and link'], ['price', 'The Price is Nice'], ['standings', 'Price standings'], ['sleigh', 'Sleighed Customer Success'], ['nicelist', 'The Nice List']];
+  const opts = [['welcome', 'Welcome and link'], ['price', 'The Price is Nice'], ['standings', 'Price standings'], ['sleigh', 'Sleighed Customer Success'], ['nicelist', 'The Nice List'], ['rof', 'Real or Fake']];
   $('h-tv').innerHTML = opts.map(([id, label]) => `<button aria-pressed="${H.tv === id}" onclick="hostSetTv('${id}')">${label}</button>`).join('');
 }
 function hRender() {
@@ -1203,7 +1287,7 @@ async function hostResetAll() {
 // =====================================================================
 //  SHARED SCREEN  (?tv)
 // =====================================================================
-const T = { data: null, timer: null, lastItem: null, animated: null, prev: null, pending: null, reactTimer: null, markerDelay: 0, sKey: null };
+const T = { data: null, timer: null, lastItem: null, animated: null, prev: null, pending: null, reactTimer: null, markerDelay: 0, sKey: null, rKey: null };
 function tShow(id) { document.querySelectorAll('.tv-screen').forEach(s => s.classList.toggle('on', s.id === id)); }
 
 function tvBoot() {
@@ -1215,7 +1299,7 @@ function tvBoot() {
   $('tv-card').src = WELCOME_CARD;
   makeSnow();
   const ch = sb.channel('tv');
-  ['tv_state', 'price_state', 'guesses', 'price_reveals', 'players', 'sleigh_state', 'sleigh_results', 'sleigh_take_votes'].forEach(t =>
+  ['tv_state', 'price_state', 'guesses', 'price_reveals', 'players', 'sleigh_state', 'sleigh_results', 'sleigh_take_votes', 'rof_state', 'rof_votes', 'rof_reveals'].forEach(t =>
     ch.on('postgres_changes', { event: '*', schema: 'public', table: t }, () => { clearTimeout(T.timer); T.timer = setTimeout(tRefresh, 300); }));
   setInterval(tSleighLive, 1000);
   ch.subscribe(status => { if (status === 'SUBSCRIBED') tRefresh(); });
@@ -1252,7 +1336,8 @@ async function tRefresh() {
   ]);
   const screen = (ts.data && ts.data.screen) || 'welcome';
   const sleigh = (screen === 'sleigh' || screen === 'nicelist') ? await tSleighFetch() : null;
-  tBanner([ts, ps, gs, rv, pl].filter(r => r.error).map(r => r.error).concat(sleigh ? sleigh.errors : []));
+  const rof = screen === 'rof' ? await tRofFetch() : null;
+  tBanner([ts, ps, gs, rv, pl].filter(r => r.error).map(r => r.error).concat(sleigh ? sleigh.errors : [], rof ? rof.errors : []));
   if (ps.error) return;
   // Show the reaction only when we watched guessing turn into a reveal, not after a reload.
   const prev = T.prev, cur = ps.data;
@@ -1261,6 +1346,7 @@ async function tRefresh() {
   T.data = {
     screen,
     sleigh,
+    rof,
     price: cur,
     guesses: withNames(gs.data),
     reveals: rv.data || [],
@@ -1273,8 +1359,10 @@ function tRender() {
   if (!d) return;
   if (d.screen === 'price') { tShow('tv-price'); tRenderPrice(d); return; }
   tHideReaction();
-  if (d.screen === 'sleigh' || d.screen === 'nicelist') { tShow('tv-sleigh'); tRenderSleigh(d); return; }
+  if (d.screen === 'sleigh' || d.screen === 'nicelist') { T.rKey = null; tShow('tv-sleigh'); tRenderSleigh(d); return; }
   T.sKey = null;
+  if (d.screen === 'rof') { tShow('tv-rof'); tRenderRof(d); return; }
+  T.rKey = null;
   if (d.screen === 'standings') { tShow('tv-standings'); tRenderStandings(d); return; }
   tShow('tv-welcome');
   const n = d.players.length;
@@ -1431,9 +1519,13 @@ const WRITE_SECONDS = 90;
 const VOTE_SECONDS = 75;
 const EXTEND_SECONDS = 30;
 
-let SL_STATIC = null;
+let SL_STATIC = null, SL_STATIC_AT = 0;
+// Prompts and hot takes are re-read every 15 seconds, so an edit in Supabase reaches
+// every open screen without anyone reloading.
 function sleighStatic() {
+  if (SL_STATIC && Date.now() - SL_STATIC_AT > 15000) SL_STATIC = null;
   if (!SL_STATIC) {
+    SL_STATIC_AT = Date.now();
     SL_STATIC = Promise.all([sb.from('sleigh_prompts').select('*'), sb.from('sleigh_takes').select('*')]).then(([p, t]) => {
       if (p.error || t.error) { SL_STATIC = null; return { prompts: [], takes: [], error: p.error || t.error }; }
       return { prompts: p.data || [], takes: (t.data || []).sort((a, b) => a.idx - b.idx) };
@@ -1493,7 +1585,7 @@ function showMenu() {
   saveJSON(VIEW_KEY, 'menu');
   $('g-mast').style.display = 'block';
   $('g-title').textContent = 'Holiday Games';
-  $('g-sub').textContent = 'Two games from Scaled Customer Success. Pick the one the host has on screen.';
+  $('g-sub').textContent = 'Three games from Scaled Customer Success. Pick the one the host has on screen.';
   $('g-game').style.display = 'none';
   $('s-game').style.display = 'none';
   $('g-name').style.display = 'none';
@@ -1501,6 +1593,8 @@ function showMenu() {
   $('g-me-menu').textContent = player ? player.name : '';
   $('menu-price-pic').src = ART.day1;
   $('menu-sleigh-pic').src = SLEIGH_CARD;
+  $('menu-rof-pic').innerHTML = `<span class="rof-ph"><span class="flag">🌍</span></span>`;
+  $('r-game').style.display = 'none';
   window.scrollTo(0, 0);
 }
 function openPrice() {
@@ -1510,6 +1604,7 @@ function openPrice() {
   $('g-sub').textContent = 'Guess what each gift from "The Twelve Days of Christmas" costs today. The closer you are, the more points you get.';
   $('g-menu').style.display = 'none';
   $('s-game').style.display = 'none';
+  $('r-game').style.display = 'none';
   $('g-game').style.display = 'block';
   $('g-me').textContent = player.name;
   window.scrollTo(0, 0);
@@ -1520,6 +1615,7 @@ function openSleigh() {
   $('g-mast').style.display = 'none';
   $('g-menu').style.display = 'none';
   $('g-game').style.display = 'none';
+  $('r-game').style.display = 'none';
   $('s-game').style.display = 'block';
   $('s-hero').src = SLEIGH_CARD;
   $('s-me').textContent = player.name;
@@ -1757,10 +1853,10 @@ const HS = { state: null, st: null, counts: null, answers: [], results: [], take
 function hostTab(tab) {
   H.tab = tab;
   try { sessionStorage.setItem('holiday_games_host_tab', tab); } catch (e) {}
-  $('h-tab-price').setAttribute('aria-pressed', String(tab === 'price'));
-  $('h-tab-sleigh').setAttribute('aria-pressed', String(tab === 'sleigh'));
-  $('h-price').style.display = tab === 'price' ? 'block' : 'none';
-  $('h-sleigh').style.display = tab === 'sleigh' ? 'block' : 'none';
+  ['price', 'sleigh', 'rof'].forEach(t => {
+    $('h-tab-' + t).setAttribute('aria-pressed', String(tab === t));
+    $('h-' + t).style.display = tab === t ? 'block' : 'none';
+  });
   if (tab === 'sleigh') hRefresh();
 }
 async function hsRefresh() {
@@ -1952,7 +2048,10 @@ async function tSleighFetch() {
 }
 function tSleighKey(d) {
   const z = d.sleigh, s = z.state;
-  return [d.screen, s.phase, s.round, s.take, s.take_open, s.reveal_step, z.results.length,
+  const words = z.st.prompts.map(p => p.round + p.side + p.prompt).join('') + z.st.takes.map(t => t.statement).join('');
+  let hash = 0;
+  for (let i = 0; i < words.length; i++) hash = (hash * 31 + words.charCodeAt(i)) | 0;
+  return [hash, d.screen, s.phase, s.round, s.take, s.take_open, s.reveal_step, z.results.length,
     s.phase === 'lobby' || d.screen === 'nicelist' || s.phase === 'final' ? d.players.map(p => p.name).join(',') : '',
     d.screen === 'nicelist' || s.phase === 'final' ? z.takeVotes.length : ''].join('|');
 }
@@ -2039,6 +2138,282 @@ function tSleighAnimate() {
   document.querySelectorAll('#tv-sleigh .tv-bars .bar span').forEach(b => gsap.from(b, { width: 0, duration: 1, ease: 'power2.out' }));
   const big = document.querySelector('#tv-sleigh .tv-statement, #tv-sleigh .tv-title');
   if (big && !last) gsap.fromTo(big, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.45 });
+}
+
+// =====================================================================
+//  REAL OR FAKE
+// =====================================================================
+// Paste each tradition's image here as a data URI or a URL in quotes. Empty ones show the flag as a placeholder.
+const ROF_ART = { 1: '', 2: '', 3: '', 4: '', 5: '', 6: '', 7: '', 8: '', 9: '', 10: '', 11: '', 12: '' };
+const ROF_POINTS = 100;
+
+let RF_STATIC = null, RF_STATIC_AT = 0;
+function rofStatic() {
+  if (RF_STATIC && Date.now() - RF_STATIC_AT > 15000) RF_STATIC = null;   // picks up edits made in Supabase
+  if (!RF_STATIC) {
+    RF_STATIC_AT = Date.now();
+    RF_STATIC = sb.from('rof_items').select('*').then(r => {
+      if (r.error) { RF_STATIC = null; return { items: [], error: r.error }; }
+      return { items: (r.data || []).sort((a, b) => a.idx - b.idx) };
+    });
+  }
+  return RF_STATIC;
+}
+function rofArt(item) {
+  const src = item && ROF_ART[item.idx];
+  return src ? `<img src="${src}" alt="${escapeHtml(item.statement)}">`
+    : `<div class="rof-ph"><span class="flag">${item ? item.flag : '🌍'}</span><span>Image coming soon</span></div>`;
+}
+function rofStandings(players, votes, reveals) {
+  const answer = {};
+  (reveals || []).forEach(r => answer[r.idx] = r.is_real);
+  const by = {};
+  (players || []).forEach(p => by[p.id] = { id: p.id, name: p.name, pts: 0 });
+  (votes || []).forEach(v => { if (answer[v.idx] !== undefined && v.is_real === answer[v.idx] && by[v.player_id]) by[v.player_id].pts += ROF_POINTS; });
+  return Object.values(by).sort((a, b) => b.pts - a.pts);
+}
+function rofRight(votes, reveal) {
+  const n = votes.length, right = votes.filter(v => v.is_real === reveal.is_real).length;
+  return { n, right, pct: n ? Math.round(right / n * 100) : 0 };
+}
+
+// ----- Guest -----
+function openRof() {
+  saveJSON(VIEW_KEY, 'rof');
+  $('g-mast').style.display = 'none';
+  ['g-menu', 'g-game', 's-game', 'g-name'].forEach(id => $(id).style.display = 'none');
+  $('r-game').style.display = 'block';
+  $('r-me').textContent = player.name;
+  window.scrollTo(0, 0);
+  rStart();
+}
+const R = { started: false, st: null, state: null, votes: [], reveals: [], mine: [], allVotes: [], players: [], busy: false, timer: null };
+const R_SECTIONS = ['r-offline', 'r-lobby', 'r-play', 'r-final'];
+function rShow(id) { R_SECTIONS.forEach(s => $(s).style.display = s === id ? 'block' : 'none'); }
+async function rStart() {
+  if (!sb) { rShow('r-offline'); return; }
+  if (R.started) { rRefresh(); return; }
+  R.started = true;
+  rShow('r-lobby');
+  await syncPlayer();
+  const ch = sb.channel('guest-rof');
+  ['rof_state', 'rof_reveals'].forEach(t => ch.on('postgres_changes', { event: '*', schema: 'public', table: t }, () => { clearTimeout(R.timer); R.timer = setTimeout(rRefresh, 250); }));
+  ch.subscribe(status => { if (status === 'SUBSCRIBED') rRefresh(); });
+  setInterval(() => { if (!document.hidden) rRefresh(); }, 4000);   // backup refresh
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) rRefresh(); });
+  rRefresh();
+}
+async function rRefresh() {
+  if (R.busy || !player) return;
+  R.busy = true;
+  try {
+    R.st = await rofStatic();
+    const { data: st, error } = await sb.from('rof_state').select('*').eq('id', 1).single();
+    if (error || R.st.error) { console.error(error || R.st.error); rShow('r-offline'); return; }
+    R.state = st;
+    const jobs = [
+      sb.from('rof_reveals').select('*').then(r => { if (!r.error) R.reveals = r.data || []; }),
+      sb.from('rof_votes').select('*').eq('player_id', player.id).then(r => { if (!r.error) R.mine = r.data || []; })
+    ];
+    if (st.phase === 'voting' || st.phase === 'revealed') jobs.push(sb.from('rof_votes').select('*').eq('idx', st.idx).then(r => { if (!r.error) R.votes = r.data || []; }));
+    if (st.phase === 'final') {
+      jobs.push(sb.from('rof_votes').select('*').then(r => { if (!r.error) R.allVotes = r.data || []; }));
+      jobs.push(sb.from('players').select('id, name').then(r => { if (!r.error) R.players = r.data || []; }));
+    }
+    await Promise.all(jobs);
+    rRender();
+  } finally { R.busy = false; }
+}
+function rRender() {
+  const s = R.state;
+  if (!s) return;
+  if (s.phase === 'lobby') { rShow('r-lobby'); return; }
+  if (s.phase === 'final') {
+    rShow('r-final');
+    const list = rofStandings(R.players, R.allVotes, R.reveals);
+    const i = list.findIndex(r => r.id === player.id);
+    const right = i >= 0 ? list[i].pts / ROF_POINTS : 0;
+    $('r-final-me').innerHTML = i >= 0 ? `You spotted <strong>${right} of ${R.reveals.length}</strong> and finished <strong>#${i + 1}</strong> with <strong>${list[i].pts.toLocaleString('en-US')} points</strong>.` : '';
+    $('r-final-top').innerHTML = niceRows(list, 5);
+    return;
+  }
+  rShow('r-play');
+  const item = R.st.items.find(x => x.idx === s.idx);
+  const revealed = s.phase === 'revealed';
+  $('r-num').textContent = `Tradition ${s.idx} of ${R.st.items.length}`;
+  if (R.artFor !== s.idx) { R.artFor = s.idx; $('r-art').innerHTML = rofArt(item); $('r-error').textContent = ''; }
+  $('r-country').textContent = item ? `${item.flag} ${item.country}` : '';
+  $('r-statement').textContent = item ? item.statement : '';
+  const mine = R.votes.find(v => v.player_id === player.id) || R.mine.find(v => v.idx === s.idx);
+  $('r-real').setAttribute('aria-pressed', String(!!(mine && mine.is_real)));
+  $('r-fake').setAttribute('aria-pressed', String(!!(mine && !mine.is_real)));
+  $('r-real').disabled = $('r-fake').disabled = revealed;
+  const rv = R.reveals.find(r => r.idx === s.idx);
+  if (!revealed || !rv) {
+    $('r-note').textContent = mine ? 'Got it. You can change your answer until the host reveals it.' : 'Real tradition, or did we make it up?';
+    $('r-result').innerHTML = '';
+    return;
+  }
+  $('r-note').textContent = '';
+  const stats = rofRight(R.votes, rv);
+  const myScore = R.mine.filter(v => { const r = R.reveals.find(x => x.idx === v.idx); return r && r.is_real === v.is_real; }).length * ROF_POINTS;
+  const line = !mine ? "You didn't vote on this one." : mine.is_real === rv.is_real ? `You got it! +${ROF_POINTS} points.` : 'Not this time.';
+  $('r-result').innerHTML = `<div class="rof-result"><span class="stamp ${rv.is_real ? 'real' : 'fake'}">${rv.is_real ? 'Real' : 'Fake'}</span>
+    <p class="line"><strong>${escapeHtml(line)}</strong></p>
+    ${rv.story ? `<p class="fact">${escapeHtml(rv.story)}</p>` : ''}
+    <p class="small" style="margin-top:0.75rem;">${stats.n ? `${stats.pct}% of the room got it right. ` : ''}Your total: ${myScore.toLocaleString('en-US')} points.</p></div>`;
+}
+async function rVote(isReal) {
+  const s = R.state;
+  if (!s || s.phase !== 'voting') return;
+  $('r-error').textContent = '';
+  const before = R.votes.slice();
+  R.votes = R.votes.filter(v => v.player_id !== player.id).concat([{ idx: s.idx, player_id: player.id, is_real: isReal }]);
+  R.mine = R.mine.filter(v => v.idx !== s.idx).concat([{ idx: s.idx, player_id: player.id, is_real: isReal }]);
+  rRender();
+  if (!(await syncPlayer())) { R.votes = before; rRender(); $('r-error').textContent = "Couldn't connect. Try again."; return; }
+  const row = { idx: s.idx, player_id: player.id, is_real: isReal };
+  let { error } = await sb.from('rof_votes').upsert(row, { onConflict: 'idx,player_id' });
+  if (error && error.code === '23503') { playerSynced = false; if (await syncPlayer()) ({ error } = await sb.from('rof_votes').upsert(row, { onConflict: 'idx,player_id' })); }
+  if (error) {
+    console.error(error);
+    R.votes = before; rRender();
+    $('r-error').textContent = error.code === '42501' ? 'Too late. The answer was just revealed.' : "Couldn't save your answer. Try again.";
+  }
+}
+
+// ----- Host -----
+const HR = { st: null, state: null, votes: [], allVotes: [], reveals: [], answer: null, answerFor: null, controlsKey: null };
+async function hrRefresh() {
+  HR.st = await rofStatic();
+  const { data: st, error } = await sb.from('rof_state').select('*').eq('id', 1).single();
+  if (error || HR.st.error) { $('hr-error').textContent = "Real or Fake isn't set up in the database yet. Run the latest supabase-setup.sql in Supabase."; return; }
+  $('hr-error').textContent = '';
+  HR.state = st;
+  const jobs = [
+    sb.from('rof_votes').select('*').then(r => { if (!r.error) HR.allVotes = r.data || []; }),
+    sb.from('rof_reveals').select('*').then(r => { if (!r.error) HR.reveals = r.data || []; })
+  ];
+  if (st.phase === 'voting' && HR.answerFor !== st.idx) {
+    jobs.push(sb.rpc('host_rof_answer', { pass: H.pass, p_idx: st.idx }).then(r => { if (!r.error) { HR.answer = r.data; HR.answerFor = st.idx; } }));
+  }
+  await Promise.all(jobs);
+  HR.votes = HR.allVotes.filter(v => v.idx === st.idx);
+}
+function hrRender() {
+  const s = HR.state;
+  if (!s) return;
+  const total = HR.st.items.length;
+  const item = HR.st.items.find(x => x.idx === s.idx);
+  const nPlayers = H.players.length;
+  let status;
+  if (s.phase === 'lobby') status = `Not started. ${plural(nPlayers, 'player')} joined so far.`;
+  else if (s.phase === 'voting') status = `Tradition ${s.idx} of ${total}: voting is open (${HR.votes.length} of ${nPlayers} voted)`;
+  else if (s.phase === 'revealed') status = `Tradition ${s.idx} of ${total}: answer revealed`;
+  else status = 'Game over. The final standings are on screen.';
+  $('hr-status').textContent = status;
+
+  const key = [s.phase, s.idx, total, HR.answerFor].join('|');
+  if (key !== HR.controlsKey) {
+    HR.controlsKey = key;
+    let html;
+    if (s.phase === 'lobby') html = total ? `<button class="btn" onclick="hostRofSet('voting', 1)">Show tradition 1</button>` : `<p style="margin:0;">No traditions found. Run the latest supabase-setup.sql.</p>`;
+    else if (s.phase === 'voting') html = `<p style="margin:0 0 1rem;">${item ? `${item.flag} <strong>${escapeHtml(item.country)}</strong>: ${escapeHtml(item.statement)}` : ''}</p>
+      <div class="secret" style="margin:0 0 1rem;">Answer, only on this page: <strong>${HR.answer === null ? '...' : HR.answer ? 'Real' : 'Fake'}</strong></div>
+      <button class="btn" onclick="hostRofSet('revealed', ${s.idx})">Reveal the answer</button>`;
+    else if (s.phase === 'revealed') html = s.idx < total
+      ? `<button class="btn" onclick="hostRofSet('voting', ${s.idx + 1})">Show tradition ${s.idx + 1} of ${total}</button>`
+      : `<button class="btn" onclick="hostRofSet('final', ${s.idx})">Show the final standings</button>`;
+    else html = `<p style="margin:0;">That's every tradition. The standings are on the shared screen.</p>`;
+    $('hr-controls').innerHTML = html;
+  }
+  const list = rofStandings(H.players, HR.allVotes, HR.reveals);
+  $('hr-standings').innerHTML = HR.reveals.length
+    ? `<table><thead><tr><th>#</th><th>Name</th><th class="num">Points</th></tr></thead><tbody>` +
+      list.map((r, i) => `<tr class="${i === 0 ? 'first' : ''}"><td>${i + 1}</td><td>${escapeHtml(r.name)}</td><td class="num">${r.pts.toLocaleString('en-US')}</td></tr>`).join('') + `</tbody></table>`
+    : `<p class="small center">Points appear after the first reveal.</p>`;
+}
+async function hostRofSet(phase, idx) {
+  $('hr-error').textContent = '';
+  document.querySelectorAll('#hr-controls button').forEach(b => b.disabled = true);
+  const { error } = await sb.rpc('host_rof_set', { pass: H.pass, p_phase: phase, p_idx: idx });
+  if (error) { console.error(error); $('hr-error').textContent = "That didn't go through. Try again."; HR.controlsKey = null; }
+  else if (H.tv !== 'rof') await sb.rpc('host_set_tv', { pass: H.pass, p_screen: 'rof' });   // moving the game forward puts it on the shared screen
+  await hRefresh();
+}
+async function hostRofReset() {
+  if (!confirm('Restart Real or Fake? This deletes every vote in this game. Players and the other games are kept.')) return;
+  const { error } = await sb.rpc('host_rof_reset', { pass: H.pass });
+  if (error) { console.error(error); $('hr-error').textContent = "The restart didn't go through. Try again."; return; }
+  HR.controlsKey = null;
+  await hRefresh();
+}
+
+// ----- Shared screen -----
+async function tRofFetch() {
+  const st = await rofStatic();
+  const [rs, vs, rv] = await Promise.all([
+    sb.from('rof_state').select('*').eq('id', 1).single(),
+    sb.from('rof_votes').select('*'),
+    sb.from('rof_reveals').select('*')
+  ]);
+  const errors = [rs, vs, rv].filter(r => r.error).map(r => r.error);
+  if (st.error) errors.push(st.error);
+  return { st, state: rs.data, votes: vs.data || [], reveals: rv.data || [], errors };
+}
+function tRenderRof(d) {
+  const z = d.rof, el = $('tv-rof');
+  if (!z || !z.state) { el.innerHTML = `<div class="tv-idle"><h1 class="tv-title" style="font-size:3.6em;">Real or Fake?</h1><p class="tv-lede">This game isn't set up in the database yet. Run the latest supabase-setup.sql.</p></div>`; return; }
+  const s = z.state;
+  const words = z.st.items.map(i => i.flag + i.country + i.statement).join('');
+  let hash = 0;
+  for (let i = 0; i < words.length; i++) hash = (hash * 31 + words.charCodeAt(i)) | 0;
+  const key = [hash, s.phase, s.idx, z.reveals.length, s.phase === 'lobby' || s.phase === 'final' ? d.players.map(p => p.name).join(',') : '', s.phase === 'final' ? z.votes.length : ''].join('|');
+  if (key !== T.rKey) {
+    T.rKey = key;
+    el.innerHTML = tRofHtml(d);
+    if (!reduceMotion()) {
+      const stamp = el.querySelector('.tv-stamp');
+      if (stamp) gsap.fromTo(stamp, { scale: 2.2, opacity: 0, rotation: -18 }, { scale: 1, opacity: 1, rotation: -4, duration: 0.6, ease: 'back.out(1.8)' });
+    }
+  }
+  const status = $('tv-r-status');
+  if (status) status.textContent = `${z.votes.filter(v => v.idx === s.idx).length} of ${d.players.length} have voted`;
+}
+function tRofHtml(d) {
+  const z = d.rof, s = z.state, items = z.st.items;
+  if (s.phase === 'lobby') {
+    const n = d.players.length;
+    return `<div class="tv-welcome"><div>
+      <h1 class="tv-title" style="font-size:4.4em;">Real or Fake?</h1>
+      <p class="tv-lede">Christmas traditions from around the world. Some are real, and some we made up. Open the link in the Teams chat and pick this game.</p>
+      <p class="tv-url">${escapeHtml((location.origin + location.pathname).replace(/^https?:\/\//, ''))}</p>
+      <p class="tv-count">${n ? `${plural(n, 'player')} in` : 'Waiting for the first player'}</p>
+      <div class="tv-chips">${d.players.map(p => `<span>${escapeHtml(p.name)}</span>`).join('')}</div>
+    </div><div class="tv-rof-flags">${items.slice(0, 9).map(i => `<div class="art">${rofArt(i)}</div>`).join('')}</div></div>`;
+  }
+  if (s.phase === 'final') {
+    const list = rofStandings(d.players, z.votes, z.reveals);
+    return `<div class="tv-welcome"><div><p class="tv-kicker">Real or Fake?</p><h1 class="tv-title" style="font-size:4.4em;">Final standings</h1>
+      <p class="tv-lede">${ROF_POINTS} points for every tradition you called correctly.</p>
+      <div class="nice-list">${niceRows(list, 8) || '<p class="tv-empty">No points yet.</p>'}</div></div>
+      <div class="tv-rof-flags">${items.slice(0, 9).map(i => `<div class="art">${rofArt(i)}</div>`).join('')}</div></div>`;
+  }
+  const item = items.find(x => x.idx === s.idx);
+  const rv = z.reveals.find(r => r.idx === s.idx);
+  const votes = z.votes.filter(v => v.idx === s.idx);
+  let right = `<p class="tv-kicker">Tradition ${s.idx} of ${items.length}</p>
+    <h1 class="tv-rof-country">${item ? `${item.flag} ${escapeHtml(item.country)}` : ''}</h1>
+    <p class="tv-rof-statement">${item ? escapeHtml(item.statement) : ''}</p>`;
+  if (s.phase === 'revealed' && rv) {
+    const stats = rofRight(votes, rv);
+    right += `<span class="stamp tv-stamp ${rv.is_real ? 'real' : 'fake'}">${rv.is_real ? 'Real' : 'Fake'}</span>
+      ${stats.n ? `<p class="tv-lede" style="margin-top:0.2em;">${stats.pct}% of the room got it right.</p>` : ''}
+      ${rv.story ? `<p class="tv-fact">${escapeHtml(rv.story)}</p>` : ''}`;
+  } else {
+    right += `<p class="tv-lede" style="margin-top:1em;">Real or fake? Vote on your phone.</p><p class="tv-big-status" id="tv-r-status" style="margin-top:1.5em;"></p>`;
+  }
+  return `<div class="tv-rof"><div class="art">${rofArt(item)}</div><div>${right}</div></div>`;
 }
 
 // =====================================================================
