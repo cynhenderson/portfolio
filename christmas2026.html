@@ -382,6 +382,44 @@
   .tv-covers .soon.csies-tile { border: none; }
   .tv-covers .csies-tile .ct { font-family: var(--display); font-weight: 700; font-size: 1.15em; }
   @media (max-width: 700px) { .c-show-grid { grid-template-columns: 1fr; } }
+  /* ---------- Secret Snowflake + Stocking Stuffers ---------- */
+  .snow-banner { grid-column: 1 / -1; display: flex; align-items: center; gap: 1.5rem; padding: 1.1rem 1.5rem; text-align: left; background: var(--navy); color: var(--on-navy); border: none; border-radius: 16px; cursor: pointer; }
+  .snow-banner:hover { background: var(--steel); }
+  .snow-banner .ico { width: 64px; flex-shrink: 0; }
+  .snow-banner .t { display: block; font-family: var(--display); font-weight: 600; font-size: 1.35rem; }
+  .snow-banner .d { display: block; opacity: 0.9; margin-top: 0.2rem; }
+  .snow-banner .go { margin-left: auto; font-weight: 700; white-space: nowrap; }
+  .w-grid > .panel + .panel { margin-top: 0; }
+  .w-grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 1.25rem; align-items: start; }
+  .w-to { font-family: var(--display); font-weight: 600; font-size: 1.6rem; color: var(--navy); margin: 0.1rem 0 1rem; }
+  .w-check { display: flex; align-items: center; gap: 0.5rem; margin: 0.75rem 0 1rem; font-size: 0.95rem; }
+  .w-check input { width: 18px; height: 18px; }
+  .rec-form { display: grid; gap: 0.6rem; margin-top: 0.75rem; }
+  .rec-form select.field { padding: 0.6rem 0.8rem; }
+  .rec-mine { margin-top: 1rem; }
+  .rec-row { display: flex; gap: 0.75rem; align-items: start; justify-content: space-between; padding: 0.6rem 0; border-top: 1px solid var(--surface); }
+  .rec-row .rt { font-weight: 600; }
+  .rec-row .rc { font-size: 0.8rem; color: var(--steel); font-weight: 600; }
+  .rec-row .rw { font-size: 0.9rem; color: var(--muted); }
+  .stocking-note { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 1.4rem 1.6rem; }
+  .stocking-note + .stocking-note { margin-top: 0.75rem; }
+  .stocking-note .body { font-size: 1.2rem; line-height: 1.6; margin: 0; }
+  .stocking-note .from { margin: 0.75rem 0 0; color: var(--steel); font-weight: 600; }
+  .stuffers { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.75rem; }
+  .stuffer { background: var(--frost); border-radius: 12px; padding: 0.9rem 1rem; }
+  .stuffer .c { font-size: 0.8rem; font-weight: 700; color: var(--steel); }
+  .stuffer .t { font-weight: 700; color: var(--navy); margin: 0.15rem 0; }
+  .stuffer .w { font-size: 0.9rem; margin: 0; }
+  .stuffer .a { font-size: 0.8rem; color: var(--muted); margin: 0.35rem 0 0; }
+  .picks-group h4 { font-family: var(--display); color: var(--navy); margin: 1.25rem 0 0.25rem; font-size: 1.1rem; }
+  .tv-mantel { display: flex; gap: 1.6em; align-items: flex-start; justify-content: center; border-top: 0.35em solid #9CC9E8; padding-top: 0.2em; }
+  .tv-mantel svg { width: 6.5em; height: auto; }
+  .tv-pick { background: var(--surface); border-radius: 1em; padding: 1.4em 1.8em; max-width: 34em; }
+  .tv-pick .c { color: #9CC9E8; font-weight: 700; font-size: 1.1em; }
+  .tv-pick .t { font-family: var(--display); font-weight: 700; font-size: 2.6em; color: #F4F7FB; line-height: 1.1; margin: 0.15em 0; }
+  .tv-pick .w { font-size: 1.4em; color: #DCEBF7; margin: 0.3em 0 0; }
+  .tv-pick .a { font-size: 1.15em; color: var(--muted); margin: 0.6em 0 0; }
+  @media (max-width: 860px) { .w-grid { grid-template-columns: 1fr; } .snow-banner .go { display: none; } }
   @media (max-width: 420px) { .guess-amount { font-size: 2.2rem; } .gift-name { font-size: 1.3rem; } }
 </style>
 </head>
@@ -404,6 +442,11 @@
   <section id="g-menu" style="display:none;">
     <p class="whoami">Playing as <strong id="g-me-menu"></strong> (<button class="linkish" onclick="changeName()">change</button>)</p>
     <div class="menu">
+      <button class="snow-banner" id="menu-snow" onclick="openSnow()" style="display:none;">
+        <span class="ico" id="menu-snow-ico"></span>
+        <span><span class="t" id="menu-snow-t">Secret Snowflake</span><span class="d" id="menu-snow-d"></span></span>
+        <span class="go" id="menu-snow-go"></span>
+      </button>
       <button class="game-card" onclick="openPrice()">
         <img class="pic" id="menu-price-pic" alt="The Price is Nice">
         <span class="gc"><span class="gc-title">The Price is Nice</span><span class="gc-text">Guess what each gift from "The Twelve Days of Christmas" costs today.</span></span>
@@ -565,6 +608,71 @@
     </div>
   </section>
 
+  <section id="w-game" style="display:none;">
+    <button class="linkish back" onclick="showMenu()">← All games</button>
+    <header class="game-head">
+      <div id="w-cover" style="background:var(--frost); border-radius:12px; aspect-ratio:1.38; display:flex; align-items:center; justify-content:center; padding:1rem;"></div>
+      <div>
+        <h1>Secret Snowflake</h1>
+        <p>Write a kind note for one teammate. At the end of the party, everyone opens a stocking with their note and a few favorites from the team.</p>
+        <p class="whoami">Writing as <strong id="w-me"></strong></p>
+      </div>
+    </header>
+    <div id="w-offline" class="panel center" style="display:none;"><p style="margin:0;">Secret Snowflake isn't set up in the database yet. The host needs to run the latest supabase-setup.sql.</p></div>
+    <div id="w-closed" class="panel soft center waiting" style="display:none;">
+      <span class="flake" aria-hidden="true">❄</span>
+      <p style="margin:0.5rem 0 0;">Secret Snowflake opens soon. The host will let everyone know.</p>
+    </div>
+    <div id="w-writing" class="w-grid" style="display:none;">
+      <div class="panel">
+        <p class="small" style="margin:0;">Your Secret Snowflake is</p>
+        <p class="w-to" id="w-to"></p>
+        <label for="w-text" class="small" style="display:block; margin-bottom:0.4rem;">Your note</label>
+        <textarea id="w-text" class="field" maxlength="400" rows="5" placeholder="Something you appreciate about them, a moment they made better, or a wish for their year ahead."></textarea>
+        <div class="charcount"><span id="w-chars">0</span> / 400</div>
+        <label class="w-check"><input type="checkbox" id="w-signed" checked> Sign my name (uncheck to stay anonymous)</label>
+        <button class="btn wide" id="w-save" onclick="wSave()">Save my note</button>
+        <p class="small center" id="w-note-status" style="margin:0.75rem 0 0;"></p>
+        <p class="error" id="w-error"></p>
+      </div>
+      <div class="panel">
+        <h3 class="panel-title" style="text-align:left;">Stocking Stuffers <span class="small" style="font-family:var(--body);">(optional)</span></h3>
+        <p class="small" style="margin:0;">Share a favorite with the whole team. Everyone's stocking gets a few at random, and the full list opens at the end.</p>
+        <div class="rec-form">
+          <select id="w-cat" class="field" aria-label="Category">
+            <option>Book</option><option>Show</option><option>Movie</option><option>Podcast</option><option>Music</option>
+            <option>Skincare</option><option>Gift idea</option><option>Recipe</option><option>Game</option><option>Other</option>
+          </select>
+          <input id="w-title" class="field" maxlength="80" placeholder="Title, like Somebody Feed Phil" aria-label="Title">
+          <input id="w-why" class="field" maxlength="140" placeholder="Why you love it (optional)" aria-label="Why you love it">
+          <button class="btn ghost" onclick="wAddRec()">Add to the pile</button>
+          <p class="error" id="w-rec-error" style="margin:0;"></p>
+        </div>
+        <div class="rec-mine" id="w-recs"></div>
+      </div>
+    </div>
+    <div id="w-delivered" style="display:none;">
+      <div class="w-grid">
+        <div>
+          <h2 style="font-size:1.6rem; color:var(--navy); margin:0 0 0.75rem;">Your stocking</h2>
+          <div id="w-notes"></div>
+        </div>
+        <div>
+          <h2 style="font-size:1.6rem; color:var(--navy); margin:0 0 0.75rem;">Stocking stuffers</h2>
+          <div class="stuffers" id="w-stuffers"></div>
+        </div>
+      </div>
+      <div class="panel" style="margin-top:1.5rem;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:1rem; flex-wrap:wrap;">
+          <h3 class="panel-title" style="margin:0;">Every team pick</h3>
+          <button class="btn ghost" onclick="wCopyPicks()">Copy the list</button>
+        </div>
+        <p class="small center" id="w-copy-status" style="margin:0.5rem 0 0;"></p>
+        <div id="w-picks"></div>
+      </div>
+    </div>
+  </section>
+
   <section id="g-game" style="display:none;">
     <button class="linkish back" onclick="showMenu()">← All games</button>
     <header class="game-head">
@@ -671,6 +779,7 @@
       <button id="h-tab-sleigh" onclick="hostTab('sleigh')">Sleighed Customer Success</button>
       <button id="h-tab-rof" onclick="hostTab('rof')">Real or Fake</button>
       <button id="h-tab-csies" onclick="hostTab('csies')">Scaled CSies</button>
+      <button id="h-tab-snow" onclick="hostTab('snow')">Secret Snowflake</button>
     </div>
 
   <div id="h-price">
@@ -716,6 +825,23 @@
 
     <div class="resets">
       <button onclick="hostSleighReset()">Restart Sleighed Customer Success (keeps players)</button>
+    </div>
+  </div>
+  <div id="h-snow" style="display:none;">
+    <p class="status" id="hw-status"></p>
+    <section class="panel soft controls" id="hw-controls"></section>
+    <p class="error" id="hw-error"></p>
+    <section class="panel">
+      <h3 class="panel-title">Everyone's stocking</h3>
+      <p class="small center" style="margin:0;">Notes are shown here so you can check them before delivery. Keep this page off the screen share.</p>
+      <div id="hw-people"></div>
+    </section>
+    <section class="panel">
+      <h3 class="panel-title">Stocking Stuffers</h3>
+      <div id="hw-recs"></div>
+    </section>
+    <div class="resets">
+      <button onclick="hostSnowReset()">Restart Secret Snowflake (deletes every note and favorite)</button>
     </div>
   </div>
   <div id="h-csies" style="display:none;">
@@ -803,6 +929,7 @@
     <section class="tv-screen" id="tv-sleigh"></section>
     <section class="tv-screen" id="tv-rof"></section>
     <section class="tv-screen" id="tv-csies"></section>
+    <section class="tv-screen" id="tv-snow"></section>
 
     <div class="reaction" id="tv-reaction" aria-live="polite">
       <div class="art" id="tv-r-art"></div>
@@ -1015,11 +1142,11 @@ function guestBoot() {
     $('g-title').textContent = 'Holiday Games';
     $('g-sub').textContent = 'Three games and our 2026 awards, from Scaled Customer Success. Start by telling us your name.';
     $('g-name').style.display = 'block';
-    ['g-menu', 'g-game', 's-game', 'r-game', 'c-game'].forEach(id => $(id).style.display = 'none');
+    ['g-menu', 'g-game', 's-game', 'r-game', 'c-game', 'w-game'].forEach(id => $(id).style.display = 'none');
     return;
   }
   const last = loadJSON(VIEW_KEY);   // a refresh returns you to the game you were playing
-  if (last === 'price') openPrice(); else if (last === 'sleigh') openSleigh(); else if (last === 'rof') openRof(); else if (last === 'csies') openCsies(); else showMenu();
+  if (last === 'price') openPrice(); else if (last === 'sleigh') openSleigh(); else if (last === 'rof') openRof(); else if (last === 'csies') openCsies(); else if (last === 'snow') openSnow(); else showMenu();
 }
 function saveName() {
   const input = $('g-name-input');
@@ -1036,7 +1163,7 @@ function changeName() {
   $('g-name-input').value = player ? player.name : '';
   $('g-mast').style.display = 'block';
   $('g-name').style.display = 'block';
-  ['g-menu', 'g-game', 's-game', 'r-game', 'c-game'].forEach(id => $(id).style.display = 'none');
+  ['g-menu', 'g-game', 's-game', 'r-game', 'c-game', 'w-game'].forEach(id => $(id).style.display = 'none');
 }
 $('g-name-input').addEventListener('keydown', e => { if (e.key === 'Enter') saveName(); });
 
@@ -1284,7 +1411,7 @@ async function hostStart() {
   let tab = 'price';
   try { tab = sessionStorage.getItem('holiday_games_host_tab') || 'price'; } catch (e) {}
   H.tab = tab;
-  ['price', 'sleigh', 'rof', 'csies'].forEach(t => {
+  ['price', 'sleigh', 'rof', 'csies', 'snow'].forEach(t => {
     $('h-tab-' + t).setAttribute('aria-pressed', String(tab === t));
     $('h-' + t).style.display = tab === t ? 'block' : 'none';
   });
@@ -1299,7 +1426,7 @@ async function hostStart() {
   H.started = true;
   const ch = sb.channel('host');
   // Each change only refreshes the host page if it belongs to the game tab that's open.
-  ['price_state', 'guesses', 'price_reveals', 'players', 'tv_state', 'sleigh_state', 'sleigh_results', 'sleigh_take_votes', 'rof_state', 'rof_votes', 'rof_reveals', 'csies_state', 'csies_shown'].forEach(t =>
+  ['price_state', 'guesses', 'price_reveals', 'players', 'tv_state', 'sleigh_state', 'sleigh_results', 'sleigh_take_votes', 'rof_state', 'rof_votes', 'rof_reveals', 'csies_state', 'csies_shown', 'snow_state'].forEach(t =>
     ch.on('postgres_changes', { event: '*', schema: 'public', table: t }, () => {
       if (gameOfTable(t) !== 'all' && gameOfTable(t) !== H.tab) return;
       clearTimeout(H.timer); H.timer = setTimeout(hRefresh, 500);
@@ -1310,7 +1437,8 @@ async function hostStart() {
   // Backup check. During Sleighed writing and voting, answer counts only arrive this way, so it runs every 4 seconds then.
   setInterval(() => {
     if (document.hidden) return;
-    const counting = H.tab === 'sleigh' && HS.state && (HS.state.phase === 'writing' || HS.state.phase === 'voting');
+    const counting = (H.tab === 'sleigh' && HS.state && (HS.state.phase === 'writing' || HS.state.phase === 'voting'))
+      || (H.tab === 'snow' && HW.state && HW.state.phase === 'writing');   // notes are private, so their progress only arrives this way
     if (counting ? Date.now() - (H.last || 0) >= 3800 : backupDue(H)) hRefresh();
   }, 2000);
   setTimeout(() => { if (H.live === null) { H.live = false; hRenderLive(); } }, 8000);
@@ -1326,6 +1454,7 @@ function gameOfTable(t) {
   if (t.indexOf('sleigh_') === 0) return 'sleigh';
   if (t.indexOf('rof_') === 0) return 'rof';
   if (t.indexOf('csies_') === 0) return 'csies';
+  if (t.indexOf('snow_') === 0) return 'snow';
   return 'price';
 }
 // Only the game tab that's open is fetched.
@@ -1342,6 +1471,7 @@ async function hRefresh() {
   if (H.tab === 'sleigh') { await hsRefresh(); hsRender(); }
   else if (H.tab === 'rof') { await hrRefresh(); hrRender(); }
   else if (H.tab === 'csies') { await hcRefresh(); hcRender(); }
+  else if (H.tab === 'snow') { await hwRefresh(); hwRender(); }
   else {
     const [st, gs, rv] = await Promise.all([
       sb.from('price_state').select('*').eq('id', 1).single(),
@@ -1356,7 +1486,7 @@ async function hRefresh() {
   }
 }
 function hRenderTv() {
-  const opts = [['welcome', 'Welcome and link'], ['price', 'The Price is Nice'], ['standings', 'Price standings'], ['sleigh', 'Sleighed Customer Success'], ['nicelist', 'The Nice List'], ['rof', 'Real or Fake'], ['csies', 'Scaled CSies']];
+  const opts = [['welcome', 'Welcome and link'], ['price', 'The Price is Nice'], ['standings', 'Price standings'], ['sleigh', 'Sleighed Customer Success'], ['nicelist', 'The Nice List'], ['rof', 'Real or Fake'], ['csies', 'Scaled CSies'], ['snow', 'Secret Snowflake']];
   $('h-tv').innerHTML = opts.map(([id, label]) => `<button aria-pressed="${H.tv === id}" onclick="hostSetTv('${id}')">${label}</button>`).join('');
 }
 function hRender() {
@@ -1464,7 +1594,7 @@ async function hostResetAll() {
 // =====================================================================
 //  SHARED SCREEN  (?tv)
 // =====================================================================
-const T = { data: null, timer: null, lastItem: null, animated: null, prev: null, pending: null, reactTimer: null, markerDelay: 0, sKey: null, rKey: null, cKey: null };
+const T = { data: null, timer: null, lastItem: null, animated: null, prev: null, pending: null, reactTimer: null, markerDelay: 0, sKey: null, rKey: null, cKey: null, wKey: null };
 function tShow(id) { document.querySelectorAll('.tv-screen').forEach(s => s.classList.toggle('on', s.id === id)); }
 
 function tvBoot() {
@@ -1479,19 +1609,21 @@ function tvBoot() {
   makeSnow();
   const ch = sb.channel('tv');
   // Each change only refreshes the shared screen if it belongs to the game on screen.
-  ['tv_state', 'price_state', 'guesses', 'price_reveals', 'players', 'sleigh_state', 'sleigh_results', 'sleigh_take_votes', 'rof_state', 'rof_votes', 'rof_reveals', 'csies_state', 'csies_shown'].forEach(t =>
+  ['tv_state', 'price_state', 'guesses', 'price_reveals', 'players', 'sleigh_state', 'sleigh_results', 'sleigh_take_votes', 'rof_state', 'rof_votes', 'rof_reveals', 'csies_state', 'csies_shown', 'snow_state'].forEach(t =>
     ch.on('postgres_changes', { event: '*', schema: 'public', table: t }, () => {
       const g = gameOfTable(t);
       if (g !== 'all' && g !== tGame(T.data ? T.data.screen : 'welcome')) return;
       clearTimeout(T.timer); T.timer = setTimeout(tRefresh, 400);
     }));
-  setInterval(() => { tSleighLive(); tCsiesLive(); }, 1000);
+  setInterval(() => { tSleighLive(); tCsiesLive(); tSnowLive(); }, 1000);
   ch.subscribe(status => { liveStatus(T, status); if (status === 'SUBSCRIBED') tRefresh(); });
   // Backup check. During Sleighed writing and voting, answer counts only arrive this way, so it runs every 4 seconds then.
   setInterval(() => {
     if (document.hidden) return;
     const z = T.data && T.data.sleigh;
-    const counting = T.data && T.data.screen === 'sleigh' && z && z.state && (z.state.phase === 'writing' || z.state.phase === 'voting');
+    const w = T.data && T.data.snow;
+    const counting = (T.data && T.data.screen === 'sleigh' && z && z.state && (z.state.phase === 'writing' || z.state.phase === 'voting'))
+      || (T.data && T.data.screen === 'snow' && w && w.state && w.state.phase === 'writing');
     if (counting ? Date.now() - (T.last || 0) >= 3800 : backupDue(T)) tRefresh();
   }, 2000);
   window.addEventListener('resize', () => tRender());
@@ -1521,6 +1653,7 @@ function tGame(screen) {
   if (screen === 'sleigh' || screen === 'nicelist') return 'sleigh';
   if (screen === 'rof') return 'rof';
   if (screen === 'csies') return 'csies';
+  if (screen === 'snow') return 'snow';
   return 'none';
 }
 // Only the game on screen is fetched.
@@ -1534,7 +1667,7 @@ async function tRefresh() {
   const game = tGame(screen);
   const prevData = T.data || {};
   let errors = [ts, pl].filter(r => r.error).map(r => r.error);
-  let price = prevData.price || null, guesses = prevData.guesses || [], reveals = prevData.reveals || [], sleigh = null, rof = null, csies = null;
+  let price = prevData.price || null, guesses = prevData.guesses || [], reveals = prevData.reveals || [], sleigh = null, rof = null, csies = null, snow = null;
   if (game === 'price') {
     const [ps, gs, rv] = await Promise.all([
       sb.from('price_state').select('*').eq('id', 1).single(),
@@ -1554,6 +1687,7 @@ async function tRefresh() {
   } else if (game === 'sleigh') { sleigh = await tSleighFetch(); errors = errors.concat(sleigh.errors); }
   else if (game === 'rof') { rof = await tRofFetch(); errors = errors.concat(rof.errors); }
   else if (game === 'csies') { csies = await tCsiesFetch(); errors = errors.concat(csies.errors); }
+  else if (game === 'snow') { snow = await tSnowFetch(); errors = errors.concat(snow.errors); }
   tBanner(errors);
   if (game === 'price' && !price) return;
   T.data = {
@@ -1561,6 +1695,7 @@ async function tRefresh() {
     sleigh,
     rof,
     csies,
+    snow,
     price,
     guesses,
     reveals,
@@ -1577,8 +1712,10 @@ function tRender() {
   T.sKey = null;
   if (d.screen === 'rof') { T.cKey = null; tShow('tv-rof'); tRenderRof(d); return; }
   T.rKey = null;
-  if (d.screen === 'csies') { tShow('tv-csies'); tRenderCsies(d); return; }
+  if (d.screen === 'csies') { T.wKey = null; tShow('tv-csies'); tRenderCsies(d); return; }
   T.cKey = null;
+  if (d.screen === 'snow') { tShow('tv-snow'); tRenderSnow(d); return; }
+  T.wKey = null;
   if (d.screen === 'standings') { tShow('tv-standings'); tRenderStandings(d); return; }
   tShow('tv-welcome');
   const n = d.players.length;
@@ -1815,8 +1952,11 @@ function showMenu() {
   $('menu-sleigh-pic').src = SLEIGH_CARD;
   $('menu-rof-pic').src = ROF_COVER;
   $('menu-csies-pic').src = CSIES_COVER;
+  $('menu-snow-ico').innerHTML = stockingSvg();
+  refreshMenuSnow();
   $('r-game').style.display = 'none';
   $('c-game').style.display = 'none';
+  $('w-game').style.display = 'none';
   window.scrollTo(0, 0);
 }
 function openPrice() {
@@ -1828,6 +1968,7 @@ function openPrice() {
   $('s-game').style.display = 'none';
   $('r-game').style.display = 'none';
   $('c-game').style.display = 'none';
+  $('w-game').style.display = 'none';
   $('g-game').style.display = 'block';
   $('g-me').textContent = player.name;
   window.scrollTo(0, 0);
@@ -1841,6 +1982,7 @@ function openSleigh() {
   $('g-game').style.display = 'none';
   $('r-game').style.display = 'none';
   $('c-game').style.display = 'none';
+  $('w-game').style.display = 'none';
   $('s-game').style.display = 'block';
   $('s-hero').src = SLEIGH_CARD;
   $('s-me').textContent = player.name;
@@ -2077,12 +2219,12 @@ const HS = { state: null, st: null, counts: null, answers: [], results: [], take
 function hostTab(tab) {
   H.tab = tab;
   try { sessionStorage.setItem('holiday_games_host_tab', tab); } catch (e) {}
-  ['price', 'sleigh', 'rof', 'csies'].forEach(t => {
+  ['price', 'sleigh', 'rof', 'csies', 'snow'].forEach(t => {
     $('h-tab-' + t).setAttribute('aria-pressed', String(tab === t));
     $('h-' + t).style.display = tab === t ? 'block' : 'none';
   });
   // The host page only fetches the open tab's game, so switching tabs fetches right away.
-  H.controlsKey = null; HS.controlsKey = null; HR.controlsKey = null; HC.controlsKey = null;
+  H.controlsKey = null; HS.controlsKey = null; HR.controlsKey = null; HC.controlsKey = null; HW.controlsKey = null;
   hRefresh();
 }
 async function hsRefresh() {
@@ -2421,7 +2563,7 @@ function openRof() {
   saveJSON(VIEW_KEY, 'rof');
   CURRENT_VIEW = 'rof';
   $('g-mast').style.display = 'none';
-  ['g-menu', 'g-game', 's-game', 'c-game', 'g-name'].forEach(id => $(id).style.display = 'none');
+  ['g-menu', 'g-game', 's-game', 'c-game', 'w-game', 'g-name'].forEach(id => $(id).style.display = 'none');
   $('r-game').style.display = 'block';
   $('r-me').textContent = player.name;
   $('r-cover').src = ROF_COVER;
@@ -2685,7 +2827,7 @@ function openCsies() {
   saveJSON(VIEW_KEY, 'csies');
   CURRENT_VIEW = 'csies';
   $('g-mast').style.display = 'none';
-  ['g-menu', 'g-game', 's-game', 'r-game', 'g-name'].forEach(id => $(id).style.display = 'none');
+  ['g-menu', 'g-game', 's-game', 'r-game', 'w-game', 'g-name'].forEach(id => $(id).style.display = 'none');
   $('c-game').style.display = 'block';
   $('c-me').textContent = player.name;
   $('c-cover').src = CSIES_COVER;
@@ -2883,6 +3025,274 @@ function snowBurst() {
     snow.appendChild(f);
     setTimeout(() => f.remove(), 5500);
   }
+}
+
+// =====================================================================
+//  SECRET SNOWFLAKE + STOCKING STUFFERS
+// =====================================================================
+function stockingSvg(fill) {
+  const f = fill || '#DCEBF7';
+  return `<svg viewBox="0 0 100 140" aria-hidden="true"><path d="M30 18 H72 V78 Q72 92 84 100 Q96 110 88 124 Q80 136 62 128 L28 108 Q16 100 20 86 L30 70 Z" fill="${f}" stroke="#1F3F73" stroke-width="3" stroke-linejoin="round"/>
+    <rect x="24" y="8" width="54" height="20" rx="6" fill="#F4F7FB" stroke="#1F3F73" stroke-width="3"/>
+    <text x="51" y="66" text-anchor="middle" font-size="22" fill="#1F3F73">❄</text></svg>`;
+}
+
+// ----- Menu banner (shows once writing opens) -----
+let MENU_SNOW = { busy: false };
+async function refreshMenuSnow() {
+  if (!sb || MENU_SNOW.busy) return;
+  MENU_SNOW.busy = true;
+  try {
+    const { data } = await sb.from('snow_state').select('phase').eq('id', 1).single();
+    const b = $('menu-snow');
+    if (!data || data.phase === 'closed') { b.style.display = 'none'; return; }
+    b.style.display = 'flex';
+    $('menu-snow-t').textContent = data.phase === 'delivered' ? 'Your stocking is ready!' : 'Secret Snowflake';
+    $('menu-snow-d').textContent = data.phase === 'delivered'
+      ? 'Open it to read your Secret Snowflake note and see the team\'s favorites.'
+      : 'You\'ve been paired with a teammate. Write them a kind note before the end of the party.';
+    $('menu-snow-go').textContent = data.phase === 'delivered' ? 'Open my stocking →' : 'Write my note →';
+  } finally { MENU_SNOW.busy = false; }
+}
+setInterval(() => { if (!document.hidden && CURRENT_VIEW === 'menu') refreshMenuSnow(); }, 15000);
+
+// ----- Players -----
+const W = { started: false, my: null, picks: [], busy: false, timer: null, textFor: null, saved: '' };
+const W_SECTIONS = ['w-offline', 'w-closed', 'w-writing', 'w-delivered'];
+function wShow(id) { W_SECTIONS.forEach(s => $(s).style.display = s === id ? (s === 'w-writing' ? '' : 'block') : 'none'); }
+function openSnow() {
+  saveJSON(VIEW_KEY, 'snow');
+  CURRENT_VIEW = 'snow';
+  $('g-mast').style.display = 'none';
+  ['g-menu', 'g-game', 's-game', 'r-game', 'c-game', 'g-name'].forEach(id => $(id).style.display = 'none');
+  $('w-game').style.display = 'block';
+  $('w-me').textContent = player.name;
+  $('w-cover').innerHTML = `<div style="width:42%;">${stockingSvg('#9CC9E8')}</div>`;
+  window.scrollTo(0, 0);
+  wStart();
+}
+async function wStart() {
+  if (!sb) { wShow('w-offline'); return; }
+  if (W.started) { wRefresh(); return; }
+  W.started = true;
+  wShow('w-closed');
+  await syncPlayer();
+  const ch = sb.channel('guest-snow');
+  ch.on('postgres_changes', { event: '*', schema: 'public', table: 'snow_state' }, () => { if (CURRENT_VIEW !== 'snow') return; clearTimeout(W.timer); W.timer = setTimeout(wRefresh, 300); });
+  ch.subscribe(status => { liveStatus(W, status); if (status === 'SUBSCRIBED' && CURRENT_VIEW === 'snow') wRefresh(); });
+  setInterval(() => { if (!document.hidden && CURRENT_VIEW === 'snow' && backupDue(W)) wRefresh(); }, 2000);   // backup check
+  wRefresh();
+}
+async function wRefresh() {
+  if (W.busy || !player) return;
+  W.busy = true;
+  W.last = Date.now();
+  try {
+    const { data, error } = await sb.rpc('snow_my', { p_player: player.id });
+    if (error) { console.error(error); wShow('w-offline'); return; }
+    W.my = data;
+    if (data.phase === 'delivered') {
+      const r = await sb.rpc('snow_recs_all');
+      if (!r.error) W.picks = r.data || [];
+    }
+    wRender();
+  } finally { W.busy = false; }
+}
+function wRender() {
+  const m = W.my;
+  if (!m) return;
+  if (m.phase === 'closed') { wShow('w-closed'); return; }
+  if (m.phase === 'delivered') { wRenderStocking(); return; }
+  wShow('w-writing');
+  $('w-to').textContent = m.receiver || 'Being matched…';
+  if (W.textFor !== (m.receiver || '')) {
+    W.textFor = m.receiver || '';
+    $('w-text').value = m.note ? m.note.body : '';
+    $('w-signed').checked = m.note ? m.note.signed : true;
+    W.saved = $('w-text').value;
+    $('w-chars').textContent = $('w-text').value.length;
+  }
+  $('w-note-status').textContent = m.note ? 'Saved. You can edit it until the stockings are delivered.' : '';
+  $('w-save').textContent = m.note ? 'Update my note' : 'Save my note';
+  $('w-recs').innerHTML = (m.recs || []).length
+    ? `<p class="small" style="margin:0 0 0.25rem;">Your favorites</p>` + m.recs.map(r => `<div class="rec-row"><div><div class="rc">${escapeHtml(r.category)}</div><div class="rt">${escapeHtml(r.title)}</div>${r.why ? `<div class="rw">${escapeHtml(r.why)}</div>` : ''}</div>
+        <button class="mini-btn" onclick="wDeleteRec('${r.id}')">Remove</button></div>`).join('')
+    : '';
+}
+$('w-text').addEventListener('input', () => { $('w-chars').textContent = $('w-text').value.length; });
+async function wSave() {
+  const err = $('w-error');
+  err.textContent = '';
+  if (!$('w-text').value.trim()) { err.textContent = 'Write a few words first.'; return; }
+  $('w-save').disabled = true;
+  if (!(await syncPlayer())) { $('w-save').disabled = false; err.textContent = "Couldn't connect. Try again."; return; }
+  const { error } = await sb.rpc('snow_save', { p_player: player.id, p_body: $('w-text').value, p_signed: $('w-signed').checked });
+  $('w-save').disabled = false;
+  if (error) { console.error(error); err.textContent = /closed/i.test(error.message || '') ? 'Writing is closed. The stockings have been delivered.' : "Couldn't save your note. Try again."; return; }
+  W.saved = $('w-text').value;
+  await wRefresh();
+}
+async function wAddRec() {
+  const err = $('w-rec-error');
+  err.textContent = '';
+  if (!$('w-title').value.trim()) { err.textContent = 'Add a title first.'; return; }
+  if (!(await syncPlayer())) { err.textContent = "Couldn't connect. Try again."; return; }
+  const { error } = await sb.rpc('snow_rec_add', { p_player: player.id, p_category: $('w-cat').value, p_title: $('w-title').value, p_why: $('w-why').value });
+  if (error) { console.error(error); err.textContent = /five/i.test(error.message || '') ? "That's five favorites, the most anyone can add." : "Couldn't add it. Try again."; return; }
+  $('w-title').value = ''; $('w-why').value = '';
+  await wRefresh();
+}
+async function wDeleteRec(id) {
+  const { error } = await sb.rpc('snow_rec_delete', { p_player: player.id, p_id: id });
+  if (error) { console.error(error); $('w-rec-error').textContent = "Couldn't remove it. Try again."; return; }
+  await wRefresh();
+}
+function wRenderStocking() {
+  wShow('w-delivered');
+  const m = W.my;
+  const notes = m.stocking || [];
+  $('w-notes').innerHTML = notes.length
+    ? notes.map(n => `<div class="stocking-note"><p class="body">${escapeHtml(n.body)}</p><p class="from">${n.from ? `From ${escapeHtml(n.from)}` : 'From your Secret Snowflake'}</p></div>`).join('')
+    : `<div class="stocking-note"><p class="body">Your note is on its way. Check back in a minute.</p></div>`;
+  const st = m.stuffers || [];
+  $('w-stuffers').innerHTML = st.length
+    ? st.map(r => `<div class="stuffer"><div class="c">${escapeHtml(r.category)}</div><div class="t">${escapeHtml(r.title)}</div>${r.why ? `<p class="w">${escapeHtml(r.why)}</p>` : ''}<p class="a">From ${escapeHtml(r.author)}</p></div>`).join('')
+    : `<p class="small">No stocking stuffers were added this year.</p>`;
+  const groups = {};
+  W.picks.forEach(p => (groups[p.category] = groups[p.category] || []).push(p));
+  $('w-picks').innerHTML = W.picks.length
+    ? Object.keys(groups).sort().map(c => `<div class="picks-group"><h4>${escapeHtml(c)}</h4>` + groups[c].map(r =>
+        `<div class="rec-row"><div><div class="rt">${escapeHtml(r.title)}</div>${r.why ? `<div class="rw">${escapeHtml(r.why)}</div>` : ''}</div><span class="small">${escapeHtml(r.author)}</span></div>`).join('') + `</div>`).join('')
+    : `<p class="small center">No favorites were added this year.</p>`;
+}
+async function wCopyPicks() {
+  const groups = {};
+  W.picks.forEach(p => (groups[p.category] = groups[p.category] || []).push(p));
+  const text = 'Scaled Customer Success holiday picks\n' + Object.keys(groups).sort().map(c => `\n${c}\n` + groups[c].map(r => `- ${r.title}${r.why ? `: ${r.why}` : ''} (${r.author})`).join('\n')).join('\n');
+  try { await navigator.clipboard.writeText(text); $('w-copy-status').textContent = 'Copied. Paste it anywhere you keep notes.'; }
+  catch (e) { $('w-copy-status').textContent = "Your browser didn't allow copying. Select the list and copy it instead."; }
+}
+
+// ----- Host tab -----
+const HW = { state: null, status: null, controlsKey: null };
+async function hwRefresh() {
+  const [st, ss] = await Promise.all([sb.from('snow_state').select('*').eq('id', 1).single(), sb.rpc('host_snow_status', { pass: H.pass })]);
+  if (st.error || ss.error) { console.error(st.error || ss.error); $('hw-error').textContent = "Secret Snowflake isn't set up in the database yet. Run the latest supabase-setup.sql in Supabase."; return; }
+  $('hw-error').textContent = '';
+  HW.state = st.data;
+  HW.status = ss.data;
+}
+function hwRender() {
+  const s = HW.state, z = HW.status;
+  if (!s || !z) return;
+  const people = z.people || [];
+  const needs = people.filter(p => !(p.notes || []).some(n => !n.hidden));
+  const written = people.filter(p => (p.notes || []).some(n => !n.hidden)).length;
+  let status;
+  if (s.phase === 'closed') status = `Not open yet. ${plural(H.players.length, 'player')} joined so far.`;
+  else if (s.phase === 'writing') status = `Writing is open: ${written} of ${people.length} stockings have a note${needs.length ? `. Still waiting on notes for ${needs.length}.` : '. Every stocking is ready!'}`;
+  else status = 'Stockings delivered. Everyone can open theirs now.';
+  $('hw-status').textContent = status;
+  const key = [s.phase, needs.length === 0].join('|');
+  if (key !== HW.controlsKey) {
+    HW.controlsKey = key;
+    let html;
+    if (s.phase === 'closed') html = `<button class="btn" onclick="hostSnowSet('writing')">Open Secret Snowflake writing</button>
+      <p class="small" style="margin:0.75rem 0 0;">Open it early. Players write whenever they have a moment, and people who join later are added to the loop.</p>`;
+    else if (s.phase === 'writing') html = `<button class="btn" onclick="hostSnowSet('delivered')">Deliver the stockings</button>
+      ${needs.length ? `<p class="small" style="margin:0.75rem 0 0;">Some stockings don't have a note yet. Nudge the writers in the Teams chat, or write a backup below.</p>` : ''}`;
+    else html = `<p style="margin:0;">Delivered. Players can keep browsing their stockings and the team list.</p>`;
+    $('hw-controls').innerHTML = html;
+  }
+  const open = document.activeElement && document.activeElement.classList && document.activeElement.classList.contains('hw-backup');
+  if (!open) {
+    $('hw-people').innerHTML = people.length ? people.map(p => {
+      const notes = p.notes || [];
+      const has = notes.some(n => !n.hidden);
+      return `<div class="rec-row" style="display:block;"><div style="display:flex; justify-content:space-between; gap:1rem; flex-wrap:wrap;">
+          <strong>${escapeHtml(p.name)}</strong><span class="small">Note from ${escapeHtml(p.writer || 'nobody assigned')} · writes to ${escapeHtml(p.writes_to || 'nobody yet')}</span></div>
+        ${notes.map(n => `<div style="margin:0.4rem 0 0; ${n.hidden ? 'opacity:0.5; text-decoration:line-through;' : ''}"><span class="small">${escapeHtml(n.from)}${n.signed ? '' : ' (anonymous)'}:</span> ${escapeHtml(n.body)}
+          <button class="mini-btn" onclick="hostSnowHide('note', '${n.id}', ${!n.hidden})">${n.hidden ? 'Unhide' : 'Hide'}</button></div>`).join('')}
+        ${!has && s.phase !== 'closed' ? `<div style="display:flex; gap:0.5rem; margin-top:0.5rem;"><input class="field hw-backup" id="hw-b-${p.id}" maxlength="400" placeholder="Write a backup note for ${escapeHtml(p.name)}" style="padding:0.5rem 0.75rem;">
+          <button class="mini-btn" onclick="hostSnowBackup('${p.id}')">Save backup</button></div>` : ''}</div>`;
+    }).join('') : `<p class="small center">The loop is made when you open writing.</p>`;
+  }
+  const recs = z.recs || [];
+  $('hw-recs').innerHTML = recs.length ? recs.map(r => `<div class="rec-row" style="${r.hidden ? 'opacity:0.5;' : ''}"><div><div class="rc">${escapeHtml(r.category)}</div><div class="rt">${escapeHtml(r.title)}</div>${r.why ? `<div class="rw">${escapeHtml(r.why)}</div>` : ''}<div class="small">From ${escapeHtml(r.author)}</div></div>
+    <button class="mini-btn" onclick="hostSnowHide('rec', '${r.id}', ${!r.hidden})">${r.hidden ? 'Unhide' : 'Hide'}</button></div>`).join('') : `<p class="small center">No favorites yet. They're optional.</p>`;
+}
+async function hostSnowSet(phase) {
+  if (phase === 'delivered' && !confirm('Deliver the stockings now? Writing closes, and everyone can open their stocking.')) return;
+  $('hw-error').textContent = '';
+  document.querySelectorAll('#hw-controls button').forEach(b => b.disabled = true);
+  const { error } = await sb.rpc('host_snow_set', { pass: H.pass, p_phase: phase });
+  if (error) { console.error(error); $('hw-error').textContent = "That didn't go through. Try again."; }
+  else if (H.tv !== 'snow') await sb.rpc('host_set_tv', { pass: H.pass, p_screen: 'snow' });
+  HW.controlsKey = null;
+  await hRefresh();
+}
+async function hostSnowBackup(id) {
+  const el = $('hw-b-' + id);
+  if (!el || !el.value.trim()) return;
+  const { error } = await sb.rpc('host_snow_backup', { pass: H.pass, p_receiver: id, p_body: el.value });
+  if (error) { console.error(error); $('hw-error').textContent = "Couldn't save the backup. Try again."; return; }
+  el.blur();
+  await hRefresh();
+}
+async function hostSnowHide(kind, id, hidden) {
+  const { error } = await sb.rpc('host_snow_hide', { pass: H.pass, p_kind: kind, p_id: id, p_hidden: hidden });
+  if (error) { console.error(error); $('hw-error').textContent = "That didn't go through. Try again."; }
+  await hRefresh();
+}
+async function hostSnowReset() {
+  if (!confirm('Restart Secret Snowflake? Every note, favorite, and pairing is deleted.')) return;
+  const { error } = await sb.rpc('host_snow_reset', { pass: H.pass });
+  if (error) { console.error(error); $('hw-error').textContent = "The restart didn't go through. Try again."; return; }
+  HW.controlsKey = null;
+  await hRefresh();
+}
+
+// ----- Shared screen -----
+async function tSnowFetch() {
+  const [st, ct] = await Promise.all([sb.from('snow_state').select('*').eq('id', 1).single(), sb.rpc('snow_counts')]);
+  let picks = [];
+  if (st.data && st.data.phase === 'delivered') { const r = await sb.rpc('snow_recs_all'); if (!r.error) picks = r.data || []; }
+  return { state: st.data, counts: ct.data, picks, errors: [st, ct].filter(r => r.error).map(r => r.error) };
+}
+function tRenderSnow(d) {
+  const z = d.snow, el = $('tv-snow');
+  if (!z || !z.state) { el.innerHTML = `<div class="tv-idle"><h1 class="tv-title" style="font-size:3.6em;">Secret Snowflake</h1><p class="tv-lede">It isn't set up in the database yet. Run the latest supabase-setup.sql.</p></div>`; return; }
+  const s = z.state, c = z.counts || { people: 0, written: 0, picks: 0 };
+  const key = [s.phase, c.people, c.written, c.picks, z.picks.length].join('|');
+  if (key === T.wKey) return;
+  T.wKey = key;
+  const fills = ['#DCEBF7', '#B9CDE4', '#9CC9E8', '#F4F7FB', '#C0C7D1'];
+  const mantel = `<div class="tv-mantel">${fills.map(f => stockingSvg(f)).join('')}</div>`;
+  if (s.phase === 'delivered') {
+    el.innerHTML = `<div class="tv-welcome"><div>
+      <p class="tv-kicker">Secret Snowflake</p>
+      <h1 class="tv-title" style="font-size:4.4em;">Check your stocking!</h1>
+      <p class="tv-lede">Open Secret Snowflake in your game window to read your note and see the team's favorites.</p>
+      <div style="margin-top:2.5em;">${mantel}</div>
+    </div><div class="tv-pick" id="tv-w-pick"></div></div>`;
+    tSnowLive();
+    return;
+  }
+  el.innerHTML = `<div class="tv-welcome"><div>
+    <p class="tv-kicker">Secret Snowflake</p>
+    <h1 class="tv-title" style="font-size:4.4em;">${s.phase === 'closed' ? 'Opening soon' : 'Write your Secret Snowflake'}</h1>
+    <p class="tv-lede">${s.phase === 'closed' ? 'Everyone will be paired with a teammate to write a kind note.' : 'Choose Secret Snowflake from the menu in your game window to see who you\'re writing to. Stockings are delivered at the end of the party.'}</p>
+    ${s.phase === 'writing' ? `<p class="tv-big-status" style="margin-top:1.5em;">${c.written} of ${c.people} snowflakes written</p><p class="tv-lede" style="font-size:1.3em;">${plural(c.picks, 'stocking stuffer')} in the pile so far</p>` : ''}
+  </div><div style="width:34em;">${mantel}</div></div>`;
+}
+// While the stockings are open, the shared screen shows one team pick at a time.
+function tSnowLive() {
+  const el = $('tv-w-pick');
+  const z = T.data && T.data.snow;
+  if (!el || !z || !z.picks.length) { if (el) el.innerHTML = `<p class="tv-lede" style="margin:0;">Happy holidays from Scaled Customer Success!</p>`; return; }
+  const p = z.picks[Math.floor(Date.now() / 7000) % z.picks.length];
+  const html = `<div class="c">${escapeHtml(p.category)}</div><div class="t">${escapeHtml(p.title)}</div>${p.why ? `<p class="w">${escapeHtml(p.why)}</p>` : ''}<p class="a">A favorite from ${escapeHtml(p.author)}</p>`;
+  if (el.dataset.html !== html) { el.dataset.html = html; el.innerHTML = html; if (!reduceMotion()) gsap.fromTo(el, { opacity: 0 }, { opacity: 1, duration: 0.6 }); }
 }
 
 // =====================================================================
