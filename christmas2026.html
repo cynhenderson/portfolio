@@ -1521,7 +1521,7 @@ async function hRefresh() {
   }
 }
 function hRenderTv() {
-  const opts = [['welcome', 'Welcome and link'], ['price', 'The Price is Nice'], ['standings', 'Price standings'], ['sleigh', 'Sleighed Customer Success'], ['nicelist', 'The Nice List'], ['rof', 'Real or Fake'], ['csies', 'Scaled CSies'], ['snow', 'Secret Snowflake']];
+  const opts = [['welcome', 'Welcome and link'], ['price', 'The Price is Nice'], ['standings', 'Price standings'], ['sleigh', 'Sleighed Customer Success'], ['nicelist', 'The Nice List'], ['rof', 'Real or Fake'], ['rofstandings', 'Real or Fake standings'], ['csies', 'Scaled CSies'], ['snow', 'Secret Snowflake']];
   $('h-tv').innerHTML = opts.map(([id, label]) => `<button aria-pressed="${H.tv === id}" onclick="hostSetTv('${id}')">${label}</button>`).join('');
 }
 function hRender() {
@@ -1686,7 +1686,7 @@ function tBanner(errors) {
 function tGame(screen) {
   if (screen === 'price' || screen === 'standings') return 'price';
   if (screen === 'sleigh' || screen === 'nicelist') return 'sleigh';
-  if (screen === 'rof') return 'rof';
+  if (screen === 'rof' || screen === 'rofstandings') return 'rof';
   if (screen === 'csies') return 'csies';
   if (screen === 'snow') return 'snow';
   return 'none';
@@ -1745,7 +1745,7 @@ function tRender() {
   tHideReaction();
   if (d.screen === 'sleigh' || d.screen === 'nicelist') { T.rKey = null; tShow('tv-sleigh'); tRenderSleigh(d); return; }
   T.sKey = null;
-  if (d.screen === 'rof') { T.cKey = null; tShow('tv-rof'); tRenderRof(d); return; }
+  if (d.screen === 'rof' || d.screen === 'rofstandings') { T.cKey = null; tShow('tv-rof'); tRenderRof(d); return; }
   T.rKey = null;
   if (d.screen === 'csies') { T.wKey = null; tShow('tv-csies'); tRenderCsies(d); return; }
   T.cKey = null;
@@ -2789,7 +2789,7 @@ function tRenderRof(d) {
   const words = z.st.items.map(i => i.flag + i.country + i.statement).join('');
   let hash = 0;
   for (let i = 0; i < words.length; i++) hash = (hash * 31 + words.charCodeAt(i)) | 0;
-  const key = [hash, s.phase, s.idx, z.reveals.length, s.phase === 'lobby' || s.phase === 'final' ? d.players.map(p => p.name).join(',') : '', s.phase === 'final' ? z.votes.length : ''].join('|');
+  const key = [d.screen, hash, s.phase, s.idx, z.reveals.length, s.phase === 'lobby' || s.phase === 'final' || d.screen === 'rofstandings' ? d.players.map(p => p.name).join(',') : '', s.phase === 'final' || d.screen === 'rofstandings' ? z.votes.length : ''].join('|');
   if (key !== T.rKey) {
     T.rKey = key;
     el.innerHTML = tRofHtml(d);
@@ -2813,10 +2813,11 @@ function tRofHtml(d) {
       <div class="tv-chips">${d.players.map(p => `<span>${escapeHtml(p.name)}</span>`).join('')}</div>
     </div><img class="tv-card" src="${ROF_COVER}" alt="Real or Fake? Christmas Traditions"></div>`;
   }
-  if (s.phase === 'final') {
+  if (s.phase === 'final' || d.screen === 'rofstandings') {
     const list = rofStandings(d.players, z.votes, z.reveals);
-    return `<div class="tv-welcome"><div><p class="tv-kicker">Real or Fake?</p><h1 class="tv-title" style="font-size:4.4em;">Final standings</h1>
-      <p class="tv-lede">${ROF_POINTS} points for every tradition you called correctly.</p>
+    const done = s.phase === 'final';
+    return `<div class="tv-welcome"><div><p class="tv-kicker">Real or Fake?</p><h1 class="tv-title" style="font-size:4.4em;">${done ? 'Final standings' : 'Standings'}</h1>
+      <p class="tv-lede">${done ? `${ROF_POINTS} points for every tradition you called correctly.` : z.reveals.length ? `After ${z.reveals.length} of ${items.length} traditions. ${ROF_POINTS} points for each one called correctly.` : 'Points appear after the first answer is revealed.'}</p>
       <div class="nice-list">${niceRows(list, 8) || '<p class="tv-empty">No points yet.</p>'}</div></div>
       <img class="tv-card" src="${ROF_COVER}" alt="Real or Fake? Christmas Traditions"></div>`;
   }
