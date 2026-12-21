@@ -1,0 +1,1261 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FFF7E8">
+<title>Noche de Juegos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2/dist/umd/supabase.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+:root {
+  color-scheme: light;
+  --cream: #FFF7E8;
+  --paper: #FFFDF7;
+  --gold: #C9A961;
+  --gold-soft: #F1E6CC;
+  --green: #1F5B3A;
+  --green-deep: #154530;
+  --red: #9E1B24;
+  --red-deep: #7A141B;
+  --ink: #3A2A1E;
+  --ink-soft: #66503F;
+  --turq: #1B8A8F;
+  --mari: #E58A2B;
+  --line: #E2D2AE;
+  --display: 'Fredoka', 'Trebuchet MS', system-ui, sans-serif;
+  --text: 'Atkinson Hyperlegible', 'Segoe UI', system-ui, sans-serif;
+  --band: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='16'%3E%3Crect width='64' height='16' fill='%23C9A961'/%3E%3Cpath d='M0 16L8 0L16 16Z' fill='%239E1B24'/%3E%3Cpath d='M16 16L24 0L32 16Z' fill='%23E58A2B'/%3E%3Cpath d='M32 16L40 0L48 16Z' fill='%231F5B3A'/%3E%3Cpath d='M48 16L56 0L64 16Z' fill='%231B8A8F'/%3E%3C/svg%3E");
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; background: var(--cream); color: var(--ink); }
+body { font-family: var(--text); font-size: 20px; line-height: 1.45; -webkit-text-size-adjust: 100%; }
+img { max-width: 100%; display: block; }
+button { font: inherit; color: inherit; }
+button:focus-visible, input:focus-visible, a:focus-visible { outline: 4px solid var(--turq); outline-offset: 3px; }
+[hidden] { display: none !important; }
+.view { display: none; min-height: 100vh; }
+.view.on { display: block; }
+
+/* The folk-art border band, like the edge of the postage stamps */
+.band { height: 16px; background: var(--band) repeat-x; background-size: 64px 16px; border-bottom: 3px solid var(--ink); }
+.ic { width: 1em; height: 1em; flex: none; }
+.es, .en { display: block; }
+.en { color: var(--ink-soft); }
+
+/* ---------- Buttons ---------- */
+.btn {
+  display: flex; align-items: center; justify-content: center; gap: 0.5em;
+  width: 100%; min-height: 76px; padding: 14px 20px;
+  border: 3px solid var(--ink); border-radius: 22px;
+  font-family: var(--display); font-weight: 600; font-size: 28px; line-height: 1.1;
+  cursor: pointer; transition: transform 0.08s ease;
+  box-shadow: 0 5px 0 var(--ink);
+}
+.btn:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--ink); }
+.btn[disabled] { cursor: default; }
+.btn-green { background: var(--green); color: var(--paper); }
+.btn-red { background: var(--red); color: var(--paper); }
+.btn-ink { background: var(--ink); color: var(--paper); }
+.btn-paper { background: var(--paper); color: var(--ink); }
+.btn .ic { width: 1.1em; height: 1.1em; }
+.link-btn {
+  background: none; border: 2px solid var(--line); border-radius: 999px; padding: 8px 16px; min-height: 48px;
+  font-family: var(--display); font-weight: 500; font-size: 18px; color: var(--ink); cursor: pointer;
+}
+
+/* =====================================================================
+   PLAYER VIEW (phones and tablets)
+   ===================================================================== */
+#view-player { padding-bottom: env(safe-area-inset-bottom, 0px); }
+#view-player .band { position: sticky; top: 0; z-index: 5; padding-top: env(safe-area-inset-top, 0px); height: calc(16px + env(safe-area-inset-top, 0px)); background-position: bottom left; }
+.p-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; max-width: 560px; margin: 0 auto; padding: 12px 18px 0; }
+.p-hello { font-family: var(--display); font-weight: 600; font-size: 22px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.p-main { max-width: 560px; margin: 0 auto; padding: 14px 18px 32px; }
+
+.join { text-align: center; padding-top: 10px; }
+.join-art { width: 150px; height: 150px; margin: 0 auto 6px; border-radius: 50%; border: 4px solid var(--ink); object-fit: cover; background: var(--paper); }
+.title { font-family: var(--display); font-weight: 700; font-size: 44px; line-height: 1; color: var(--red); margin: 10px 0 2px; }
+.sub { font-family: var(--display); font-weight: 500; font-size: 22px; color: var(--green); margin: 0 0 22px; }
+.join-msg { background: var(--gold-soft); border-radius: 16px; padding: 12px 16px; margin: 0 0 18px; font-weight: 700; }
+.join-msg:empty { display: none; }
+.field-label { display: block; font-family: var(--display); font-weight: 600; font-size: 26px; margin-bottom: 10px; }
+.field-label .en { font-size: 20px; font-weight: 500; }
+.name-input {
+  width: 100%; min-height: 72px; padding: 12px 18px; margin-bottom: 8px;
+  border: 3px solid var(--ink); border-radius: 18px; background: var(--paper);
+  font-family: var(--text); font-weight: 700; font-size: 28px; color: var(--ink); text-align: center;
+}
+.err { min-height: 1.5em; margin: 0 0 12px; color: var(--red); font-weight: 700; }
+.join .btn + .btn { margin-top: 16px; }
+
+.card { background: var(--paper); border: 3px solid var(--ink); border-radius: 24px; padding: 22px; }
+.center { text-align: center; }
+.big-msg { font-family: var(--display); font-weight: 600; font-size: 32px; line-height: 1.15; margin: 14px 0 6px; }
+.mid-msg { font-size: 22px; margin: 0; }
+.badge-circle { width: 96px; height: 96px; margin: 4px auto 0; border-radius: 50%; display: grid; place-items: center; font-size: 56px; border: 4px solid var(--ink); }
+.badge-circle.ok { background: var(--green); color: var(--paper); }
+.badge-circle.no { background: var(--red); color: var(--paper); }
+.badge-circle.wait { background: var(--gold-soft); color: var(--ink); }
+.cover { width: 100%; border-radius: 18px; border: 3px solid var(--ink); }
+
+.q-meta { font-family: var(--display); font-weight: 500; font-size: 20px; color: var(--ink-soft); text-align: center; margin: 0 0 8px; }
+.q-art { width: min(100%, 32vh, 320px); margin: 0 auto 10px; border-radius: 18px; }
+.q-art.stamp { border-radius: 8px; }
+.q-title { font-family: var(--display); font-weight: 600; font-size: 30px; line-height: 1.1; text-align: center; margin: 0 0 4px; }
+.q-note { text-align: center; color: var(--ink-soft); margin: 0 0 10px; font-size: 19px; }
+.q-country { font-family: var(--display); font-weight: 600; font-size: 30px; color: var(--red); text-align: center; margin: 0 0 6px; }
+.q-statement { font-weight: 700; font-size: 24px; line-height: 1.35; text-align: center; margin: 0 0 16px; }
+.q-status { text-align: center; font-weight: 700; margin: 14px 0 0; min-height: 1.5em; }
+.q-status.err { color: var(--red); }
+
+/* Price tags */
+.tags { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.tag {
+  position: relative; display: flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 84px; padding: 10px 12px 10px 30px;
+  background: var(--paper); color: var(--ink);
+  border: 3px solid var(--ink); border-radius: 14px 22px 22px 14px;
+  font-family: var(--display); font-weight: 600; font-size: clamp(24px, 7.4vw, 32px); line-height: 1; white-space: nowrap;
+  cursor: pointer; box-shadow: 0 5px 0 var(--ink); transition: transform 0.08s ease;
+}
+.tag::before { content: ''; position: absolute; left: 12px; top: 50%; width: 13px; height: 13px; margin-top: -6.5px; border-radius: 50%; border: 3px solid var(--ink); background: var(--cream); }
+.tag:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--ink); }
+.tag.picked { background: var(--gold); }
+.tag.picked::after { content: ''; position: absolute; inset: -9px; border: 4px solid var(--turq); border-radius: 20px 28px 28px 20px; pointer-events: none; }
+.tag.is-right { background: var(--green); color: var(--paper); }
+.tag.is-wrong { background: var(--red); color: var(--paper); }
+.tag.is-dim { opacity: 0.45; }
+.tag[disabled] { cursor: default; }
+.tag .ic { width: 0.9em; height: 0.9em; }
+
+/* Real / Falso buttons */
+.rof-btns { display: grid; gap: 18px; }
+.rof-btns .btn { min-height: 92px; font-size: 34px; }
+.btn.picked { outline: 5px solid var(--turq); outline-offset: 5px; }
+.btn.is-dim { opacity: 0.4; }
+.pick-tag { font-family: var(--text); font-weight: 700; font-size: 16px; background: var(--paper); color: var(--ink); border-radius: 999px; padding: 3px 10px; }
+
+.result { display: flex; align-items: center; justify-content: center; gap: 14px; margin: 0 0 16px; padding: 14px 18px; border: 3px solid var(--ink); border-radius: 22px; font-family: var(--display); font-weight: 600; font-size: 30px; line-height: 1.1; }
+.result .ic { width: 1.3em; height: 1.3em; }
+.result.ok { background: var(--green); color: var(--paper); }
+.result.no { background: var(--red); color: var(--paper); }
+.result.none { background: var(--gold-soft); color: var(--ink); }
+.fact { background: var(--gold-soft); border-radius: 18px; padding: 16px 18px; margin: 16px 0 0; font-size: 21px; }
+.stamp-in { animation: stampIn 0.5s cubic-bezier(0.2, 1.6, 0.4, 1) both; }
+@keyframes stampIn { from { transform: scale(1.35) rotate(-6deg); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* =====================================================================
+   TV VIEW (shared screen)
+   ===================================================================== */
+#view-tv { height: 100vh; overflow: hidden; display: none; flex-direction: column; }
+#view-tv.on { display: flex; }
+#view-tv .band { height: 3.2vh; background-size: 12.8vh 3.2vh; border-bottom-width: 0.45vh; flex: none; }
+#view-tv .band.bottom { border-bottom: 0; border-top: 0.45vh solid var(--ink); transform: scaleY(-1); }
+.tv-stage { flex: 1; min-height: 0; padding: 3.5vh 4vw; display: flex; flex-direction: column; overflow: hidden; }
+.tv-banner { position: fixed; right: 2vw; bottom: 5vh; background: var(--ink); color: var(--paper); padding: 1vh 1.4vw; border-radius: 1vh; font-size: max(16px, 1.4vw); }
+.tv-title { font-family: var(--display); font-weight: 700; font-size: clamp(40px, 6.4vw, 150px); line-height: 0.95; color: var(--red); margin: 0; }
+.tv-sub { font-family: var(--display); font-weight: 500; font-size: clamp(22px, 2.8vw, 64px); color: var(--green); margin: 0.6vh 0 0; }
+.tv-lobby { flex: 1; display: grid; grid-template-columns: 1.25fr 1fr; gap: 4vw; align-items: center; }
+.tv-qr { background: var(--paper); border: 0.5vh solid var(--ink); border-radius: 3vh; padding: 3vh; text-align: center; }
+.tv-qr img { width: min(30vh, 100%); height: auto; margin: 0 auto 1.6vh; image-rendering: pixelated; }
+.tv-qr .es { font-family: var(--display); font-weight: 600; font-size: clamp(20px, 2.3vw, 52px); line-height: 1.1; }
+.tv-qr .en { font-size: clamp(16px, 1.6vw, 36px); }
+.tv-url { font-weight: 700; font-size: clamp(14px, 1.3vw, 30px); word-break: break-all; margin-top: 1.2vh; color: var(--ink); }
+.tv-count { font-family: var(--display); font-weight: 600; font-size: clamp(20px, 2.4vw, 56px); margin: 4vh 0 1.4vh; }
+.tv-count .en { font-size: 0.62em; font-weight: 500; }
+.chips { display: flex; flex-wrap: wrap; gap: 1vh 0.8vw; }
+.chip { background: var(--paper); border: 0.35vh solid var(--ink); border-radius: 999px; padding: 0.6vh 1.2vw; font-weight: 700; font-size: clamp(14px, 1.45vw, 34px); }
+.tv-cover-wrap { flex: 1; min-height: 0; display: grid; grid-template-columns: 1.35fr 1fr; gap: 4vw; align-items: center; }
+.tv-cover { width: 100%; max-height: 72vh; object-fit: contain; border-radius: 3vh; border: 0.5vh solid var(--ink); background: var(--paper); }
+.tv-how .es { font-family: var(--display); font-weight: 600; font-size: clamp(22px, 2.6vw, 60px); line-height: 1.15; margin-top: 3vh; }
+.tv-how .en { font-size: clamp(18px, 1.9vw, 44px); margin-top: 0.6vh; }
+.tv-ready { display: inline-block; margin-top: 4vh; background: var(--green); color: var(--paper); border-radius: 999px; padding: 1.4vh 2.2vw; font-family: var(--display); font-weight: 600; font-size: clamp(20px, 2.2vw, 50px); }
+
+.tv-q { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.25fr); gap: 3.5vw; align-items: center; }
+.tv-art { width: 100%; max-height: 80vh; object-fit: contain; border-radius: 3vh; }
+.tv-art.stamp { border-radius: 1vh; }
+.tv-meta { font-family: var(--display); font-weight: 500; font-size: clamp(16px, 1.7vw, 40px); color: var(--ink-soft); margin: 0 0 1.4vh; }
+.tv-name .es { font-family: var(--display); font-weight: 600; font-size: clamp(30px, 3.8vw, 92px); line-height: 1.02; }
+.tv-name .en { font-family: var(--display); font-weight: 500; font-size: clamp(20px, 2.4vw, 58px); line-height: 1.1; margin-top: 0.6vh; }
+.tv-note { margin-top: 1.4vh; font-size: clamp(16px, 1.6vw, 38px); color: var(--ink-soft); }
+.tv-country { font-family: var(--display); font-weight: 600; font-size: clamp(28px, 3.6vw, 88px); color: var(--red); line-height: 1; margin-bottom: 2vh; }
+.tv-statement .es { font-weight: 700; font-size: clamp(24px, 2.9vw, 70px); line-height: 1.22; }
+.tv-statement .en { font-size: clamp(18px, 2vw, 48px); line-height: 1.25; margin-top: 1.6vh; }
+.tv-tags { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.4vw; margin-top: 3.6vh; }
+.tv-tags .tag { min-height: 11vh; font-size: clamp(20px, 2.2vw, 54px); box-shadow: 0 0.6vh 0 var(--ink); border-width: 0.4vh; cursor: default; padding-left: 2.2vw; }
+.tv-tags .tag.is-dim { opacity: 1; background: var(--gold-soft); color: var(--ink-soft); border-color: var(--ink-soft); box-shadow: none; }
+.tv-tags .tag::before { left: 0.9vw; width: 1.4vh; height: 1.4vh; margin-top: -0.7vh; border-width: 0.35vh; }
+.tag .tally { position: absolute; top: -2.2vh; right: -1vw; min-width: 5vh; height: 5vh; padding: 0 1vh; border-radius: 999px; background: var(--paper); color: var(--ink); border: 0.35vh solid var(--ink); display: grid; place-items: center; font-family: var(--text); font-weight: 700; font-size: clamp(14px, 1.6vw, 36px); }
+.tv-pills { display: flex; gap: 1.5vw; margin-top: 3.6vh; }
+.tv-pill { flex: 1; display: flex; align-items: center; justify-content: center; gap: 0.8vw; min-height: 10vh; border: 0.4vh solid var(--ink); border-radius: 2.4vh; font-family: var(--display); font-weight: 600; font-size: clamp(22px, 2.8vw, 66px); color: var(--paper); }
+.tv-pill.real { background: var(--green); }
+.tv-pill.fake { background: var(--red); }
+.tv-pill .sm { font-size: 0.6em; font-weight: 500; }
+.tv-answered { margin-top: 3.4vh; font-family: var(--display); font-weight: 600; font-size: clamp(18px, 2vw, 48px); }
+.tv-answered .en { font-size: 0.7em; font-weight: 500; }
+.meter { height: 1.6vh; background: var(--gold-soft); border-radius: 999px; overflow: hidden; margin-top: 1.2vh; border: 0.25vh solid var(--ink); }
+.meter > span { display: block; height: 100%; background: var(--turq); transition: width 0.4s ease; }
+.tv-verdict { display: inline-flex; align-items: center; gap: 1.2vw; padding: 1.4vh 2.4vw; border: 0.5vh solid var(--ink); border-radius: 2.6vh; font-family: var(--display); font-weight: 700; font-size: clamp(32px, 4.8vw, 116px); line-height: 1; color: var(--paper); transform: rotate(-3deg); }
+.tv-verdict.real { background: var(--green); }
+.tv-verdict.fake { background: var(--red); }
+.tv-verdict .en { color: var(--paper); font-size: 0.5em; font-weight: 500; opacity: 0.9; }
+.tv-split { display: flex; height: 7vh; border: 0.4vh solid var(--ink); border-radius: 1.6vh; overflow: hidden; margin-top: 3.4vh; font-family: var(--display); font-weight: 600; font-size: clamp(16px, 1.8vw, 42px); color: var(--paper); }
+.tv-split > div { display: flex; align-items: center; padding: 0 1.2vw; white-space: nowrap; min-width: 0; transition: flex-grow 0.5s ease; }
+.tv-split .r { background: var(--green); }
+.tv-split .f { background: var(--red); justify-content: flex-end; }
+.tv-fact { margin-top: 3vh; background: var(--paper); border: 0.35vh solid var(--ink); border-radius: 2.4vh; padding: 2vh 1.8vw; }
+.tv-fact .es { font-weight: 700; font-size: clamp(17px, 1.7vw, 42px); line-height: 1.3; }
+.tv-fact .en { font-size: clamp(14px, 1.35vw, 32px); line-height: 1.3; margin-top: 1vh; }
+/* Once the answer is out, the sentence steps back so the verdict and the story fit */
+.tv-q.done .tv-country { font-size: clamp(24px, 2.8vw, 68px); margin-bottom: 1.2vh; }
+.tv-q.done .tv-statement .es { font-size: clamp(18px, 2vw, 48px); }
+.tv-q.done .tv-statement .en { font-size: clamp(15px, 1.5vw, 36px); margin-top: 0.8vh; }
+.tv-q.done .tv-verdict { font-size: clamp(28px, 3.6vw, 88px); }
+.tv-q.done .tv-split { height: 6vh; margin-top: 2.6vh; }
+.tv-q.done .tv-fact { margin-top: 2.4vh; }
+.tv-gotit { margin-top: 3vh; font-family: var(--display); font-weight: 600; font-size: clamp(18px, 2vw, 48px); }
+.tv-gotit .en { font-size: 0.7em; font-weight: 500; }
+
+.tv-final { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.tv-final-head { display: flex; align-items: baseline; gap: 2vw; flex-wrap: wrap; }
+.podium { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2vw; align-items: end; margin-top: 3vh; }
+.podium .place { text-align: center; }
+.podium .names { font-family: var(--display); font-weight: 600; font-size: clamp(18px, 2.2vw, 52px); line-height: 1.15; margin-bottom: 1.2vh; }
+.podium .block { border: 0.45vh solid var(--ink); border-bottom: 0; border-radius: 2vh 2vh 0 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding-top: 1.6vh; color: var(--paper); font-family: var(--display); }
+.podium .block .num { font-weight: 700; font-size: clamp(30px, 4.4vw, 104px); line-height: 1; }
+.podium .block .pts { font-weight: 500; font-size: clamp(14px, 1.4vw, 34px); margin-top: 0.6vh; }
+.podium .p1 .block { height: 26vh; background: var(--gold); color: var(--ink); }
+.podium .p2 .block { height: 19vh; background: var(--turq); }
+.podium .p3 .block { height: 14vh; background: var(--mari); color: var(--ink); }
+.everyone { margin-top: 3vh; flex: 1; min-height: 0; }
+.everyone h3 { font-family: var(--display); font-weight: 600; font-size: clamp(16px, 1.8vw, 42px); margin: 0 0 1.2vh; }
+.everyone h3 .en { display: inline; font-weight: 500; }
+.everyone ul { list-style: none; margin: 0; padding: 0; columns: 4; column-gap: 2vw; font-size: clamp(14px, 1.45vw, 34px); }
+.everyone li { break-inside: avoid; display: flex; justify-content: space-between; gap: 1vw; padding: 0.4vh 0; border-bottom: 0.2vh dashed var(--line); }
+.everyone li b { font-family: var(--display); font-weight: 600; }
+.tv-msg { margin: auto; text-align: center; max-width: 60vw; }
+.tv-msg .es { font-family: var(--display); font-weight: 600; font-size: clamp(24px, 3vw, 70px); }
+.tv-msg .en { font-size: clamp(18px, 2vw, 46px); }
+
+/* =====================================================================
+   HOST VIEW
+   ===================================================================== */
+.h-main { max-width: 960px; margin: 0 auto; padding: 20px 18px 60px; font-size: 18px; }
+.h-main h1 { font-family: var(--display); font-weight: 700; font-size: 36px; color: var(--red); margin: 6px 0 4px; }
+.h-main h2 { font-family: var(--display); font-weight: 600; font-size: 26px; margin: 30px 0 12px; }
+.h-card { background: var(--paper); border: 2px solid var(--ink); border-radius: 18px; padding: 18px; }
+.h-card + .h-card { margin-top: 14px; }
+.h-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.h-btn { min-height: 52px; padding: 10px 18px; border: 2px solid var(--ink); border-radius: 14px; background: var(--paper); font-family: var(--display); font-weight: 600; font-size: 19px; cursor: pointer; }
+.h-btn.primary { background: var(--green); color: var(--paper); font-size: 24px; min-height: 68px; padding: 12px 26px; box-shadow: 0 4px 0 var(--ink); }
+.h-btn.primary:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--ink); }
+.h-btn.warn { color: var(--red); border-color: var(--red); }
+.h-btn.armed { background: var(--red); color: var(--paper); border-color: var(--red); }
+.h-btn[disabled] { opacity: 0.5; cursor: default; }
+.h-input { min-height: 56px; padding: 10px 16px; border: 2px solid var(--ink); border-radius: 14px; font: inherit; font-size: 22px; background: var(--paper); width: min(100%, 320px); }
+.h-link { display: grid; grid-template-columns: 110px 1fr auto; gap: 10px; align-items: center; }
+.h-link + .h-link { margin-top: 10px; }
+.h-link code { font-family: var(--text); font-weight: 700; word-break: break-all; }
+.h-screens { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.h-screen { position: relative; display: flex; flex-direction: column; gap: 8px; padding: 10px; border: 2px solid var(--ink); border-radius: 16px; background: var(--paper); cursor: pointer; text-align: left; }
+.h-screen img, .h-screen .lobby-art { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 10px; }
+.h-screen .lobby-art { display: grid; place-items: center; background: var(--gold-soft); font-family: var(--display); font-weight: 600; font-size: 22px; text-align: center; padding: 8px; }
+.h-screen .nm { font-family: var(--display); font-weight: 600; font-size: 19px; line-height: 1.15; }
+.h-screen.on { outline: 5px solid var(--turq); outline-offset: 2px; }
+.h-screen .on-tag { position: absolute; top: 16px; left: 16px; background: var(--turq); color: var(--paper); font-family: var(--display); font-weight: 600; font-size: 15px; border-radius: 999px; padding: 3px 12px; }
+.h-status { display: inline-block; background: var(--gold-soft); border-radius: 999px; padding: 4px 14px; font-weight: 700; }
+.h-item { display: grid; grid-template-columns: 110px 1fr; gap: 16px; align-items: center; margin: 16px 0; }
+.h-item img { width: 110px; height: 110px; object-fit: cover; border-radius: 12px; border: 2px solid var(--ink); }
+.h-item .nm { font-family: var(--display); font-weight: 600; font-size: 22px; line-height: 1.15; }
+.h-key { margin-top: 6px; font-weight: 700; color: var(--green); }
+.h-answered { margin: 4px 0 14px; font-weight: 700; }
+.h-answered .meter { height: 14px; border-width: 2px; }
+.h-players { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.h-player { display: inline-flex; align-items: center; gap: 6px; background: var(--cream); border: 2px solid var(--line); border-radius: 999px; padding: 4px 6px 4px 14px; font-weight: 700; }
+.h-player.test { border-style: dashed; color: var(--ink-soft); }
+.h-player button { min-width: 36px; min-height: 36px; border-radius: 999px; border: 0; background: var(--gold-soft); cursor: pointer; font-weight: 700; font-size: 16px; }
+.h-player button.armed { background: var(--red); color: var(--paper); padding: 0 10px; }
+.h-msg { min-height: 1.5em; margin: 10px 0 0; font-weight: 700; }
+.h-msg.err { color: var(--red); }
+.h-note { color: var(--ink-soft); margin: 8px 0 0; }
+.h-check { display: flex; align-items: center; gap: 10px; margin-top: 12px; }
+.h-check input { width: 26px; height: 26px; }
+
+@media (max-width: 640px) {
+  .h-screens { grid-template-columns: 1fr 1fr; }
+  .h-link { grid-template-columns: 1fr; }
+}
+@media (max-height: 640px) and (max-width: 640px) {
+  .q-art { width: min(100%, 26vh); }
+  .tag { min-height: 70px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stamp-in { animation: none; }
+  .btn, .tag, .meter > span, .tv-split > div { transition: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- =================== PLAYER =================== -->
+<div id="view-player" class="view">
+  <div class="band"></div>
+  <header class="p-head" id="p-head" hidden>
+    <span class="p-hello" id="p-hello"></span>
+    <button class="link-btn" id="p-change" type="button"></button>
+  </header>
+  <main class="p-main">
+    <section id="p-join" class="join" hidden>
+      <img class="join-art" id="p-join-art" alt="">
+      <h1 class="title">Noche de Juegos</h1>
+      <p class="sub">Family Game Night</p>
+      <p class="join-msg" id="p-join-msg" role="status"></p>
+      <label class="field-label" for="p-name"><span class="es">¿Cómo te llamas?</span><span class="en">What's your name?</span></label>
+      <input class="name-input" id="p-name" maxlength="30" autocomplete="given-name" autocapitalize="words" enterkeyhint="go">
+      <p class="err" id="p-name-err" role="alert"></p>
+      <button class="btn btn-green" type="button" data-join="es">Jugar en español</button>
+      <button class="btn btn-ink" type="button" data-join="en">Play in English</button>
+    </section>
+    <section id="p-stage" aria-live="polite" hidden></section>
+  </main>
+</div>
+
+<!-- =================== HOST =================== -->
+<div id="view-host" class="view">
+  <div class="band"></div>
+  <main class="h-main">
+    <h1>Noche de Juegos: host</h1>
+    <section id="h-login" hidden>
+      <p>Enter the host passcode to open the controls.</p>
+      <div class="h-row">
+        <input class="h-input" id="h-pass" type="password" autocomplete="current-password" aria-label="Host passcode">
+        <button class="h-btn primary" id="h-login-btn" type="button">Open host controls</button>
+      </div>
+      <p class="h-msg err" id="h-login-msg" role="alert"></p>
+    </section>
+    <section id="h-app" hidden>
+      <p class="h-msg" id="h-msg" role="status"></p>
+      <h2>On every screen</h2>
+      <div class="h-screens" id="h-screens"></div>
+      <div id="h-game"></div>
+      <h2>Players</h2>
+      <div class="h-card" id="h-players"></div>
+      <div id="h-test" hidden>
+        <h2>Test players</h2>
+        <div class="h-card">
+          <div class="h-row">
+            <button class="h-btn" type="button" data-act="test-add" data-n="6">Add 6 test players</button>
+            <button class="h-btn" type="button" data-act="test-add" data-n="12">Add 12</button>
+            <button class="h-btn" type="button" data-act="test-step">Test players answer now</button>
+            <button class="h-btn warn" type="button" data-act="test-remove" data-confirm>Remove test players</button>
+          </div>
+          <label class="h-check"><input type="checkbox" id="h-auto" checked> Test players answer on their own when a question opens</label>
+        </div>
+      </div>
+      <h2>Links</h2>
+      <div class="h-card" id="h-links"></div>
+      <h2>Clean start</h2>
+      <div class="h-card">
+        <p style="margin-top:0">Removes every player and restarts every game. Use it after rehearsing, right before the party. Each phone will ask for a name again.</p>
+        <button class="h-btn warn" type="button" data-act="reset-all" data-confirm>Remove all players and restart every game</button>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- =================== TV =================== -->
+<div id="view-tv" class="view">
+  <div class="band"></div>
+  <div class="tv-stage" id="tv-stage"></div>
+  <div class="band bottom"></div>
+  <div class="tv-banner" id="tv-banner" hidden></div>
+</div>
+
+<script>
+// =====================================================================
+//  SETTINGS: paste your Supabase project's values here
+//  (Supabase dashboard > Project Settings > API)
+// =====================================================================
+// These are the same project as the work games. Every table here starts with fam_,
+// so the two sets of games never touch each other.
+const SUPABASE_URL = 'https://pnymbstjrbfnalajvqef.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_rd536yZBzcnnatxXhJYt5w_8Vf0IuWQ';
+
+// Pictures live in the img folder next to this file.
+// If you replace a picture later, raise IMG_VERSION by one so phones fetch the new one.
+const IMG_VERSION = 2;
+const IMG_NAMES = ["cc_cover", "rof_cover", "pinata", "partridge", "mariachi", "donkey", "santa", "rings", "reindeer", "japan", "switzerland", "mexico", "peru", "puerto_rico", "venezuela", "denmark", "guatemala", "canada", "france", "italy"];
+const IMG = {};
+IMG_NAMES.forEach(k => { IMG[k] = `img/${k}.webp?v=${IMG_VERSION}`; });
+// Load every picture once at the start, so each question appears instantly.
+IMG_NAMES.forEach(k => { const i = new Image(); i.src = IMG[k]; });
+
+// =====================================================================
+//  GAME CONTENT
+//  Answers and reveal facts live only in the database (supabase-setup.sql).
+// =====================================================================
+
+// ¿Cuánto Cuesta? The four price tags go lowest to highest.
+const CC = [
+  { img: 'pinata',    name: { es: 'Una piñata de estrella',   en: 'A star piñata' },              note: { es: 'Grande, de 32 pulgadas',                en: 'A big 32-inch one' },                    tags: [8, 15, 37, 120] },
+  { img: 'partridge', name: { es: 'Una perdiz en un peral',   en: 'A partridge in a pear tree' }, note: { es: 'El pájaro y el árbol, de la canción',   en: 'The bird and the tree, from the song' }, tags: [430, 1100, 2400, 5000] },
+  { img: 'mariachi',  name: { es: 'Un mariachi',              en: 'A mariachi band' },            note: { es: 'Un grupo completo, por una hora',       en: 'A full band, for one hour' },            tags: [150, 500, 1400, 3000] },
+  { img: 'donkey',    name: { es: 'Un burrito sabanero',      en: 'A donkey' },                   note: { es: 'Un burro adulto y entrenado',           en: 'A trained adult donkey' },               tags: [75, 250, 600, 1200] },
+  { img: 'santa',     name: { es: 'Santa Claus a domicilio',  en: 'Santa at your door' },         note: { es: 'Santa visita tu casa por una hora',     en: 'Santa visits your house for one hour' }, tags: [45, 120, 275, 900] },
+  { img: 'rings',     name: { es: 'Cinco anillos de oro',     en: 'Five gold rings' },            note: { es: 'De oro de 14 quilates, de la canción',  en: '14-karat gold, from the song' },         tags: [400, 1650, 4200, 9500] },
+  { img: 'reindeer',  name: { es: 'Un reno de verdad',        en: 'A real reindeer' },            note: { es: 'Un reno adulto',                        en: 'One adult reindeer' },                   tags: [1500, 4000, 8000, 15000] }
+];
+
+// ¿Real o Falso?
+const ROF = [
+  { img: 'japan',       country: { es: 'Japón',       en: 'Japan' },       text: { es: 'Las familias celebran la Navidad con una cubeta de pollo frito de comida rápida.', en: 'Families celebrate Christmas with a bucket of fast-food fried chicken.' } },
+  { img: 'switzerland', country: { es: 'Suiza',       en: 'Switzerland' }, text: { es: 'En los pueblos hacen carreras de ruedas gigantes de queso cuesta abajo en Navidad.', en: 'Villagers race giant wheels of cheese down a hill at Christmas.' } },
+  { img: 'mexico',      country: { es: 'México',      en: 'Mexico' },      text: { es: 'La gente talla escenas navideñas completas en rábanos gigantes.', en: 'People carve whole Christmas scenes out of giant radishes.' } },
+  { img: 'peru',        country: { es: 'Perú',        en: 'Peru' },        text: { es: 'En Nochebuena, llamas con gorro de Santa corren carreras por las calles de Cusco.', en: 'On Christmas Eve, llamas in Santa hats race through the streets of Cusco.' } },
+  { img: 'puerto_rico', country: { es: 'Puerto Rico', en: 'Puerto Rico' }, text: { es: 'Los niños dejan hierba en una caja de zapatos para los camellos de los Reyes Magos.', en: 'Kids leave grass in a shoebox for the Three Kings\u2019 camels.' } },
+  { img: 'venezuela',   country: { es: 'Venezuela',   en: 'Venezuela' },   text: { es: 'La gente va en patines a la misa navideña de madrugada.', en: 'People roller-skate to early-morning Christmas Mass.' } },
+  { img: 'denmark',     country: { es: 'Dinamarca',   en: 'Denmark' },     text: { es: 'Las familias esconden una papa debajo del árbol de Navidad para tener buena suerte.', en: 'Families hide a potato under the Christmas tree for good luck.' } },
+  { img: 'guatemala',   country: { es: 'Guatemala',   en: 'Guatemala' },   text: { es: 'El 7 de diciembre, la gente quema figuras del diablo frente a sus casas.', en: 'On December 7, people burn devil figures outside their homes.' } },
+  { img: 'canada',      country: { es: 'Canadá',      en: 'Canada' },      text: { es: 'Las familias se ponen el suéter navideño al revés para confundir a los espíritus del invierno.', en: 'Families wear Christmas sweaters inside out to confuse winter spirits.' } },
+  { img: 'france',      country: { es: 'Francia',     en: 'France' },      text: { es: 'Los pueblos compiten por hacer el adorno navideño de baguette más largo.', en: 'Towns compete to make the longest baguette Christmas ornament.' } },
+  { img: 'italy',       country: { es: 'Italia',      en: 'Italy' },       text: { es: 'Una bruja buena llamada La Befana trae regalos la noche del 5 de enero.', en: 'A kind witch named La Befana brings gifts on the night of January 5.' } }
+];
+
+const GAMES = {
+  cc:  { key: 'cc',  items: CC,  choices: 4, cover: 'cc_cover',
+         title: { es: '¿Cuánto Cuesta?', en: 'How Much?' },
+         how:   { es: 'Adivina el precio. Toca una etiqueta en tu teléfono.', en: 'Guess the price. Tap a price tag on your phone.' } },
+  rof: { key: 'rof', items: ROF, choices: 2, cover: 'rof_cover',
+         title: { es: '¿Real o Falso?', en: 'Real or Fake?' },
+         how:   { es: '¿Esta tradición navideña es real o inventada?', en: 'Is this Christmas tradition real or made up?' } }
+};
+const GAME_ORDER = ['cc', 'rof'];
+
+// Words on the phones, in each player's language.
+const TX = {
+  es: {
+    hello: '¡Hola, {name}!', change: 'Cambiar nombre', youre_in: '¡Ya estás en el juego!', watch_tv: 'Mira la tele. El juego empieza pronto.',
+    get_ready: '¡Prepárate!', q_of: 'Pregunta {n} de {t}', cc_ask: '¿Cuánto cuesta?', tap_price: 'Toca un precio.',
+    picked: '¡Listo! Puedes cambiarla hasta que se revele.', rof_ask: '¿Es real o es falso?', real: 'Real', fake: 'Falso',
+    right: '¡Correcto!', wrong: '¡Uy! Casi.', none: 'No respondiste esta vez.', answer_was: 'La respuesta: {a}',
+    it_real: '¡Es real!', it_fake: '¡Es falso!', you_said: 'Tú dijiste: {a}', next_soon: 'La siguiente pregunta viene pronto.',
+    done: '¡Terminamos!', your_score: 'Acertaste {s} de {t}', see_tv: 'Mira la tele para ver los resultados.',
+    too_late: 'Ya se reveló la respuesta.', save_fail: 'No se guardó. Toca otra vez.', your_pick: 'Tu respuesta',
+    offline: 'No se pudo conectar. Revisa tu internet.', setup: 'El juego todavía no está listo.'
+  },
+  en: {
+    hello: 'Hi, {name}!', change: 'Change name', youre_in: 'You\u2019re in!', watch_tv: 'Keep an eye on the TV. The game starts soon.',
+    get_ready: 'Get ready!', q_of: 'Question {n} of {t}', cc_ask: 'How much does it cost?', tap_price: 'Tap a price.',
+    picked: 'Got it! You can change it until the reveal.', rof_ask: 'Is it real or fake?', real: 'Real', fake: 'Fake',
+    right: 'You got it!', wrong: 'Oops! Not quite.', none: 'You didn\u2019t answer this one.', answer_was: 'The answer: {a}',
+    it_real: 'It\u2019s real!', it_fake: 'It\u2019s fake!', you_said: 'You said: {a}', next_soon: 'The next question is coming up.',
+    done: 'That\u2019s a wrap!', your_score: 'You got {s} of {t} right', see_tv: 'Look at the TV for the results.',
+    too_late: 'The answer was already revealed.', save_fail: 'That didn\u2019t save. Tap again.', your_pick: 'Your answer',
+    offline: 'Can\u2019t connect. Check your internet.', setup: 'The game isn\u2019t set up yet.'
+  }
+};
+
+// =====================================================================
+//  Shared helpers
+// =====================================================================
+const sb = (window.supabase && SUPABASE_URL.indexOf('YOUR_') !== 0)
+  ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
+const params = new URLSearchParams(location.search);
+const IS_HOST = params.has('host');
+const IS_TV = params.has('tv');
+const TEST = params.has('test');
+const PLAYER_URL = location.origin + location.pathname;
+const $ = id => document.getElementById(id);
+const reduceMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// How often screens check Supabase. Live updates do the real work; this is the backup.
+const BACKUP_SLOW = 15000, BACKUP_FAST = 5000;
+function backupDue(o) { return Date.now() - (o.last || 0) >= (o.live ? BACKUP_SLOW : BACKUP_FAST) - 250; }
+function liveStatus(o, status) {
+  if (status === 'SUBSCRIBED') o.live = true;
+  else if (status === 'CLOSED' || status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') o.live = false;
+}
+
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+function load(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
+function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+function makeId() {
+  if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => { const r = Math.random() * 16 | 0; return (c === 'x' ? r : (r & 0x3 | 0x8)).toString(16); });
+}
+function money(n) { return '$' + Number(n).toLocaleString('en-US', { maximumFractionDigits: 0 }); }
+function fill(s, vars) { return String(s).replace(/\{(\w+)\}/g, (m, k) => (vars && vars[k] != null) ? vars[k] : m); }
+function bi(es, en) { return `<span class="es">${es}</span><span class="en">${en}</span>`; }
+function plural(n, one, many) { return n === 1 ? one : many; }
+// Runs fn soon after a change. A burst of changes (like everyone answering at once)
+// can't keep pushing it back: the earliest deadline always wins.
+function makeSoon(fn) {
+  let timer = null, due = 0;
+  return ms => {
+    const at = Date.now() + ms;
+    if (timer && due <= at) return;
+    clearTimeout(timer);
+    due = at;
+    timer = setTimeout(() => { timer = null; fn(); }, ms);
+  };
+}
+// Only touch the page when something actually changed, so taps and pictures don't flicker.
+function setHtml(el, html) { if (el._html === html) return false; el.innerHTML = html; el._html = html; return true; }
+
+const ICON = {
+  check: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12.5l5 5L19.5 7" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  x: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/></svg>',
+  dots: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="2.4" fill="currentColor"/><circle cx="12" cy="12" r="2.4" fill="currentColor"/><circle cx="19" cy="12" r="2.4" fill="currentColor"/></svg>'
+};
+
+function item(game, idx) { const g = GAMES[game]; return g ? g.items[idx - 1] : null; }
+function choiceText(game, it, c, lang) {
+  if (game === 'cc') return money(it.tags[c - 1]);
+  return c === 1 ? TX[lang].real : TX[lang].fake;
+}
+
+// Scores: one point for each right answer.
+function scoreRows(players, picks, reveals) {
+  const key = {}; reveals.forEach(r => { key[r.idx] = r.correct; });
+  const pts = {};
+  picks.forEach(p => { if (key[p.idx] != null && p.choice === key[p.idx]) pts[p.player_id] = (pts[p.player_id] || 0) + 1; });
+  return players.map(p => ({ id: p.id, name: p.name, score: pts[p.id] || 0 }));
+}
+
+// =====================================================================
+//  PLAYER VIEW
+// =====================================================================
+const PLAYER_KEY = 'fam_player_v1';
+let me = load(PLAYER_KEY);   // { id, name, lang }
+const P = { party: null, game: null, pick: null, local: null, reveal: null, final: null, err: '', live: false, last: 0, seq: 0, synced: false, gone: false, started: false, shownReveal: null, offline: false };
+
+function L() { return (me && me.lang === 'en') ? 'en' : 'es'; }
+function t(k, vars) { return fill((TX[L()][k] != null ? TX[L()][k] : TX.en[k]), vars); }
+
+async function syncMe() {
+  if (!sb || !me) return false;
+  const { error } = await sb.from('fam_players').upsert({ id: me.id, name: me.name, lang: me.lang });
+  if (error) { console.error('Could not save player', error); return false; }
+  P.synced = true;
+  return true;
+}
+
+function playerBoot() {
+  $('view-player').classList.add('on');
+  $('p-join-art').src = IMG.donkey || '';
+  document.querySelectorAll('[data-join]').forEach(b => b.addEventListener('click', () => joinGame(b.dataset.join)));
+  $('p-name').addEventListener('keydown', e => { if (e.key === 'Enter') joinGame(me && me.lang ? me.lang : 'es'); });
+  $('p-change').addEventListener('click', () => showJoin(''));
+  $('p-stage').addEventListener('click', e => {
+    const b = e.target.closest('[data-choice]');
+    if (b && !b.disabled) playerPick(Number(b.dataset.choice));
+  });
+  if (!me || !me.name) { showJoin(''); return; }
+  startPlayer();
+}
+
+function showJoin(msg) {
+  $('p-join').hidden = false;
+  $('p-stage').hidden = true;
+  $('p-head').hidden = true;
+  $('p-name').value = (me && me.name) || '';
+  $('p-join-msg').textContent = msg || '';
+  $('p-name-err').textContent = '';
+}
+
+function joinGame(lang) {
+  const name = $('p-name').value.trim().replace(/\s+/g, ' ').slice(0, 30);
+  if (!name) { $('p-name-err').textContent = 'Escribe tu nombre. / Type your name.'; $('p-name').focus(); return; }
+  me = { id: (me && me.id) || makeId(), name, lang: lang === 'en' ? 'en' : 'es' };
+  save(PLAYER_KEY, me);
+  P.synced = false;
+  P.gone = false;
+  startPlayer();
+}
+
+function startPlayer() {
+  $('p-join').hidden = true;
+  $('p-stage').hidden = false;
+  $('p-head').hidden = false;
+  document.documentElement.lang = L();
+  $('p-hello').textContent = t('hello', { name: me.name });
+  $('p-change').textContent = t('change');
+  if (!sb) { P.offline = 'setup'; renderPlayer(); return; }
+  renderPlayer();
+  syncMe().then(() => pRefresh());
+  if (P.started) return;
+  P.started = true;
+  sb.channel('fam-player')
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'fam_party' }, () => pSoon())
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'fam_games' }, p => {
+      const g = (p.new && p.new.game) || (p.old && p.old.game);
+      if (!P.party || !g || g === P.party.game) pSoon();
+    })
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'fam_reveals' }, p => {
+      if (P.party && p.new && p.new.game === P.party.game) pSoon();
+    })
+    .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'fam_players' }, p => {
+      if (me && p.old && p.old.id === me.id) playerRemoved();
+    })
+    .subscribe(status => { liveStatus(P, status); if (status === 'SUBSCRIBED') pRefresh(); });
+  setInterval(() => { if (!document.hidden && backupDue(P)) pRefresh(true); }, 2500);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && me) pRefresh(true); });
+}
+
+const pSoonAt = makeSoon(() => pRefresh());
+function pSoon() { pSoonAt(150); }
+
+function playerRemoved() {
+  if (P.gone) return;
+  P.gone = true;
+  P.synced = false;
+  me = { id: me.id, name: '', lang: me.lang };
+  save(PLAYER_KEY, me);
+  showJoin('Escribe tu nombre otra vez, por favor. / Please enter your name again.');
+}
+
+async function pRefresh(checkMe) {
+  if (!sb || !me || !me.name || P.gone) return;
+  const seq = ++P.seq;
+  P.last = Date.now();
+  const party = await sb.from('fam_party').select('game').eq('id', 1).maybeSingle();
+  if (seq !== P.seq) return;
+  if (party.error) { console.error(party.error); P.offline = 'offline'; renderPlayer(); return; }
+  P.offline = false;
+  P.party = party.data || { game: 'lobby' };
+  if (checkMe && P.synced) {
+    const r = await sb.from('fam_players').select('id').eq('id', me.id).maybeSingle();
+    if (seq !== P.seq) return;
+    if (!r.error && !r.data) { playerRemoved(); return; }
+  }
+  const g = P.party.game;
+  if (!GAMES[g]) { P.game = null; renderPlayer(); return; }
+  const gs = await sb.from('fam_games').select('*').eq('game', g).maybeSingle();
+  if (seq !== P.seq) return;
+  if (gs.error || !gs.data) { if (gs.error) console.error(gs.error); P.game = null; renderPlayer(); return; }
+  const st = gs.data;
+  let pick = null, reveal = null, final = null;
+  if (st.phase === 'open' || st.phase === 'revealed') {
+    const jobs = [sb.from('fam_picks').select('choice').eq('game', g).eq('idx', st.idx).eq('player_id', me.id).maybeSingle()];
+    if (st.phase === 'revealed') jobs.push(sb.from('fam_reveals').select('*').eq('game', g).eq('idx', st.idx).maybeSingle());
+    const res = await Promise.all(jobs);
+    if (seq !== P.seq) return;
+    pick = res[0].data ? res[0].data.choice : null;
+    reveal = res[1] ? res[1].data : null;
+  } else if (st.phase === 'final') {
+    const [mine, keys] = await Promise.all([
+      sb.from('fam_picks').select('idx, choice').eq('game', g).eq('player_id', me.id),
+      sb.from('fam_reveals').select('idx, correct').eq('game', g)
+    ]);
+    if (seq !== P.seq) return;
+    const key = {}; (keys.data || []).forEach(r => { key[r.idx] = r.correct; });
+    final = { score: (mine.data || []).filter(p => key[p.idx] != null && p.choice === key[p.idx]).length, total: GAMES[g].items.length };
+  }
+  // A tap that's still on its way wins over what the server had a moment ago.
+  if (P.local && P.local.game === g && P.local.idx === st.idx && st.phase === 'open') pick = P.local.choice;
+  if (!P.game || P.game.game !== st.game || P.game.idx !== st.idx || P.game.phase !== st.phase) P.err = '';
+  P.game = st; P.pick = pick; P.reveal = reveal; P.final = final;
+  renderPlayer();
+}
+
+async function playerPick(choice) {
+  const st = P.game;
+  if (!sb || !st || st.phase !== 'open') return;
+  const g = st.game, idx = st.idx;
+  P.local = { game: g, idx, choice };
+  P.pick = choice;
+  P.err = '';
+  renderPlayer();
+  if (!P.synced) await syncMe();
+  const row = { game: g, idx, player_id: me.id, choice };
+  let r = await sb.from('fam_picks').upsert(row, { onConflict: 'game,idx,player_id' });
+  if (r.error && r.error.code === '23503') {   // the player row was missing, so add it and try again
+    P.synced = false;
+    await syncMe();
+    r = await sb.from('fam_picks').upsert(row, { onConflict: 'game,idx,player_id' });
+  }
+  if (r.error) {
+    console.error(r.error);
+    if (P.local && P.local.idx === idx && P.local.choice === choice) P.local = null;
+    P.err = r.error.code === '42501' ? t('too_late') : t('save_fail');
+    pRefresh();
+    return;
+  }
+  renderPlayer();
+}
+
+function renderPlayer() {
+  const el = { set innerHTML(h) { setHtml($('p-stage'), h); } };
+  const lang = L();
+  if (P.offline) { el.innerHTML = `<div class="card center"><div class="badge-circle wait">${ICON.dots}</div><p class="big-msg">${esc(t(P.offline))}</p></div>`; return; }
+  if (!P.party) { el.innerHTML = `<div class="card center"><div class="badge-circle wait">${ICON.dots}</div></div>`; return; }
+  const st = P.game;
+  if (!st || !GAMES[st.game]) {
+    el.innerHTML = `<div class="card center">
+      <div class="badge-circle ok">${ICON.check}</div>
+      <p class="big-msg">${esc(t('youre_in'))}</p>
+      <p class="mid-msg">${esc(t('watch_tv'))}</p></div>`;
+    return;
+  }
+  const game = GAMES[st.game];
+  if (st.phase === 'lobby' || st.idx < 1 || (st.idx > game.items.length && st.phase !== 'final')) {
+    P.shownReveal = null;
+    el.innerHTML = `<div class="card center">
+      <img class="cover" src="${IMG[game.cover] || ''}" alt="">
+      <p class="big-msg">${esc(game.title[lang])}</p>
+      <p class="mid-msg">${esc(game.how[lang])}</p>
+      <p class="big-msg" style="color:var(--green)">${esc(t('get_ready'))}</p></div>`;
+    return;
+  }
+  if (st.phase === 'final') {
+    const f = P.final || { score: 0, total: game.items.length };
+    el.innerHTML = `<div class="card center">
+      <div class="badge-circle ok">${ICON.check}</div>
+      <p class="big-msg">${esc(t('done'))}</p>
+      <p class="big-msg" style="color:var(--green)">${esc(t('your_score', { s: f.score, t: f.total }))}</p>
+      <p class="mid-msg">${esc(t('see_tv'))}</p></div>`;
+    return;
+  }
+  const it = game.items[st.idx - 1];
+  const meta = `<p class="q-meta">${esc(t('q_of', { n: st.idx, t: game.items.length }))}</p>`;
+  const revealed = st.phase === 'revealed' && P.reveal;
+  const correct = revealed ? P.reveal.correct : null;
+  const fresh = revealed && P.shownReveal !== st.game + st.idx;
+  if (revealed) P.shownReveal = st.game + st.idx;
+  const anim = fresh && !reduceMotion() ? ' stamp-in' : '';
+  let result = '';
+  if (revealed) {
+    if (P.pick == null) result = `<div class="result none${anim}">${esc(t('none'))}</div>`;
+    else if (P.pick === correct) result = `<div class="result ok${anim}">${ICON.check}<span>${esc(t('right'))}</span></div>`;
+    else result = `<div class="result no${anim}">${ICON.x}<span>${esc(t('wrong'))}</span></div>`;
+  }
+  const status = revealed ? '' : (P.err ? `<p class="q-status err" role="alert">${esc(P.err)}</p>`
+    : `<p class="q-status">${esc(P.pick != null ? t('picked') : (st.game === 'cc' ? t('tap_price') : ''))}</p>`);
+  const fact = revealed ? `<div class="fact">${esc(lang === 'en' ? P.reveal.fact_en : P.reveal.fact_es)}</div><p class="q-status">${esc(t('next_soon'))}</p>` : '';
+
+  if (st.game === 'cc') {
+    const tags = it.tags.map((v, i) => {
+      const c = i + 1;
+      let cls = 'tag', icon = '';
+      if (revealed) {
+        if (c === correct) { cls += ' is-right'; icon = ICON.check; }
+        else if (c === P.pick) { cls += ' is-wrong'; icon = ICON.x; }
+        else cls += ' is-dim';
+      } else if (c === P.pick) cls += ' picked';
+      return `<button type="button" class="${cls}" data-choice="${c}" ${revealed ? 'disabled' : ''} aria-pressed="${c === P.pick}">${icon}<span>${money(v)}</span></button>`;
+    }).join('');
+    el.innerHTML = `${meta}${result}
+      <img class="q-art" src="${IMG[it.img] || ''}" alt="">
+      <h2 class="q-title">${esc(it.name[lang])}</h2>
+      <p class="q-note">${esc(it.note[lang])}</p>
+      <div class="tags" role="group" aria-label="${esc(t('cc_ask'))}">${tags}</div>
+      ${status}${fact}`;
+    return;
+  }
+
+  // ¿Real o Falso?
+  const btn = (c, cls, icon, word) => {
+    let extra = '';
+    if (revealed) extra = (c === correct) ? '' : ' is-dim';
+    else if (P.pick != null && P.pick !== c) extra = ' is-dim';
+    const picked = P.pick === c ? ' picked' : '';
+    const mine = P.pick === c ? ` <span class="pick-tag">${esc(t('your_pick'))}</span>` : '';
+    return `<button type="button" class="btn ${cls}${picked}${extra}" data-choice="${c}" ${revealed ? 'disabled' : ''} aria-pressed="${P.pick === c}">${icon}<span>${esc(word)}</span>${mine}</button>`;
+  };
+  let verdict = '';
+  if (revealed) {
+    verdict = `<div class="result ${correct === 1 ? 'ok' : 'no'}${anim}" style="font-size:36px">${correct === 1 ? ICON.check : ICON.x}<span>${esc(correct === 1 ? t('it_real') : t('it_fake'))}</span></div>`;
+    const line = P.pick == null ? t('none')
+      : `${t('you_said', { a: choiceText('rof', it, P.pick, lang) })}. ${P.pick === correct ? t('right') : t('wrong')}`;
+    result = `<p class="q-status" style="margin:0 0 14px">${esc(line)}</p>`;
+  }
+  el.innerHTML = `${meta}${verdict}${result}
+    <img class="q-art stamp" src="${IMG[it.img] || ''}" alt="">
+    <p class="q-country">${esc(it.country[lang])}</p>
+    <p class="q-statement">${esc(it.text[lang])}</p>
+    ${revealed ? '' : `<div class="rof-btns" role="group" aria-label="${esc(t('rof_ask'))}">
+      ${btn(1, 'btn-green', ICON.check, t('real'))}
+      ${btn(2, 'btn-red', ICON.x, t('fake'))}
+    </div>`}
+    ${status}${fact}`;
+}
+
+// =====================================================================
+//  TV VIEW
+// =====================================================================
+const V = { party: null, games: {}, players: [], picks: [], reveals: [], live: false, last: 0, seq: 0, qr: '', shownReveal: null, error: false };
+
+function tvBoot() {
+  $('view-tv').classList.add('on');
+  makeQr();
+  if (!sb) { $('tv-stage').innerHTML = `<div class="tv-msg">${bi('Falta conectar la base de datos.', 'Add your Supabase settings at the top of index.html.')}</div>`; return; }
+  renderTv();
+  sb.channel('fam-tv')
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'fam_party' }, () => vSoon(150))
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'fam_games' }, () => vSoon(150))
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'fam_reveals' }, () => vSoon(150))
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'fam_players' }, () => vSoon(800))
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'fam_picks' }, p => {
+      const g = (p.new && p.new.game) || (p.old && p.old.game);
+      if (!V.party || !g || g === V.party.game) vSoon(800);
+    })
+    .subscribe(status => { liveStatus(V, status); tvBanner(); if (status === 'SUBSCRIBED') vRefresh(); });
+  setInterval(() => { if (backupDue(V)) vRefresh(); }, 2500);
+  vRefresh();
+}
+
+function makeQr() {
+  try {
+    if (!window.QRCode) return;
+    const box = document.createElement('div');
+    new QRCode(box, { text: PLAYER_URL, width: 512, height: 512, colorDark: '#3A2A1E', colorLight: '#FFFDF7', correctLevel: QRCode.CorrectLevel.M });
+    const canvas = box.querySelector('canvas');
+    V.qr = canvas ? canvas.toDataURL('image/png') : '';
+  } catch (e) { console.error(e); V.qr = ''; }
+}
+
+const vSoon = makeSoon(() => vRefresh());
+
+function tvBanner() {
+  const b = $('tv-banner');
+  const bad = V.error || !V.live;
+  b.hidden = !bad;
+  b.textContent = 'Conectando\u2026 / Reconnecting\u2026';
+}
+
+// Shared by the TV and the host page: everything about the game on screen.
+async function fetchRoom(o, withReveals) {
+  const [party, games, players] = await Promise.all([
+    sb.from('fam_party').select('game').eq('id', 1).maybeSingle(),
+    sb.from('fam_games').select('*'),
+    sb.from('fam_players').select('id, name, is_test, created_at').order('created_at')
+  ]);
+  if (party.error || games.error || players.error) { console.error(party.error || games.error || players.error); return false; }
+  o.party = party.data || { game: 'lobby' };
+  o.games = {}; (games.data || []).forEach(g => { o.games[g.game] = g; });
+  o.players = players.data || [];
+  o.picks = []; o.reveals = [];
+  const g = o.party.game, st = o.games[g];
+  if (GAMES[g] && st) {
+    if (st.phase === 'open' || st.phase === 'revealed') {
+      const jobs = [sb.from('fam_picks').select('player_id, choice, idx').eq('game', g).eq('idx', st.idx)];
+      if (withReveals && st.phase === 'revealed') jobs.push(sb.from('fam_reveals').select('*').eq('game', g).eq('idx', st.idx));
+      const res = await Promise.all(jobs);
+      o.picks = res[0].data || [];
+      o.reveals = res[1] ? (res[1].data || []) : [];
+    } else if (st.phase === 'final' && withReveals) {
+      const [picks, reveals] = await Promise.all([
+        sb.from('fam_picks').select('player_id, choice, idx').eq('game', g),
+        sb.from('fam_reveals').select('idx, correct').eq('game', g)
+      ]);
+      o.picks = picks.data || [];
+      o.reveals = reveals.data || [];
+    }
+  }
+  return true;
+}
+
+async function vRefresh() {
+  if (!sb) return;
+  const seq = ++V.seq;
+  V.last = Date.now();
+  const tmp = {};
+  const ok = await fetchRoom(tmp, true);
+  if (seq !== V.seq) return;
+  V.error = !ok;
+  tvBanner();
+  if (!ok) return;
+  Object.assign(V, tmp);
+  renderTv();
+}
+
+function renderTv() {
+  const el = { set innerHTML(h) { if (setHtml($('tv-stage'), h)) fitTv(); } };
+  if (!V.party) { el.innerHTML = `<div class="tv-msg">${bi('Cargando\u2026', 'Loading\u2026')}</div>`; return; }
+  const g = V.party.game, st = V.games[g], game = GAMES[g];
+  if (!game || !st) { el.innerHTML = tvLobby(); return; }
+  if (st.phase === 'lobby' || st.idx < 1) { el.innerHTML = tvGameLobby(game); return; }
+  if (st.phase === 'final') { el.innerHTML = tvFinal(game); return; }
+  const it = game.items[st.idx - 1];
+  if (!it) { el.innerHTML = tvGameLobby(game); return; }
+  const rv = st.phase === 'revealed' ? V.reveals.find(r => r.idx === st.idx) : null;
+  const fresh = rv && V.shownReveal !== g + st.idx;
+  if (rv) V.shownReveal = g + st.idx;
+  const anim = fresh && !reduceMotion() ? ' stamp-in' : '';
+  el.innerHTML = g === 'cc' ? tvPrice(game, st, it, rv, anim) : tvRof(game, st, it, rv, anim);
+}
+
+// If a long sentence would run off the bottom of the TV, shrink everything a little until it fits.
+function fitTv() {
+  const stage = $('tv-stage'), inner = stage.firstElementChild;
+  if (!inner) return;
+  inner.style.zoom = '';
+  let z = 1;
+  while (stage.scrollHeight > stage.clientHeight + 2 && z > 0.6) { z -= 0.05; inner.style.zoom = z.toFixed(2); }
+  stage.querySelectorAll('img').forEach(i => { if (!i.complete) i.addEventListener('load', fitTv, { once: true }); });
+}
+window.addEventListener('resize', () => { if (IS_TV) fitTv(); });
+
+function tvJoinBox(small) {
+  return `<div class="tv-qr"${small ? ' style="padding:2vh"' : ''}>
+    ${V.qr ? `<img src="${V.qr}" alt="Código QR para entrar al juego" ${small ? 'style="width:18vh"' : ''}>` : ''}
+    ${bi('Escanea para jugar', 'Scan to play')}
+    <div class="tv-url">${esc(PLAYER_URL.replace(/^https?:\/\//, ''))}</div>
+  </div>`;
+}
+
+function tvLobby() {
+  const n = V.players.length;
+  const chips = V.players.slice(0, 60).map(p => `<span class="chip">${esc(p.name)}</span>`).join('');
+  return `<div class="tv-lobby">
+    <div>
+      <h1 class="tv-title">Noche de Juegos</h1>
+      <p class="tv-sub">Family Game Night</p>
+      <div class="tv-count">${bi(n ? `${n} ${plural(n, 'jugador', 'jugadores')} en el juego` : 'Esperando jugadores', n ? `${n} ${plural(n, 'player', 'players')} in the game` : 'Waiting for players')}</div>
+      <div class="chips">${chips}</div>
+    </div>
+    ${tvJoinBox(false)}
+  </div>`;
+}
+
+function tvGameLobby(game) {
+  const n = V.players.length;
+  return `<div class="tv-cover-wrap">
+    <img class="tv-cover" src="${IMG[game.cover] || ''}" alt="">
+    <div>
+      <h1 class="tv-title">${esc(game.title.es)}</h1>
+      <p class="tv-sub">${esc(game.title.en)}</p>
+      <div class="tv-how">${bi(esc(game.how.es), esc(game.how.en))}</div>
+      <div class="tv-ready">¡Prepárense! / Get ready!</div>
+      <div class="tv-count">${bi(`${n} ${plural(n, 'jugador', 'jugadores')}`, `${n} ${plural(n, 'player', 'players')}`)}</div>
+    </div>
+  </div>`;
+}
+
+function answeredLine() {
+  const n = V.players.length, a = V.picks.length;
+  const pct = n ? Math.min(100, Math.round(a / n * 100)) : 0;
+  return `<div class="tv-answered">${bi(`${a} de ${n} ya ${plural(a, 'respondió', 'respondieron')}`, `${a} of ${n} ${plural(a, 'has', 'have')} answered`)}
+    <div class="meter"><span style="width:${pct}%"></span></div></div>`;
+}
+
+function tvPrice(game, st, it, rv, anim) {
+  const counts = [0, 0, 0, 0];
+  V.picks.forEach(p => { if (p.choice >= 1 && p.choice <= 4) counts[p.choice - 1]++; });
+  const tags = it.tags.map((v, i) => {
+    const c = i + 1;
+    let cls = 'tag', icon = '', tally = '';
+    if (rv) {
+      cls += c === rv.correct ? ' is-right' + anim : ' is-dim';
+      if (c === rv.correct) icon = ICON.check;
+      tally = `<span class="tally">${counts[i]}</span>`;
+    }
+    return `<div class="${cls}">${icon}<span>${money(v)}</span>${tally}</div>`;
+  }).join('');
+  const right = rv ? counts[rv.correct - 1] : 0;
+  const after = rv
+    ? `<div class="tv-gotit">${bi(`${right} ${plural(right, 'acertó', 'acertaron')}`, `${right} got it right`)}</div>
+       <div class="tv-fact">${bi(esc(rv.fact_es), esc(rv.fact_en))}</div>`
+    : answeredLine();
+  return `<div class="tv-q">
+    <img class="tv-art" src="${IMG[it.img] || ''}" alt="">
+    <div>
+      <p class="tv-meta">Pregunta ${st.idx} de ${game.items.length} / Question ${st.idx} of ${game.items.length}</p>
+      <div class="tv-name">${bi(esc(it.name.es), esc(it.name.en))}</div>
+      <div class="tv-note">${esc(it.note.es)} / ${esc(it.note.en)}</div>
+      <div class="tv-tags">${tags}</div>
+      ${after}
+    </div>
+  </div>`;
+}
+
+function tvRof(game, st, it, rv, anim) {
+  let r = 0, f = 0;
+  V.picks.forEach(p => { if (p.choice === 1) r++; else if (p.choice === 2) f++; });
+  let middle, after;
+  if (rv) {
+    const real = rv.correct === 1;
+    middle = `<div style="margin-top:3vh"><div class="tv-verdict ${real ? 'real' : 'fake'}${anim}">${real ? ICON.check : ICON.x}<span>${real ? '¡Es real!' : '¡Es falso!'} <span class="en">${real ? 'It\u2019s real!' : 'It\u2019s fake!'}</span></span></div></div>`;
+    const total = r + f;
+    after = `<div class="tv-split">
+        <div class="r" style="flex:${total ? r : 1} 1 16%">${ICON.check}&nbsp;Real: ${r}</div>
+        <div class="f" style="flex:${total ? f : 1} 1 16%">Falso: ${f}&nbsp;${ICON.x}</div>
+      </div>
+      <div class="tv-fact">${bi(esc(rv.fact_es), esc(rv.fact_en))}</div>`;
+  } else {
+    middle = `<div class="tv-pills">
+      <div class="tv-pill real">${ICON.check}<span>Real</span></div>
+      <div class="tv-pill fake">${ICON.x}<span>Falso <span class="sm">/ Fake</span></span></div>
+    </div>`;
+    after = answeredLine();
+  }
+  return `<div class="tv-q${rv ? ' done' : ''}">
+    <img class="tv-art stamp" src="${IMG[it.img] || ''}" alt="">
+    <div>
+      <p class="tv-meta">Tradición ${st.idx} de ${game.items.length} / Tradition ${st.idx} of ${game.items.length}</p>
+      <div class="tv-country">${esc(it.country.es)}${it.country.es !== it.country.en ? ` <span style="color:var(--ink-soft);font-weight:500;font-size:0.6em">/ ${esc(it.country.en)}</span>` : ''}</div>
+      <div class="tv-statement">${bi(esc(it.text.es), esc(it.text.en))}</div>
+      ${middle}${after}
+    </div>
+  </div>`;
+}
+
+function tvFinal(game) {
+  const rows = scoreRows(V.players, V.picks, V.reveals);
+  const distinct = [...new Set(rows.map(r => r.score))].filter(s => s > 0).sort((a, b) => b - a).slice(0, 3);
+  const onPodium = new Set();
+  const place = (rank) => {
+    const s = distinct[rank - 1];
+    if (s == null) return `<div class="place p${rank}"></div>`;
+    const names = rows.filter(r => r.score === s).sort((a, b) => a.name.localeCompare(b.name));
+    names.forEach(r => onPodium.add(r.id));
+    return `<div class="place p${rank}">
+      <div class="names">${names.map(r => esc(r.name)).join('<br>')}</div>
+      <div class="block"><span class="num">${rank}</span><span class="pts">${s} ${plural(s, 'punto', 'puntos')} / ${s} ${plural(s, 'point', 'points')}</span></div>
+    </div>`;
+  };
+  // Podium order on screen: 2nd, 1st, 3rd
+  const podium = `<div class="podium">${place(2)}${place(1)}${place(3)}</div>`;
+  const rest = rows.filter(r => !onPodium.has(r.id)).sort((a, b) => a.name.localeCompare(b.name));
+  const restHtml = rest.length ? `<div class="everyone"><h3>${onPodium.size ? 'Y todos los demás' : 'Todos'} <span class="en">/ ${onPodium.size ? 'And everyone else' : 'Everyone'}</span></h3>
+      <ul>${rest.map(r => `<li><b>${esc(r.name)}</b><span>${r.score}</span></li>`).join('')}</ul></div>` : '';
+  return `<div class="tv-final">
+    <div class="tv-final-head"><h1 class="tv-title" style="font-size:clamp(36px,5vw,120px)">¡Resultados!</h1><p class="tv-sub" style="margin:0">${esc(game.title.es)} / Final scores</p></div>
+    ${podium}${restHtml}
+  </div>`;
+}
+
+// =====================================================================
+//  HOST VIEW
+// =====================================================================
+const HOST_KEY = 'fam_host_pass';
+const H = { pass: '', keys: {}, party: null, games: {}, players: [], picks: [], live: false, last: 0, seq: 0, started: false, busy: false, autoFor: null };
+
+function hostBoot() {
+  $('view-host').classList.add('on');
+  document.documentElement.lang = 'en';
+  if (TEST) $('h-test').hidden = false;
+  $('h-login-btn').addEventListener('click', hostLogin);
+  $('h-pass').addEventListener('keydown', e => { if (e.key === 'Enter') hostLogin(); });
+  $('view-host').addEventListener('click', hostClick);
+  if (!sb) { $('h-login').hidden = false; $('h-login-msg').textContent = 'Add your Supabase settings at the top of index.html first.'; return; }
+  const saved = load(HOST_KEY);
+  if (saved) { $('h-pass').value = saved; hostLogin(); } else $('h-login').hidden = false;
+}
+
+async function hostLogin() {
+  const pass = $('h-pass').value.trim();
+  if (!pass) { $('h-login').hidden = false; $('h-pass').focus(); return; }
+  $('h-login-msg').textContent = '';
+  const { data, error } = await sb.rpc('fam_host_check', { pass });
+  if (error) { $('h-login').hidden = false; $('h-login-msg').textContent = 'Couldn\u2019t reach Supabase. Check that the project isn\u2019t paused and that you ran supabase-setup.sql.'; console.error(error); return; }
+  if (!data) { $('h-login').hidden = false; $('h-login-msg').textContent = 'That passcode didn\u2019t match. Try again.'; save(HOST_KEY, null); return; }
+  H.pass = pass;
+  save(HOST_KEY, pass);
+  $('h-login').hidden = true;
+  $('h-app').hidden = false;
+  hostStart();
+}
+
+async function hostStart() {
+  for (const g of GAME_ORDER) {
+    const { data, error } = await sb.rpc('fam_host_key', { pass: H.pass, p_game: g });
+    if (error) { console.error(error); hMsg('Couldn\u2019t load the answer key. Run supabase-setup.sql again.', true); }
+    H.keys[g] = {}; (data || []).forEach(r => { H.keys[g][r.idx] = r.correct; });
+  }
+  renderLinks();
+  if (H.started) { hRefresh(); return; }
+  H.started = true;
+  sb.channel('fam-host')
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'fam_party' }, () => hSoon(100))
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'fam_games' }, () => hSoon(100))
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'fam_players' }, () => hSoon(600))
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'fam_picks' }, () => hSoon(700))
+    .subscribe(status => { liveStatus(H, status); if (status === 'SUBSCRIBED') hRefresh(); });
+  setInterval(() => { if (!document.hidden && backupDue(H)) hRefresh(); }, 2500);
+  hRefresh();
+}
+
+const hSoon = makeSoon(() => hRefresh());
+
+async function hRefresh() {
+  const seq = ++H.seq;
+  H.last = Date.now();
+  const tmp = {};
+  const ok = await fetchRoom(tmp, false);
+  if (seq !== H.seq) return;
+  if (!ok) { hMsg('Lost the connection to Supabase. Retrying\u2026', true); return; }
+  Object.assign(H, tmp);
+  renderHost();
+  maybeAutoTest();
+}
+
+function hMsg(text, isErr) { const m = $('h-msg'); m.textContent = text || ''; m.classList.toggle('err', !!isErr); }
+
+function renderLinks() {
+  const tv = PLAYER_URL + '?tv';
+  $('h-links').innerHTML = `
+    <div class="h-link"><b>Players</b><code>${esc(PLAYER_URL)}</code><button class="h-btn" type="button" data-copy="${esc(PLAYER_URL)}">Copy</button></div>
+    <div class="h-link"><b>TV</b><code>${esc(tv)}</code><div class="h-row"><a class="h-btn" href="${esc(tv)}" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center">Open</a><button class="h-btn" type="button" data-copy="${esc(tv)}">Copy</button></div></div>
+    <p class="h-note">The TV shows a QR code in the lobby, so people can scan it to join.</p>`;
+}
+
+function statusText(game, st) {
+  if (!st || st.phase === 'lobby' || st.idx < 1) return 'Not started';
+  if (st.phase === 'final') return 'Showing final scores';
+  return `Question ${st.idx} of ${game.items.length}: ${st.phase === 'open' ? 'answering' : 'revealed'}`;
+}
+
+function keyText(g, idx) {
+  const c = H.keys[g] && H.keys[g][idx];
+  if (c == null) return 'Answer: not in the answer key';
+  const it = item(g, idx);
+  return 'Answer: ' + (g === 'cc' ? `${money(it.tags[c - 1])} (tag ${c})` : (c === 1 ? 'Real' : 'Falso / Fake'));
+}
+
+function renderHost() {
+  const on = H.party ? H.party.game : 'lobby';
+  const screens = [{ id: 'lobby', name: 'Lobby with QR code' }].concat(GAME_ORDER.map(g => ({ id: g, name: GAMES[g].title.es + ' / ' + GAMES[g].title.en })));
+  setHtml($('h-screens'), screens.map(s => `
+    <button type="button" class="h-screen${s.id === on ? ' on' : ''}" data-act="screen" data-game="${s.id}" aria-pressed="${s.id === on}">
+      ${s.id === on ? '<span class="on-tag">On screen</span>' : ''}
+      ${s.id === 'lobby' ? '<span class="lobby-art">Noche de Juegos<br>Scan to play</span>' : `<img src="${IMG[GAMES[s.id].cover] || ''}" alt="">`}
+      <span class="nm">${esc(s.name)}</span>
+    </button>`).join(''));
+
+  // Controls for the game on screen
+  const box = $('h-game');
+  if (!GAMES[on]) {
+    setHtml(box, `<h2>Game controls</h2><div class="h-card"><p style="margin:0">The lobby is on every screen. Pick a game above when everyone has joined.</p>
+      ${GAME_ORDER.map(g => `<p class="h-note"><b>${esc(GAMES[g].title.es)}</b>: ${esc(statusText(GAMES[g], H.games[g]))}</p>`).join('')}</div>`);
+  } else {
+    const game = GAMES[on], st = H.games[on] || { phase: 'lobby', idx: 0 }, total = game.items.length;
+    const n = H.players.length, a = H.picks.length;
+    let primary = '', preview = '', answered = '';
+    if (st.phase === 'lobby' || st.idx < 1) {
+      primary = `<button class="h-btn primary" type="button" data-act="set" data-phase="open" data-idx="1">Start question 1</button>`;
+      preview = hostItem(on, 1, 'First up');
+    } else if (st.phase === 'open') {
+      primary = `<button class="h-btn primary" type="button" data-act="set" data-phase="revealed" data-idx="${st.idx}">Reveal the answer</button>`;
+      preview = hostItem(on, st.idx, 'On screen now');
+      const pct = n ? Math.min(100, Math.round(a / n * 100)) : 0;
+      answered = `<div class="h-answered">${a} of ${n} answered<div class="meter"><span style="width:${pct}%"></span></div></div>`;
+    } else if (st.phase === 'revealed') {
+      primary = st.idx < total
+        ? `<button class="h-btn primary" type="button" data-act="set" data-phase="open" data-idx="${st.idx + 1}">Next: question ${st.idx + 1}</button>`
+        : `<button class="h-btn primary" type="button" data-act="set" data-phase="final" data-idx="${st.idx}">Show final scores</button>`;
+      preview = hostItem(on, st.idx, 'Revealed') + (st.idx < total ? hostItem(on, st.idx + 1, 'Next up') : '');
+      answered = `<div class="h-answered">${a} of ${n} answered</div>`;
+    } else if (st.phase === 'final') {
+      primary = `<button class="h-btn primary" type="button" data-act="screen" data-game="lobby">Back to the lobby</button>`;
+      preview = `<p>The final scores are on the TV.</p>`;
+    }
+    setHtml(box, `<h2>${esc(game.title.es)} controls</h2>
+      <div class="h-card">
+        <span class="h-status">${esc(statusText(game, st))}</span>
+        ${preview}${answered}
+        <div class="h-row">${primary}</div>
+        <div class="h-row" style="margin-top:14px">
+          <button class="h-btn warn" type="button" data-act="reset" data-game="${on}" data-confirm>Restart ${esc(game.title.es)}</button>
+        </div>
+        <p class="h-note">Restarting clears this game's answers. Players stay.</p>
+      </div>`);
+  }
+
+  // Players
+  const list = H.players.map(p => `<span class="h-player${p.is_test ? ' test' : ''}">${esc(p.name)}<button type="button" data-act="remove" data-id="${p.id}" data-confirm aria-label="Remove ${esc(p.name)}">\u2715</button></span>`).join('');
+  setHtml($('h-players'), `<b>${H.players.length} ${plural(H.players.length, 'player', 'players')}</b>
+    <p class="h-note" style="margin-top:4px">Tap \u2715 twice to remove a name. Their phone will ask for a new one.</p>
+    <div class="h-players">${list}</div>`);
+  applyArmed();
+}
+
+function hostItem(g, idx, label) {
+  const it = item(g, idx);
+  if (!it) return '';
+  const name = g === 'cc' ? `${it.name.es} / ${it.name.en}` : `${it.country.en}: ${it.text.en}`;
+  return `<div class="h-item"><img src="${IMG[it.img] || ''}" alt=""><div>
+    <div class="h-note" style="margin:0">${esc(label)}</div>
+    <div class="nm">${esc(name)}</div>
+    <div class="h-key">${esc(keyText(g, idx))}</div></div></div>`;
+}
+
+// Two taps for anything that can't be undone. The armed state survives screen refreshes.
+const ARM = { key: null, until: 0 };
+function armKey(b) { return b.dataset.act + ':' + (b.dataset.id || b.dataset.game || ''); }
+function armed(btn) {
+  if (!btn.hasAttribute('data-confirm')) return true;
+  const k = armKey(btn);
+  if (ARM.key === k && Date.now() < ARM.until) { ARM.key = null; applyArmed(); return true; }
+  ARM.key = k; ARM.until = Date.now() + 4000;
+  applyArmed();
+  setTimeout(applyArmed, 4100);
+  return false;
+}
+function applyArmed() {
+  document.querySelectorAll('#view-host [data-confirm]').forEach(b => {
+    if (!b.dataset.label) b.dataset.label = b.textContent;
+    const on = ARM.key === armKey(b) && Date.now() < ARM.until;
+    b.classList.toggle('armed', on);
+    b.textContent = on ? (b.closest('.h-player') ? 'Remove?' : 'Tap again to confirm') : b.dataset.label;
+  });
+}
+
+async function hostClick(e) {
+  const copy = e.target.closest('[data-copy]');
+  if (copy) { copyText(copy.dataset.copy, copy); return; }
+  const b = e.target.closest('[data-act]');
+  if (!b || b.disabled || H.busy) return;
+  if (!armed(b)) return;
+  const act = b.dataset.act;
+  H.busy = true;
+  let res = null, done = '';
+  try {
+    if (act === 'screen') { res = await sb.rpc('fam_host_party', { pass: H.pass, p_game: b.dataset.game }); done = b.dataset.game === 'lobby' ? 'The lobby is on every screen.' : 'Now on every screen.'; }
+    else if (act === 'set') { res = await sb.rpc('fam_host_set', { pass: H.pass, p_game: H.party.game, p_phase: b.dataset.phase, p_idx: Number(b.dataset.idx) }); }
+    else if (act === 'reset') { res = await sb.rpc('fam_host_reset', { pass: H.pass, p_game: b.dataset.game }); done = 'Game restarted.'; }
+    else if (act === 'remove') { res = await sb.rpc('fam_host_remove_player', { pass: H.pass, p_player: b.dataset.id }); done = 'Player removed.'; }
+    else if (act === 'reset-all') { res = await sb.rpc('fam_host_reset_all', { pass: H.pass }); done = 'Clean start: every player was removed and every game restarted.'; }
+    else if (act === 'test-add') { res = await sb.rpc('fam_host_test_add', { pass: H.pass, p_count: Number(b.dataset.n) }); if (!res.error) done = `Added ${res.data} test players.`; }
+    else if (act === 'test-step') { res = await sb.rpc('fam_host_test_step', { pass: H.pass }); if (!res.error) done = res.data ? `Test players gave ${res.data} answers.` : 'No question is open for test players to answer.'; }
+    else if (act === 'test-remove') { res = await sb.rpc('fam_host_test_remove', { pass: H.pass }); if (!res.error) done = `Removed ${res.data} test players.`; }
+  } finally { H.busy = false; }
+  if (res && res.error) { console.error(res.error); hMsg('That didn\u2019t work: ' + res.error.message, true); return; }
+  hMsg(done);
+  hRefresh();
+}
+
+// With ?host&test, test players answer each new question on their own.
+function maybeAutoTest() {
+  if (!TEST || !$('h-auto').checked || !H.party) return;
+  const st = H.games[H.party.game];
+  if (!st || st.phase !== 'open') return;
+  const tag = H.party.game + st.idx;
+  if (H.autoFor === tag || !H.players.some(p => p.is_test)) return;
+  H.autoFor = tag;
+  setTimeout(() => sb.rpc('fam_host_test_step', { pass: H.pass }).then(r => { if (r.error) console.error(r.error); }), 1500);
+}
+
+async function copyText(text, btn) {
+  try { await navigator.clipboard.writeText(text); }
+  catch (e) {
+    const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); } catch (x) {}
+    ta.remove();
+  }
+  const old = btn.textContent; btn.textContent = 'Copied'; setTimeout(() => { btn.textContent = old; }, 1500);
+}
+
+// =====================================================================
+//  Start
+// =====================================================================
+if (IS_HOST) hostBoot();
+else if (IS_TV) tvBoot();
+else playerBoot();
+</script>
+</body>
+</html>
