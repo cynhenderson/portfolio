@@ -141,8 +141,8 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 4px solid 
 /* ¡Encuéntralo! round cards */
 .spot-card { position: relative; width: min(88vw, 48vh, 440px); aspect-ratio: 1; margin: 6px auto 0; border-radius: 50%; background: var(--paper); border: 5px solid var(--ink); box-shadow: 0 6px 0 var(--ink); }
 .spot-pic { position: absolute; width: 31%; aspect-ratio: 1; transform: translate(-50%, -50%); padding: 0; border: 0; background: none; border-radius: 50%; cursor: pointer; }
-.spot-pic img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; transition: transform 0.08s ease; }
-.spot-pic:active img { transform: scale(0.92); }
+.spot-pic img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; transform: rotate(var(--rot, 0deg)); transition: transform 0.08s ease; }
+.spot-pic:active img { transform: rotate(var(--rot, 0deg)) scale(0.92); }
 .spot-pic[disabled] { cursor: default; }
 .spot-pic.hit::after { content: ''; position: absolute; inset: -6%; border: 5px solid var(--turq); border-radius: 50%; }
 .spot-pic.miss::after { content: ''; position: absolute; inset: -6%; border: 5px solid var(--red); border-radius: 50%; }
@@ -151,6 +151,7 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 4px solid 
 @keyframes shake { 0%, 100% { transform: none; } 20% { transform: translateX(-10px); } 40% { transform: translateX(10px); } 60% { transform: translateX(-6px); } 80% { transform: translateX(6px); } }
 .spot-timer { height: 14px; background: var(--gold-soft); border: 2px solid var(--ink); border-radius: 999px; overflow: hidden; margin: 0 0 10px; }
 .spot-timer > span { display: block; height: 100%; background: var(--turq); }
+.spot-worth { text-align: center; font-family: var(--display); font-weight: 600; font-size: 22px; color: var(--green); margin: 0 0 6px; }
 
 /* ¿Qué Es Esto? answer buttons */
 .qee-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
@@ -519,20 +520,31 @@ const SPOT_PICS = [
   { es: 'El chocolate', en: 'The hot chocolate' }, { es: 'El bastón de dulce', en: 'The candy cane' }, { es: 'La concha', en: 'The concha' }
 ];
 const SPOT_ROUNDS = 10;      // rounds per game
-const SPOT_SECONDS = 20;     // seconds per round
+const SPOT_SECONDS = 15;     // seconds per round
 const SPOT_BREAK = 5000;     // pause between rounds, in milliseconds
+// Speed points: 3 in the first 5 seconds, 2 in the next 5, then 1. (The server keeps the official time.)
+function spotWorth(deadline) {
+  const elapsed = SPOT_SECONDS - Math.max(0, Date.parse(deadline) - Date.now()) / 1000;
+  return elapsed < 5 ? 3 : elapsed < 10 ? 2 : 1;
+}
+// A small repeatable random number generator, so the same card looks the same on every refresh.
+function seeded(n) { return () => { n |= 0; n = n + 0x6D2B79F5 | 0; let t = Math.imul(n ^ n >>> 15, 1 | n); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 // Any two of these 21 cards share exactly one picture.
 function spotCard(c) { return [0, 1, 4, 14, 16].map(d => (c + d) % 21); }
 // The same card is shuffled differently each round so it doesn't look familiar.
 function spotOrder(c, round) { const a = spotCard(c), k = round % 5; return a.slice(k).concat(a.slice(0, k)); }
 const SPOT_SLOTS = [[50, 24], [23, 51], [77, 51], [35, 78], [65, 78]];
+// Each picture gets its own size and tilt, so the same picture looks different on the TV and on each phone.
 function spotCardHtml(pics, o) {
   o = o || {};
+  const rnd = seeded(o.seed || 1);
   return `<div class="spot-card${o.shake ? ' shake' : ''}">${pics.map((k, i) => {
     let cls = 'spot-pic';
     if (o.hit != null) cls += k === o.hit ? ' hit' : ' dim';
     if (o.miss === k) cls += ' miss';
-    return `<button type="button" class="${cls}" style="left:${SPOT_SLOTS[i][0]}%;top:${SPOT_SLOTS[i][1]}%" data-pic="${k}" ${o.tap ? '' : 'disabled'} aria-label="${esc(SPOT_PICS[k][o.lang || 'es'])}"><img src="${IMG['spot_' + k] || ''}" alt=""></button>`;
+    const size = (31 * (0.68 + rnd() * 0.47)).toFixed(1);   // 68% to 115% of the normal size
+    const rot = Math.round(rnd() * 360);
+    return `<button type="button" class="${cls}" style="left:${SPOT_SLOTS[i][0]}%;top:${SPOT_SLOTS[i][1]}%;width:${size}%;--rot:${rot}deg" data-pic="${k}" ${o.tap ? '' : 'disabled'} aria-label="${esc(SPOT_PICS[k][o.lang || 'es'])}"><img src="${IMG['spot_' + k] || ''}" alt=""></button>`;
   }).join('')}</div>`;
 }
 function secondsLeft(deadline) { return deadline ? Math.max(0, Math.ceil((Date.parse(deadline) - Date.now()) / 1000)) : 0; }
@@ -682,7 +694,7 @@ function choiceText(game, it, c, lang) {
 function scoreRows(players, picks, reveals, game) {
   const key = {}; reveals.forEach(r => { key[r.idx] = r.correct; });
   const pts = {};
-  picks.forEach(p => { if (key[p.idx] != null && p.choice === key[p.idx]) pts[p.player_id] = (pts[p.player_id] || 0) + (game === 'qee' ? qeePoints(p.step) : 1); });
+  picks.forEach(p => { if (key[p.idx] != null && p.choice === key[p.idx]) pts[p.player_id] = (pts[p.player_id] || 0) + (game === 'qee' || game === 'spot' ? qeePoints(p.step) : 1); });
   return players.map(p => ({ id: p.id, name: p.name, score: pts[p.id] || 0 }));
 }
 
@@ -905,7 +917,7 @@ function renderPlayer() {
     el.innerHTML = `<div class="card center">
       <div class="badge-circle ok">${ICON.check}</div>
       <p class="big-msg">${esc(t('done'))}</p>
-      <p class="big-msg" style="color:var(--green)">${esc(st.game === 'qee' ? t('your_points', { s: f.points || 0 }) : t('your_score', { s: f.score, t: f.total }))}</p>
+      <p class="big-msg" style="color:var(--green)">${esc(st.game === 'qee' || st.game === 'spot' ? t('your_points', { s: f.points || 0 }) : t('your_score', { s: f.score, t: f.total }))}</p>
       <p class="mid-msg">${esc(t('see_tv'))}</p></div>`;
     return;
   }
@@ -1036,12 +1048,17 @@ function spotPhoneHtml(st, lang) {
   const match = pics.find(k => spotCard(s.tv).includes(k));
   const open = st.phase === 'open', found = P.pick === 1;
   let top;
-  if (found) top = `<div class="result ok">${ICON.check}<span>${esc(t('spot_found'))}</span></div>`;
+  if (found) top = `<div class="result ok">${ICON.check}<span>${esc(t('spot_found'))}${P.pickStep ? ' +' + esc(ptsWord(qeePoints(P.pickStep), lang)) : ''}</span></div>`;
   else if (!open) top = `<div class="result none">${esc(t('spot_was', { a: SPOT_PICS[match][lang] }))}</div>`;
-  else top = `<div class="spot-timer"><span id="p-timer"></span></div><p class="q-status${s.miss != null ? ' err' : ''}" style="margin:0 0 6px">${esc(s.miss != null ? t('spot_wrong') : t('spot_find'))}</p>`;
-  const card = spotCardHtml(pics, { tap: open && !found && s.miss == null, hit: (found || !open) ? match : null, miss: s.miss, shake: s.miss != null && !reduceMotion(), lang });
+  else top = `<div class="spot-timer"><span id="p-timer"></span></div><p class="spot-worth" id="p-timer-worth">${esc(spotWorthText(s.deadline, lang))}</p><p class="q-status${s.miss != null ? ' err' : ''}" style="margin:0 0 6px">${esc(s.miss != null ? t('spot_wrong') : t('spot_find'))}</p>`;
+  const card = spotCardHtml(pics, { seed: st.idx * 97 + s.card * 13 + 1, tap: open && !found && s.miss == null, hit: (found || !open) ? match : null, miss: s.miss, shake: s.miss != null && !reduceMotion(), lang });
   const after = (found || !open) ? `<p class="q-status">${esc(open ? t('spot_wait') : (st.idx < SPOT_ROUNDS ? t('next_round') : ''))}</p>` : (P.err ? `<p class="q-status err" role="alert">${esc(P.err)}</p>` : '');
   return `${meta}${top}${card}${after}`;
+}
+
+function spotWorthText(deadline, lang) {
+  const p = spotWorth(deadline);
+  return lang === 'en' ? `Worth ${ptsWord(p, 'en')} right now` : `Ahora vale ${ptsWord(p, 'es')}`;
 }
 
 async function spotTap(k) {
@@ -1057,7 +1074,10 @@ async function spotTap(k) {
   if (r.error || !r.data) {
     if (r.error) console.error(r.error);
     P.local = null; P.pick = null; P.err = t('too_late'); pRefresh();
+    return;
   }
+  P.pickStep = 4 - r.data;   // the server's points for this find
+  renderPlayer();
 }
 
 // Moves a countdown bar (and number, if there is one) without redrawing the screen.
@@ -1066,6 +1086,8 @@ function tickTimer(id, deadline) {
   const left = Math.max(0, Date.parse(deadline) - Date.now());
   bar.style.width = Math.min(100, left / (SPOT_SECONDS * 10)) + '%';
   const num = $(id + '-num'); if (num) num.textContent = Math.ceil(left / 1000);
+  const worth = $(id + '-worth');
+  if (worth) worth.textContent = id === 'tv-timer' ? `${ptsWord(spotWorth(deadline), 'es')} / ${ptsWord(spotWorth(deadline), 'en')}` : spotWorthText(deadline, L());
 }
 
 // =====================================================================
@@ -1304,13 +1326,14 @@ function tvSpot(st) {
   const side = st.phase === 'open'
     ? `<div class="tv-clock" id="tv-timer-num">${secondsLeft(r.deadline)}</div>
        <div class="spot-timer"><span id="tv-timer"></span></div>
+       <div class="tv-ready" style="margin:0 0 2vh" id="tv-timer-worth">${ptsWord(spotWorth(r.deadline), 'es')} / ${ptsWord(spotWorth(r.deadline), 'en')}</div>
        <div class="tv-how">${bi('Busca en tu teléfono el dibujo que también está aquí.', 'Find the picture on your phone that\u2019s also here.')}</div>
        <div class="tv-answered">${found}</div>`
     : `<h2 class="tv-title" style="font-size:clamp(36px,5vw,120px)">¡Se acabó el tiempo!</h2><p class="tv-sub">Time\u2019s up!</p>
        <div class="tv-answered">${found}</div>
        ${st.idx < SPOT_ROUNDS ? `<div class="tv-ready">Siguiente ronda en un momento / Next round in a moment</div>` : ''}`;
   return `<div class="tv-spot">
-    ${spotCardHtml(spotOrder(r.tv_card, st.idx), {})}
+    ${spotCardHtml(spotOrder(r.tv_card, st.idx), { seed: st.idx * 31 + r.tv_card * 7 + 5 })}
     <div>
       <p class="tv-meta">Ronda ${st.idx} de ${SPOT_ROUNDS} / Round ${st.idx} of ${SPOT_ROUNDS}</p>
       <h1 class="tv-title" style="font-size:clamp(34px,4.4vw,104px)">¡Encuéntralo!</h1>
@@ -1682,7 +1705,7 @@ function hostSpotHtml() {
   return `<h2>${esc(game.title.es)} controls</h2>
     <div class="h-card">
       <span class="h-status">${esc(status)}</span>
-      <p class="h-note">${SPOT_ROUNDS} rounds of ${SPOT_SECONDS} seconds. Each phone has a different card, so each person's match is different.</p>
+      <p class="h-note">${SPOT_ROUNDS} rounds of ${SPOT_SECONDS} seconds. Each phone has a different card, so each person's match is different. Finds earn 3 points in the first 5 seconds, 2 in the next 5, then 1.</p>
       ${extra}
       <div class="h-row">${primary}${st.phase === 'open' || st.phase === 'revealed' ? pause : ''}</div>
       <div class="h-row" style="margin-top:14px">
