@@ -152,6 +152,11 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 4px solid 
 .spot-timer { height: 14px; background: var(--gold-soft); border: 2px solid var(--ink); border-radius: 999px; overflow: hidden; margin: 0 0 10px; }
 .spot-timer > span { display: block; height: 100%; background: var(--turq); }
 
+/* ¿Qué Es Esto? answer buttons */
+.qee-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.qee-btns .btn { min-height: 96px; font-size: 25px; padding: 12px 8px; flex-direction: column; gap: 6px; }
+.qee-worth { text-align: center; font-family: var(--display); font-weight: 600; font-size: 24px; color: var(--green); margin: 4px 0 14px; }
+
 /* Real / Falso buttons */
 .rof-btns { display: grid; gap: 18px; }
 .rof-btns .btn { min-height: 92px; font-size: 34px; }
@@ -264,6 +269,19 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 4px solid 
 .tv-spot .spot-pic.hit::after { border-width: 0.7vh; }
 .tv-clock { font-family: var(--display); font-weight: 700; font-size: clamp(64px, 9vw, 220px); line-height: 1; color: var(--red); margin: 1vh 0; }
 .tv-spot .spot-timer { height: 2.4vh; border-width: 0.3vh; margin: 1vh 0 3vh; }
+.tv-qee { flex: 1; min-height: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 3vw; align-items: center; }
+.qee-frame { position: relative; overflow: hidden; width: min(58vw, 101vh); aspect-ratio: 4 / 3; background: var(--paper); border: 0.6vh solid var(--ink); border-radius: 2.4vh; }
+.qee-frame img { position: absolute; left: 0; top: 0; max-width: none; transform-origin: 0 0; }
+.qee-steps { display: flex; gap: 1vw; margin: 2.4vh 0; }
+.qee-steps span { flex: 1; text-align: center; padding: 1vh 0.6vw; border: 0.35vh solid var(--ink); border-radius: 999px; font-family: var(--display); font-weight: 600; font-size: clamp(14px, 1.5vw, 36px); background: var(--paper); color: var(--ink-soft); }
+.qee-steps span.on { background: var(--green); color: var(--paper); }
+.qee-choices { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2vh 1vw; margin-top: 1vh; }
+.qee-choices div { position: relative; border: 0.35vh solid var(--ink); border-radius: 1.6vh; padding: 1.2vh 1vw; background: var(--paper); font-family: var(--display); font-weight: 600; font-size: clamp(16px, 1.8vw, 44px); line-height: 1.1; }
+.qee-choices div .en { font-family: var(--text); font-weight: 400; font-size: 0.6em; }
+.qee-choices div.is-right { background: var(--green); color: var(--paper); }
+.qee-choices div.is-right .en { color: var(--paper); }
+.qee-choices div.is-dim { opacity: 0.45; }
+.qee-choices .tally { position: absolute; top: -1.6vh; right: -0.8vw; min-width: 4.4vh; height: 4.4vh; padding: 0 0.8vh; border-radius: 999px; background: var(--paper); color: var(--ink); border: 0.3vh solid var(--ink); display: grid; place-items: center; font-family: var(--text); font-size: clamp(12px, 1.3vw, 30px); }
 .tv-final { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .tv-final-head { display: flex; align-items: baseline; gap: 2vw; flex-wrap: wrap; }
 .podium { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2vw; align-items: end; margin-top: 3vh; }
@@ -433,8 +451,8 @@ const SUPABASE_KEY = 'sb_publishable_rd536yZBzcnnatxXhJYt5w_8Vf0IuWQ';
 
 // Pictures live in the img folder next to this file.
 // If you replace a picture later, raise IMG_VERSION by one so phones fetch the new one.
-const IMG_VERSION = 6;
-const IMG_NAMES = ["eoe_cover", "eoe_1", "eoe_2", "eoe_3", "eoe_4", "eoe_5", "eoe_6", "eoe_7", "eoe_8", "eoe_9", "eoe_10", "eoe_11", "eoe_12", "cc_cover", "rof_cover", "spot_cover", "spot_0", "spot_1", "spot_2", "spot_3", "spot_4", "spot_5", "spot_6", "spot_7", "spot_8", "spot_9", "spot_10", "spot_11", "spot_12", "spot_13", "spot_14", "spot_15", "spot_16", "spot_17", "spot_18", "spot_19", "spot_20", "pinata", "partridge", "mariachi", "donkey", "santa", "rings", "reindeer", "japan", "switzerland", "mexico", "peru", "puerto_rico", "venezuela", "denmark", "guatemala", "canada", "france", "italy"];
+const IMG_VERSION = 7;
+const IMG_NAMES = ["eoe_cover", "eoe_1", "eoe_2", "eoe_3", "eoe_4", "eoe_5", "eoe_6", "eoe_7", "eoe_8", "eoe_9", "eoe_10", "eoe_11", "eoe_12", "cc_cover", "rof_cover", "qee_cover", "qee_1", "qee_2", "qee_3", "qee_4", "qee_5", "qee_6", "qee_7", "qee_8", "qee_9", "qee_10", "qee_11", "qee_12", "qee_13", "qee_14", "qee_15", "qee_16", "spot_cover", "spot_0", "spot_1", "spot_2", "spot_3", "spot_4", "spot_5", "spot_6", "spot_7", "spot_8", "spot_9", "spot_10", "spot_11", "spot_12", "spot_13", "spot_14", "spot_15", "spot_16", "spot_17", "spot_18", "spot_19", "spot_20", "pinata", "partridge", "mariachi", "donkey", "santa", "rings", "reindeer", "japan", "switzerland", "mexico", "peru", "puerto_rico", "venezuela", "denmark", "guatemala", "canada", "france", "italy"];
 const IMG = {};
 IMG_NAMES.forEach(k => { IMG[k] = `img/${k}.webp?v=${IMG_VERSION}`; });
 // Load every picture once at the start, so each question appears instantly.
@@ -460,6 +478,35 @@ const EOE = [
   { img: 'eoe_11', q: { es: '¿Ser elfo o ser reno?', en: 'Be an elf or a reindeer?' }, a: { es: 'Elfo', en: 'Elf' }, b: { es: 'Reno', en: 'Reindeer' } },
   { img: 'eoe_12', q: { es: '¿Villancicos o cumbias navideñas?', en: 'Christmas carols or Christmas cumbias?' }, a: { es: 'Villancicos', en: 'Carols' }, b: { es: 'Cumbias', en: 'Cumbias' } }
 ];
+
+// ¿Qué Es Esto? Each photo starts zoomed in on (fx, fy). "r" is how much of the photo's width shows at first.
+// "kind" is "what" for Christmas things and "who" for the grandkids. The right answer is in supabase-setup.sql.
+const QEE = [
+  {"img": "qee_1", "w": 2000, "h": 1333, "fx": 0.64, "fy": 0.47, "r": 0.1, "kind": "what", "choices": [{"es": "Tortilla", "en": "Tortilla"}, {"es": "Pupusa", "en": "Pupusa"}, {"es": "Galleta", "en": "Cookie"}, {"es": "Pan", "en": "Bread"}], "reveal": {"es": "¡Es una pupusa!", "en": "It’s a pupusa!"}},
+  {"img": "qee_2", "w": 403, "h": 639, "fx": 0.62, "fy": 0.44, "r": 0.3, "kind": "who", "choices": [{"es": "Manny", "en": "Manny"}, {"es": "Jayden", "en": "Jayden"}, {"es": "Lilly", "en": "Lilly"}, {"es": "Camila", "en": "Camila"}]},
+  {"img": "qee_3", "w": 2000, "h": 1335, "fx": 0.45, "fy": 0.38, "r": 0.08, "kind": "what", "choices": [{"es": "Pino", "en": "Pine tree"}, {"es": "Erizo", "en": "Hedgehog"}, {"es": "Cactus", "en": "Cactus"}, {"es": "Cepillo", "en": "Brush"}], "reveal": {"es": "¡Es un cactus navideño!", "en": "It’s a Christmas cactus!"}},
+  {"img": "qee_4", "w": 1080, "h": 1080, "fx": 0.4725, "fy": 0.5, "r": 0.1, "kind": "who", "choices": [{"es": "Ally", "en": "Ally"}, {"es": "Lilly", "en": "Lilly"}, {"es": "Jayden", "en": "Jayden"}, {"es": "Camila", "en": "Camila"}]},
+  {"img": "qee_5", "w": 2000, "h": 1387, "fx": 0.43, "fy": 0.41, "r": 0.06, "kind": "what", "choices": [{"es": "Nochebuena", "en": "Poinsettia"}, {"es": "Rosa", "en": "Rose"}, {"es": "Chile", "en": "Chili pepper"}, {"es": "Fresa", "en": "Strawberry"}], "reveal": {"es": "¡Son nochebuenas!", "en": "They’re poinsettias!"}},
+  {"img": "qee_6", "w": 799, "h": 999, "fx": 0.55, "fy": 0.52, "r": 0.28, "kind": "who", "choices": [{"es": "Camila", "en": "Camila"}, {"es": "Ally", "en": "Ally"}, {"es": "Manny", "en": "Manny"}, {"es": "Lilly", "en": "Lilly"}]},
+  {"img": "qee_7", "w": 1440, "h": 1800, "fx": 0.25, "fy": 0.31, "r": 0.1, "kind": "who", "choices": [{"es": "Jayden", "en": "Jayden"}, {"es": "Camila", "en": "Camila"}, {"es": "Manny", "en": "Manny"}, {"es": "Ally", "en": "Ally"}]},
+  {"img": "qee_8", "w": 2000, "h": 1333, "fx": 0.7, "fy": 0.64, "r": 0.1, "kind": "what", "choices": [{"es": "Manzana", "en": "Apple"}, {"es": "Globo", "en": "Balloon"}, {"es": "Pelota", "en": "Ball"}, {"es": "Esfera navideña", "en": "Christmas ornament"}], "reveal": {"es": "¡Es una esfera navideña!", "en": "It’s a Christmas ornament!"}},
+  {"img": "qee_9", "w": 1080, "h": 1080, "fx": 0.41, "fy": 0.215, "r": 0.08, "kind": "who", "choices": [{"es": "Lilly", "en": "Lilly"}, {"es": "Ally", "en": "Ally"}, {"es": "Camila", "en": "Camila"}, {"es": "Jayden", "en": "Jayden"}]},
+  {"img": "qee_10", "w": 720, "h": 960, "fx": 0.285, "fy": 0.43, "r": 0.2, "kind": "who", "choices": [{"es": "Manny", "en": "Manny"}, {"es": "Lilly", "en": "Lilly"}, {"es": "Jayden", "en": "Jayden"}, {"es": "Ally", "en": "Ally"}]},
+  {"img": "qee_11", "w": 2000, "h": 1333, "fx": 0.38, "fy": 0.6, "r": 0.08, "kind": "what", "choices": [{"es": "Granja", "en": "A farm"}, {"es": "Nacimiento", "en": "Nativity scene"}, {"es": "Circo", "en": "A circus"}, {"es": "Museo", "en": "A museum"}], "reveal": {"es": "¡Es un nacimiento!", "en": "It’s a nativity scene!"}},
+  {"img": "qee_12", "w": 1080, "h": 1080, "fx": 0.355, "fy": 0.27, "r": 0.11, "kind": "who", "choices": [{"es": "Camila", "en": "Camila"}, {"es": "Manny", "en": "Manny"}, {"es": "Lilly", "en": "Lilly"}, {"es": "Ally", "en": "Ally"}]},
+  {"img": "qee_13", "w": 720, "h": 960, "fx": 0.26, "fy": 0.54, "r": 0.22, "kind": "who", "choices": [{"es": "Camila", "en": "Camila"}, {"es": "Jayden", "en": "Jayden"}, {"es": "Ally", "en": "Ally"}, {"es": "Manny", "en": "Manny"}]},
+  {"img": "qee_14", "w": 2000, "h": 1915, "fx": 0.467, "fy": 0.778, "r": 0.06, "kind": "what", "choices": [{"es": "Calendario", "en": "Calendar"}, {"es": "Libro de cuentos", "en": "Storybook"}, {"es": "Lotería", "en": "Lotería"}, {"es": "Cartas de póker", "en": "Poker cards"}], "reveal": {"es": "¡Es la lotería!", "en": "It’s Lotería!"}},
+  {"img": "qee_15", "w": 1440, "h": 1771, "fx": 0.625, "fy": 0.385, "r": 0.11, "kind": "who", "choices": [{"es": "Ally", "en": "Ally"}, {"es": "Lilly", "en": "Lilly"}, {"es": "Jayden", "en": "Jayden"}, {"es": "Camila", "en": "Camila"}]},
+  {"img": "qee_16", "w": 1440, "h": 1083, "fx": 0.47, "fy": 0.235, "r": 0.12, "kind": "who", "choices": [{"es": "Lilly", "en": "Lilly"}, {"es": "Camila", "en": "Camila"}, {"es": "Jayden", "en": "Jayden"}, {"es": "Manny", "en": "Manny"}]}
+];
+function qeeLevels(it) { return [it.r, Math.pow(it.r, 2 / 3), Math.pow(it.r, 1 / 3)]; }
+function qeePoints(step) { return Math.max(1, 4 - (step || 3)); }
+function qeeQuestion(it, lang) { return it.kind === 'who' ? (lang === 'en' ? 'Who is it?' : '¿Quién es?') : (lang === 'en' ? 'What is it?' : '¿Qué es esto?'); }
+function qeeAnswer(it, c, lang) {
+  if (it.kind === 'who') { const n = it.choices[c - 1].es; return lang === 'en' ? `It\u2019s ${n}!` : `¡Es ${n}!`; }
+  return it.reveal ? it.reveal[lang] : it.choices[c - 1][lang];
+}
+function ptsWord(p, lang) { return lang === 'en' ? `${p} ${p === 1 ? 'point' : 'points'}` : `${p} ${p === 1 ? 'punto' : 'puntos'}`; }
 
 // ¡Encuéntralo! (Spot It). Pictures are numbered 0 to 20, in the same order as supabase-setup.sql.
 const SPOT_PICS = [
@@ -530,7 +577,10 @@ const GAMES = {
 GAMES.spot = { key: 'spot', items: Array.from({ length: SPOT_ROUNDS }, (_, i) => ({ round: i + 1 })), choices: 2, cover: 'spot_cover', spot: true,
   title: { es: '¡Encuéntralo!', en: 'Spot It!' },
   how:   { es: 'Busca el dibujo de tu teléfono que también está en la tele.', en: 'Find the picture on your phone that\u2019s also on the TV.' } };
-const GAME_ORDER = ['eoe', 'cc', 'rof', 'spot'];
+GAMES.qee = { key: 'qee', items: QEE, choices: 4, cover: 'qee_cover', zoom: true,
+  title: { es: '¿Qué Es Esto?', en: 'What Is It?' },
+  how:   { es: 'La foto se va alejando. ¡Entre más pronto aciertes, más puntos ganas!', en: 'The photo zooms out. The sooner you get it right, the more points you get!' } };
+const GAME_ORDER = ['eoe', 'cc', 'rof', 'qee', 'spot'];
 
 // Words on the phones, in each player's language.
 const TX = {
@@ -543,6 +593,7 @@ const TX = {
     done: '¡Terminamos!', your_score: 'Acertaste {s} de {t}', see_tv: 'Mira la tele para ver los resultados.',
     too_late: 'Ya se reveló la respuesta.', save_fail: 'No se guardó. Toca otra vez.', your_pick: 'Tu respuesta',
     offline: 'No se pudo conectar. Revisa tu internet.', setup: 'El juego todavía no está listo.',
+    your_points: '¡Ganaste {s} puntos!', look_tv: 'Mira la foto en la tele.',
     you_chose: 'Elegiste: {a}', see_split: 'Mira la tele para ver cómo votó la familia.', thanks: '¡Gracias por jugar!',
     round_of: 'Ronda {n} de {t}', spot_find: 'Toca el dibujo que también está en la tele.', spot_wrong: 'Ese no está en la tele. Espera un momento\u2026',
     spot_found: '¡Lo encontraste!', spot_was: 'Era: {a}', spot_wait: 'Espera la siguiente ronda.', next_round: 'La siguiente ronda empieza pronto.'
@@ -556,6 +607,7 @@ const TX = {
     done: 'That\u2019s a wrap!', your_score: 'You got {s} of {t} right', see_tv: 'Look at the TV for the results.',
     too_late: 'The answer was already revealed.', save_fail: 'That didn\u2019t save. Tap again.', your_pick: 'Your answer',
     offline: 'Can\u2019t connect. Check your internet.', setup: 'The game isn\u2019t set up yet.',
+    your_points: 'You scored {s} points!', look_tv: 'Look at the photo on the TV.',
     you_chose: 'You picked: {a}', see_split: 'Look at the TV to see how the family voted.', thanks: 'Thanks for playing!',
     round_of: 'Round {n} of {t}', spot_find: 'Tap the picture that\u2019s also on the TV.', spot_wrong: 'That one isn\u2019t on the TV. Wait a moment\u2026',
     spot_found: 'You found it!', spot_was: 'It was: {a}', spot_wait: 'Wait for the next round.', next_round: 'The next round starts soon.'
@@ -621,15 +673,16 @@ const ICON = {
 function item(game, idx) { const g = GAMES[game]; return g ? g.items[idx - 1] : null; }
 function choiceText(game, it, c, lang) {
   if (game === 'eoe') return c === 1 ? it.a[lang] : it.b[lang];
+  if (game === 'qee') return it.choices[c - 1][lang];
   if (game === 'cc') return money(it.tags[c - 1]);
   return c === 1 ? TX[lang].real : TX[lang].fake;
 }
 
 // Scores: one point for each right answer.
-function scoreRows(players, picks, reveals) {
+function scoreRows(players, picks, reveals, game) {
   const key = {}; reveals.forEach(r => { key[r.idx] = r.correct; });
   const pts = {};
-  picks.forEach(p => { if (key[p.idx] != null && p.choice === key[p.idx]) pts[p.player_id] = (pts[p.player_id] || 0) + 1; });
+  picks.forEach(p => { if (key[p.idx] != null && p.choice === key[p.idx]) pts[p.player_id] = (pts[p.player_id] || 0) + (game === 'qee' ? qeePoints(p.step) : 1); });
   return players.map(p => ({ id: p.id, name: p.name, score: pts[p.id] || 0 }));
 }
 
@@ -750,20 +803,22 @@ async function pRefresh(checkMe) {
   const st = gs.data;
   let pick = null, reveal = null, final = null;
   if (st.phase === 'open' || st.phase === 'revealed') {
-    const jobs = [sb.from('fam_picks').select('choice').eq('game', g).eq('idx', st.idx).eq('player_id', me.id).maybeSingle()];
+    const jobs = [sb.from('fam_picks').select('choice, step').eq('game', g).eq('idx', st.idx).eq('player_id', me.id).maybeSingle()];
     if (st.phase === 'revealed') jobs.push(sb.from('fam_reveals').select('*').eq('game', g).eq('idx', st.idx).maybeSingle());
     const res = await Promise.all(jobs);
     if (seq !== P.seq) return;
     pick = res[0].data ? res[0].data.choice : null;
+    P.pickStep = res[0].data ? res[0].data.step : null;
     reveal = res[1] ? res[1].data : null;
   } else if (st.phase === 'final') {
     const [mine, keys] = await Promise.all([
-      sb.from('fam_picks').select('idx, choice').eq('game', g).eq('player_id', me.id),
+      sb.from('fam_picks').select('idx, choice, step').eq('game', g).eq('player_id', me.id),
       sb.from('fam_reveals').select('idx, correct').eq('game', g)
     ]);
     if (seq !== P.seq) return;
     const key = {}; (keys.data || []).forEach(r => { key[r.idx] = r.correct; });
-    final = { score: (mine.data || []).filter(p => key[p.idx] != null && p.choice === key[p.idx]).length, total: GAMES[g].items.length };
+    const right = (mine.data || []).filter(p => key[p.idx] != null && p.choice === key[p.idx]);
+    final = { score: right.length, points: right.reduce((n, p) => n + qeePoints(p.step), 0), total: GAMES[g].items.length };
   }
   // ¡Encuéntralo!: this round's TV card and this phone's card
   let spot = null;
@@ -790,7 +845,9 @@ async function pRefresh(checkMe) {
 async function playerPick(choice) {
   const st = P.game;
   if (!sb || !st || st.phase !== 'open') return;
+  if (st.game === 'qee' && P.pick != null) return;   // answers lock in ¿Qué Es Esto?
   const g = st.game, idx = st.idx;
+  if (g === 'qee') P.pickStep = st.step;
   P.local = { game: g, idx, choice };
   P.pick = choice;
   P.err = '';
@@ -848,12 +905,13 @@ function renderPlayer() {
     el.innerHTML = `<div class="card center">
       <div class="badge-circle ok">${ICON.check}</div>
       <p class="big-msg">${esc(t('done'))}</p>
-      <p class="big-msg" style="color:var(--green)">${esc(t('your_score', { s: f.score, t: f.total }))}</p>
+      <p class="big-msg" style="color:var(--green)">${esc(st.game === 'qee' ? t('your_points', { s: f.points || 0 }) : t('your_score', { s: f.score, t: f.total }))}</p>
       <p class="mid-msg">${esc(t('see_tv'))}</p></div>`;
     return;
   }
   const it = game.items[st.idx - 1];
   if (st.game === 'spot') { el.innerHTML = spotPhoneHtml(st, lang); return; }
+  if (st.game === 'qee') { el.innerHTML = qeePhoneHtml(st, it, lang); return; }
   const meta = `<p class="q-meta">${esc(t('q_of', { n: st.idx, t: game.items.length }))}</p>`;
   if (st.game === 'eoe') {
     const open = st.phase === 'open';
@@ -933,6 +991,40 @@ function renderPlayer() {
       ${btn(2, 'btn-red', ICON.x, t('fake'))}
     </div>`}
     ${status}${fact}`;
+}
+
+// ¿Qué Es Esto? on the phone. The photo is only on the TV, so nobody can zoom on their phone.
+function qeePhoneHtml(st, it, lang) {
+  const meta = `<p class="q-meta">${esc(t('round_of', { n: st.idx, t: QEE.length }))}</p>`;
+  const revealed = st.phase === 'revealed' && P.reveal;
+  const correct = revealed ? P.reveal.correct : null;
+  const locked = P.pick != null;
+  const myPts = qeePoints(P.pickStep || st.step);
+  const fresh = revealed && P.shownReveal !== st.game + st.idx;
+  if (revealed) P.shownReveal = st.game + st.idx;
+  const anim = fresh && !reduceMotion() ? ' stamp-in' : '';
+  let top;
+  if (revealed) {
+    if (P.pick == null) top = `<div class="result none${anim}">${esc(qeeAnswer(it, correct, lang))}</div>`;
+    else if (P.pick === correct) top = `<div class="result ok${anim}">${ICON.check}<span>${esc(t('right'))} +${esc(ptsWord(myPts, lang))}</span></div>`;
+    else top = `<div class="result no${anim}">${ICON.x}<span>${esc(qeeAnswer(it, correct, lang))}</span></div>`;
+  } else {
+    top = `<p class="q-title" style="margin-top:4px">${esc(qeeQuestion(it, lang))}</p>
+      <p class="q-note">${esc(t('look_tv'))}</p>
+      <p class="qee-worth">${esc(locked ? (lang === 'en' ? `Locked in: worth ${ptsWord(myPts, lang)} if you\u2019re right` : `Respuesta guardada: vale ${ptsWord(myPts, lang)} si aciertas`)
+                                  : (lang === 'en' ? `Worth ${ptsWord(qeePoints(st.step), lang)} right now` : `Ahora vale ${ptsWord(qeePoints(st.step), lang)}`))}</p>`;
+  }
+  const btns = it.choices.map((ch, i) => {
+    const c = i + 1;
+    let cls = 'btn btn-paper';
+    if (revealed) cls = c === correct ? 'btn btn-green' : (c === P.pick ? 'btn btn-red' : 'btn btn-paper is-dim');
+    else if (locked) cls += c === P.pick ? ' picked' : ' is-dim';
+    const mine = P.pick === c && !revealed ? `<span class="pick-tag">${esc(t('your_pick'))}</span>` : '';
+    return `<button type="button" class="${cls}" data-choice="${c}" ${revealed || locked ? 'disabled' : ''} aria-pressed="${P.pick === c}"><span>${esc(ch[lang])}</span>${mine}</button>`;
+  }).join('');
+  const err = P.err ? `<p class="q-status err" role="alert">${esc(P.err)}</p>` : '';
+  const after = revealed ? `<p class="q-status">${esc(st.idx < QEE.length ? t('next_round') : '')}</p>` : '';
+  return `${meta}${top}<div class="qee-btns" role="group" aria-label="${esc(qeeQuestion(it, lang))}">${btns}</div>${err}${after}`;
 }
 
 // ¡Encuéntralo! on the phone
@@ -1040,14 +1132,14 @@ async function fetchRoom(o, withReveals) {
   }
   if (GAMES[g] && st) {
     if (st.phase === 'open' || st.phase === 'revealed') {
-      const jobs = [sb.from('fam_picks').select('player_id, choice, idx').eq('game', g).eq('idx', st.idx)];
+      const jobs = [sb.from('fam_picks').select('player_id, choice, idx, step').eq('game', g).eq('idx', st.idx)];
       if (withReveals && st.phase === 'revealed') jobs.push(sb.from('fam_reveals').select('*').eq('game', g).eq('idx', st.idx));
       const res = await Promise.all(jobs);
       o.picks = res[0].data || [];
       o.reveals = res[1] ? (res[1].data || []) : [];
     } else if (st.phase === 'final' && withReveals) {
       const [picks, reveals] = await Promise.all([
-        sb.from('fam_picks').select('player_id, choice, idx').eq('game', g),
+        sb.from('fam_picks').select('player_id, choice, idx, step').eq('game', g),
         sb.from('fam_reveals').select('idx, correct').eq('game', g)
       ]);
       o.picks = picks.data || [];
@@ -1078,6 +1170,7 @@ function renderTv() {
   if (!game || !st) { el.innerHTML = tvLobby(); return; }
   if (st.phase === 'lobby' || st.idx < 1) { el.innerHTML = tvGameLobby(game); return; }
   if (st.phase === 'final') { el.innerHTML = game.fun ? tvEoeFinal(game) : tvFinal(game); return; }
+  if (g === 'qee') { tvQee(st); return; }
   if (g === 'spot') { el.innerHTML = tvSpot(st); tickTimer('tv-timer', st.phase === 'open' && V.spotRound ? V.spotRound.deadline : null); return; }
   const it = game.items[st.idx - 1];
   if (!it) { el.innerHTML = tvGameLobby(game); return; }
@@ -1226,6 +1319,56 @@ function tvSpot(st) {
   </div>`;
 }
 
+// ¿Qué Es Esto? on the TV. The photo stays on screen between steps so the zoom can glide.
+function tvQee(st) {
+  const it = QEE[st.idx - 1], stage = $('tv-stage');
+  if (!it) return;
+  const rv = st.phase === 'revealed' ? V.reveals.find(r => r.idx === st.idx) : null;
+  const key = 'qee' + st.idx;
+  if (V.qeeKey !== key || !$('qee-frame')) {
+    stage.innerHTML = `<div class="tv-qee"><div class="qee-frame" id="qee-frame"><img id="qee-img" src="${IMG[it.img] || ''}" alt="" style="width:${it.w}px;height:${it.h}px"></div><div id="qee-side"></div></div>`;
+    stage._html = null;   // the next game redraws the whole screen
+    V.qeeKey = key; V.qeeItem = it; V.qeeLevel = null;
+  }
+  const counts = [0, 0, 0, 0];
+  V.picks.forEach(p => { if (p.choice >= 1 && p.choice <= 4) counts[p.choice - 1]++; });
+  const step = st.step || 1;
+  const steps = [3, 2, 1].map((p, i) => `<span class="${!rv && step === i + 1 ? 'on' : ''}">${p} ${p === 1 ? 'punto' : 'puntos'}</span>`).join('');
+  const choices = it.choices.map((ch, i) => {
+    const c = i + 1;
+    const cls = rv ? (c === rv.correct ? 'is-right' : 'is-dim') : '';
+    return `<div class="${cls}">${esc(ch.es)}${ch.en !== ch.es ? `<span class="en">${esc(ch.en)}</span>` : ''}${rv ? `<span class="tally">${counts[i]}</span>` : ''}</div>`;
+  }).join('');
+  const right = rv ? counts[rv.correct - 1] : 0;
+  const side = `<p class="tv-meta">Ronda ${st.idx} de ${QEE.length} / Round ${st.idx} of ${QEE.length}</p>
+    <div class="tv-name">${bi(esc(qeeQuestion(it, 'es')), esc(qeeQuestion(it, 'en')))}</div>
+    ${rv ? `<div class="tv-gotit" style="font-size:clamp(26px,3.2vw,78px)">${bi(esc(qeeAnswer(it, rv.correct, 'es')), esc(qeeAnswer(it, rv.correct, 'en')))}</div>`
+         : `<div class="qee-steps">${steps}</div>`}
+    <div class="qee-choices">${choices}</div>
+    ${rv ? `<div class="tv-gotit">${bi(`${right} ${plural(right, 'acertó', 'acertaron')}`, `${right} got it right`)}</div>` : answeredLine()}`;
+  setHtml($('qee-side'), side);
+  const level = rv ? 3 : step - 1;
+  if (V.qeeLevel !== level) { qeeZoom(level, V.qeeLevel != null && !reduceMotion()); V.qeeLevel = level; }
+}
+
+// Zoom levels 0 to 2 show part of the photo around the focus point; level 3 shows the whole photo.
+function qeeZoom(level, animate) {
+  const frame = $('qee-frame'), img = $('qee-img'), it = V.qeeItem;
+  if (!frame || !img || !it) return;
+  const Fw = frame.clientWidth, Fh = frame.clientHeight;
+  let sc, tx, ty;
+  if (level >= 3) {
+    sc = Math.min(Fw / it.w, Fh / it.h); tx = (Fw - it.w * sc) / 2; ty = (Fh - it.h * sc) / 2;
+  } else {
+    sc = Math.max(Fw / (qeeLevels(it)[level] * it.w), Fh / it.h);
+    tx = Math.min(0, Math.max(Fw - it.w * sc, Fw / 2 - it.fx * it.w * sc));
+    ty = Math.min(0, Math.max(Fh - it.h * sc, Fh / 2 - it.fy * it.h * sc));
+  }
+  img.style.transition = animate ? 'transform 1.4s ease-in-out' : 'none';
+  img.style.transform = `translate(${tx}px, ${ty}px) scale(${sc})`;
+}
+window.addEventListener('resize', () => { if (IS_TV && V.qeeLevel != null) qeeZoom(V.qeeLevel, false); });
+
 // End of Esto o Eso: how the family voted on every question.
 function tvEoeFinal(game) {
   const rows = game.items.map((it, i) => {
@@ -1276,7 +1419,7 @@ function tvRof(game, st, it, rv, anim) {
 }
 
 function tvFinal(game) {
-  const rows = scoreRows(V.players, V.picks, V.reveals);
+  const rows = scoreRows(V.players, V.picks, V.reveals, V.party.game);
   const distinct = [...new Set(rows.map(r => r.score))].filter(s => s > 0).sort((a, b) => b - a).slice(0, 3);
   const onPodium = new Set();
   const place = (rank) => {
@@ -1406,6 +1549,8 @@ function renderHost() {
   const box = $('h-game');
   if (on === 'spot') {
     setHtml(box, hostSpotHtml());
+  } else if (on === 'qee') {
+    setHtml(box, hostQeeHtml());
   } else if (!GAMES[on]) {
     setHtml(box, `<h2>Game controls</h2><div class="h-card"><p style="margin:0">The lobby is on every screen. Pick a game above when everyone has joined.</p>
       ${GAME_ORDER.map(g => `<p class="h-note"><b>${esc(GAMES[g].title.es)}</b>: ${esc(statusText(GAMES[g], H.games[g]))}</p>`).join('')}</div>`);
@@ -1459,6 +1604,55 @@ function hostItem(g, idx, label) {
     <div class="h-note" style="margin:0">${esc(label)}</div>
     <div class="nm">${esc(name)}</div>
     <div class="h-key">${esc(keyText(g, idx))}</div></div></div>`;
+}
+
+// ¿Qué Es Esto? controls: open a round, zoom out twice, reveal.
+function hostQeeHtml() {
+  const st = H.games.qee || { phase: 'lobby', idx: 0, step: 1 }, total = QEE.length;
+  const n = H.players.length, a = H.picks.length, step = st.step || 1;
+  let status, primary, preview = '', extra = '';
+  if (st.phase === 'lobby' || st.idx < 1) {
+    status = 'Not started';
+    primary = `<button class="h-btn primary" type="button" data-act="set" data-phase="open" data-idx="1">Start round 1</button>`;
+    preview = hostQeeItem(1, 'First up');
+  } else if (st.phase === 'open') {
+    status = `Round ${st.idx} of ${total}: zoom step ${step} of 3 (worth ${qeePoints(step)})`;
+    primary = step < 3
+      ? `<button class="h-btn primary" type="button" data-act="qee-step" data-step="${step + 1}">Zoom out (then worth ${qeePoints(step + 1)})</button>`
+      : `<button class="h-btn primary" type="button" data-act="set" data-phase="revealed" data-idx="${st.idx}">Reveal the answer</button>`;
+    if (step < 3) extra = `<button class="h-btn" type="button" data-act="set" data-phase="revealed" data-idx="${st.idx}">Reveal now</button>`;
+    preview = hostQeeItem(st.idx, 'On screen now');
+  } else if (st.phase === 'revealed') {
+    status = `Round ${st.idx} of ${total}: revealed`;
+    primary = st.idx < total
+      ? `<button class="h-btn primary" type="button" data-act="set" data-phase="open" data-idx="${st.idx + 1}">Next: round ${st.idx + 1}</button>`
+      : `<button class="h-btn primary" type="button" data-act="set" data-phase="final" data-idx="${st.idx}">Show final scores</button>`;
+    preview = hostQeeItem(st.idx, 'Revealed') + (st.idx < total ? hostQeeItem(st.idx + 1, 'Next up') : '');
+  } else {
+    status = 'Showing final scores';
+    primary = `<button class="h-btn primary" type="button" data-act="screen" data-game="lobby">Back to the lobby</button>`;
+  }
+  const pct = n ? Math.min(100, Math.round(a / n * 100)) : 0;
+  return `<h2>¿Qué Es Esto? controls</h2>
+    <div class="h-card">
+      <span class="h-status">${esc(status)}</span>
+      ${preview}
+      ${st.phase === 'open' || st.phase === 'revealed' ? `<div class="h-answered">${a} of ${n} answered<div class="meter"><span style="width:${pct}%"></span></div></div>` : ''}
+      <div class="h-row">${primary}${extra}</div>
+      <p class="h-note">Answers lock when tapped: 3 points at the first zoom, 2 at the second, 1 at the third.</p>
+      <div class="h-row" style="margin-top:14px">
+        <button class="h-btn warn" type="button" data-act="reset" data-game="qee" data-confirm>Restart ¿Qué Es Esto?</button>
+      </div>
+    </div>`;
+}
+function hostQeeItem(idx, label) {
+  const it = QEE[idx - 1];
+  if (!it) return '';
+  const c = H.keys.qee && H.keys.qee[idx];
+  return `<div class="h-item"><img src="${IMG[it.img] || ''}" alt=""><div>
+    <div class="h-note" style="margin:0">${esc(label)}</div>
+    <div class="nm">${esc(qeeQuestion(it, 'en'))}</div>
+    <div class="h-key">${c ? 'Answer: ' + esc(it.choices[c - 1].en) : 'Answer: not in the answer key'}</div></div></div>`;
 }
 
 // ¡Encuéntralo! controls. Rounds end on their own when time runs out,
@@ -1558,6 +1752,7 @@ async function hostClick(e) {
   try {
     if (act === 'screen') { res = await sb.rpc('fam_host_party', { pass: H.pass, p_game: b.dataset.game }); done = b.dataset.game === 'lobby' ? 'The lobby is on every screen.' : 'Now on every screen.'; }
     else if (act === 'set') { res = await sb.rpc('fam_host_set', { pass: H.pass, p_game: H.party.game, p_phase: b.dataset.phase, p_idx: Number(b.dataset.idx) }); }
+    else if (act === 'qee-step') { res = await sb.rpc('fam_host_qee_step', { pass: H.pass, p_step: Number(b.dataset.step) }); }
     else if (act === 'spot-open') { res = await sb.rpc('fam_host_spot_open', { pass: H.pass, p_round: Number(b.dataset.idx), p_seconds: SPOT_SECONDS }); }
     else if (act === 'spot-auto') { H.spotAuto = !H.spotAuto; H.busy = false; renderHost(); return; }
     else if (act === 'reset') { res = await sb.rpc('fam_host_reset', { pass: H.pass, p_game: b.dataset.game }); done = 'Game restarted.'; }
