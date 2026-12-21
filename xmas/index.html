@@ -138,6 +138,20 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 4px solid 
 .eoe-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 .eoe-btns .btn { min-height: 112px; flex-direction: column; gap: 8px; padding: 12px 10px; font-size: 24px; }
 
+/* ¡Encuéntralo! round cards */
+.spot-card { position: relative; width: min(88vw, 48vh, 440px); aspect-ratio: 1; margin: 6px auto 0; border-radius: 50%; background: var(--paper); border: 5px solid var(--ink); box-shadow: 0 6px 0 var(--ink); }
+.spot-pic { position: absolute; width: 31%; aspect-ratio: 1; transform: translate(-50%, -50%); padding: 0; border: 0; background: none; border-radius: 50%; cursor: pointer; }
+.spot-pic img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; transition: transform 0.08s ease; }
+.spot-pic:active img { transform: scale(0.92); }
+.spot-pic[disabled] { cursor: default; }
+.spot-pic.hit::after { content: ''; position: absolute; inset: -6%; border: 5px solid var(--turq); border-radius: 50%; }
+.spot-pic.miss::after { content: ''; position: absolute; inset: -6%; border: 5px solid var(--red); border-radius: 50%; }
+.spot-pic.dim { opacity: 0.3; }
+.spot-card.shake { animation: shake 0.45s ease; }
+@keyframes shake { 0%, 100% { transform: none; } 20% { transform: translateX(-10px); } 40% { transform: translateX(10px); } 60% { transform: translateX(-6px); } 80% { transform: translateX(6px); } }
+.spot-timer { height: 14px; background: var(--gold-soft); border: 2px solid var(--ink); border-radius: 999px; overflow: hidden; margin: 0 0 10px; }
+.spot-timer > span { display: block; height: 100%; background: var(--turq); }
+
 /* Real / Falso buttons */
 .rof-btns { display: grid; gap: 18px; }
 .rof-btns .btn { min-height: 92px; font-size: 34px; }
@@ -245,6 +259,11 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 4px solid 
 .tv-gotit { margin-top: 3vh; font-family: var(--display); font-weight: 600; font-size: clamp(18px, 2vw, 48px); }
 .tv-gotit .en { font-size: 0.7em; font-weight: 500; }
 
+.tv-spot { flex: 1; min-height: 0; display: grid; grid-template-columns: auto 1fr; gap: 4vw; align-items: center; }
+.tv-spot .spot-card { width: min(76vh, 46vw); border-width: 0.8vh; box-shadow: 0 1vh 0 var(--ink); margin: 0; }
+.tv-spot .spot-pic.hit::after { border-width: 0.7vh; }
+.tv-clock { font-family: var(--display); font-weight: 700; font-size: clamp(64px, 9vw, 220px); line-height: 1; color: var(--red); margin: 1vh 0; }
+.tv-spot .spot-timer { height: 2.4vh; border-width: 0.3vh; margin: 1vh 0 3vh; }
 .tv-final { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .tv-final-head { display: flex; align-items: baseline; gap: 2vw; flex-wrap: wrap; }
 .podium { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2vw; align-items: end; margin-top: 3vh; }
@@ -322,6 +341,7 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 4px solid 
   .stamp-in { animation: none; }
   .btn, .tag, .meter > span, .tv-split > div { transition: none; }
   .eoe-bar .fill.grow { animation: none; }
+  .spot-card.shake { animation: none; }
 }
 </style>
 </head>
@@ -413,8 +433,8 @@ const SUPABASE_KEY = 'sb_publishable_rd536yZBzcnnatxXhJYt5w_8Vf0IuWQ';
 
 // Pictures live in the img folder next to this file.
 // If you replace a picture later, raise IMG_VERSION by one so phones fetch the new one.
-const IMG_VERSION = 4;
-const IMG_NAMES = ["eoe_cover", "eoe_1", "eoe_2", "eoe_3", "eoe_4", "eoe_5", "eoe_6", "eoe_7", "eoe_8", "eoe_9", "eoe_10", "eoe_11", "eoe_12", "cc_cover", "rof_cover", "pinata", "partridge", "mariachi", "donkey", "santa", "rings", "reindeer", "japan", "switzerland", "mexico", "peru", "puerto_rico", "venezuela", "denmark", "guatemala", "canada", "france", "italy"];
+const IMG_VERSION = 6;
+const IMG_NAMES = ["eoe_cover", "eoe_1", "eoe_2", "eoe_3", "eoe_4", "eoe_5", "eoe_6", "eoe_7", "eoe_8", "eoe_9", "eoe_10", "eoe_11", "eoe_12", "cc_cover", "rof_cover", "spot_cover", "spot_0", "spot_1", "spot_2", "spot_3", "spot_4", "spot_5", "spot_6", "spot_7", "spot_8", "spot_9", "spot_10", "spot_11", "spot_12", "spot_13", "spot_14", "spot_15", "spot_16", "spot_17", "spot_18", "spot_19", "spot_20", "pinata", "partridge", "mariachi", "donkey", "santa", "rings", "reindeer", "japan", "switzerland", "mexico", "peru", "puerto_rico", "venezuela", "denmark", "guatemala", "canada", "france", "italy"];
 const IMG = {};
 IMG_NAMES.forEach(k => { IMG[k] = `img/${k}.webp?v=${IMG_VERSION}`; });
 // Load every picture once at the start, so each question appears instantly.
@@ -440,6 +460,35 @@ const EOE = [
   { img: 'eoe_11', q: { es: '¿Ser elfo o ser reno?', en: 'Be an elf or a reindeer?' }, a: { es: 'Elfo', en: 'Elf' }, b: { es: 'Reno', en: 'Reindeer' } },
   { img: 'eoe_12', q: { es: '¿Villancicos o cumbias navideñas?', en: 'Christmas carols or Christmas cumbias?' }, a: { es: 'Villancicos', en: 'Carols' }, b: { es: 'Cumbias', en: 'Cumbias' } }
 ];
+
+// ¡Encuéntralo! (Spot It). Pictures are numbered 0 to 20, in the same order as supabase-setup.sql.
+const SPOT_PICS = [
+  { es: 'El gallo', en: 'The rooster' }, { es: 'La luna', en: 'The moon' }, { es: 'El sol', en: 'The sun' },
+  { es: 'El corazón', en: 'The heart' }, { es: 'El nopal', en: 'The cactus' }, { es: 'El pescado', en: 'The fish' },
+  { es: 'La sandía', en: 'The watermelon' }, { es: 'La guitarra', en: 'The guitar' }, { es: 'El árbol', en: 'The tree' },
+  { es: 'La estrella', en: 'The star' }, { es: 'La campana', en: 'The bell' }, { es: 'El regalo', en: 'The gift' },
+  { es: 'La vela', en: 'The candle' }, { es: 'La piñata', en: 'The piñata' }, { es: 'La nochebuena', en: 'The poinsettia' },
+  { es: 'El gorro de Santa', en: 'The Santa hat' }, { es: 'El muñeco de nieve', en: 'The snowman' }, { es: 'El tamal', en: 'The tamal' },
+  { es: 'El chocolate', en: 'The hot chocolate' }, { es: 'El bastón de dulce', en: 'The candy cane' }, { es: 'La concha', en: 'The concha' }
+];
+const SPOT_ROUNDS = 10;      // rounds per game
+const SPOT_SECONDS = 20;     // seconds per round
+const SPOT_BREAK = 5000;     // pause between rounds, in milliseconds
+// Any two of these 21 cards share exactly one picture.
+function spotCard(c) { return [0, 1, 4, 14, 16].map(d => (c + d) % 21); }
+// The same card is shuffled differently each round so it doesn't look familiar.
+function spotOrder(c, round) { const a = spotCard(c), k = round % 5; return a.slice(k).concat(a.slice(0, k)); }
+const SPOT_SLOTS = [[50, 24], [23, 51], [77, 51], [35, 78], [65, 78]];
+function spotCardHtml(pics, o) {
+  o = o || {};
+  return `<div class="spot-card${o.shake ? ' shake' : ''}">${pics.map((k, i) => {
+    let cls = 'spot-pic';
+    if (o.hit != null) cls += k === o.hit ? ' hit' : ' dim';
+    if (o.miss === k) cls += ' miss';
+    return `<button type="button" class="${cls}" style="left:${SPOT_SLOTS[i][0]}%;top:${SPOT_SLOTS[i][1]}%" data-pic="${k}" ${o.tap ? '' : 'disabled'} aria-label="${esc(SPOT_PICS[k][o.lang || 'es'])}"><img src="${IMG['spot_' + k] || ''}" alt=""></button>`;
+  }).join('')}</div>`;
+}
+function secondsLeft(deadline) { return deadline ? Math.max(0, Math.ceil((Date.parse(deadline) - Date.now()) / 1000)) : 0; }
 
 // ¿Cuánto Cuesta? The four price tags go lowest to highest.
 const CC = [
@@ -478,7 +527,10 @@ const GAMES = {
          title: { es: '¿Real o Falso?', en: 'Real or Fake?' },
          how:   { es: '¿Esta tradición navideña es real o inventada?', en: 'Is this Christmas tradition real or made up?' } }
 };
-const GAME_ORDER = ['eoe', 'cc', 'rof'];
+GAMES.spot = { key: 'spot', items: Array.from({ length: SPOT_ROUNDS }, (_, i) => ({ round: i + 1 })), choices: 2, cover: 'spot_cover', spot: true,
+  title: { es: '¡Encuéntralo!', en: 'Spot It!' },
+  how:   { es: 'Busca el dibujo de tu teléfono que también está en la tele.', en: 'Find the picture on your phone that\u2019s also on the TV.' } };
+const GAME_ORDER = ['eoe', 'cc', 'rof', 'spot'];
 
 // Words on the phones, in each player's language.
 const TX = {
@@ -491,7 +543,9 @@ const TX = {
     done: '¡Terminamos!', your_score: 'Acertaste {s} de {t}', see_tv: 'Mira la tele para ver los resultados.',
     too_late: 'Ya se reveló la respuesta.', save_fail: 'No se guardó. Toca otra vez.', your_pick: 'Tu respuesta',
     offline: 'No se pudo conectar. Revisa tu internet.', setup: 'El juego todavía no está listo.',
-    you_chose: 'Elegiste: {a}', see_split: 'Mira la tele para ver cómo votó la familia.', thanks: '¡Gracias por jugar!'
+    you_chose: 'Elegiste: {a}', see_split: 'Mira la tele para ver cómo votó la familia.', thanks: '¡Gracias por jugar!',
+    round_of: 'Ronda {n} de {t}', spot_find: 'Toca el dibujo que también está en la tele.', spot_wrong: 'Ese no está en la tele. Espera un momento\u2026',
+    spot_found: '¡Lo encontraste!', spot_was: 'Era: {a}', spot_wait: 'Espera la siguiente ronda.', next_round: 'La siguiente ronda empieza pronto.'
   },
   en: {
     hello: 'Hi, {name}!', change: 'Change name', youre_in: 'You\u2019re in!', watch_tv: 'Keep an eye on the TV. The game starts soon.',
@@ -502,7 +556,9 @@ const TX = {
     done: 'That\u2019s a wrap!', your_score: 'You got {s} of {t} right', see_tv: 'Look at the TV for the results.',
     too_late: 'The answer was already revealed.', save_fail: 'That didn\u2019t save. Tap again.', your_pick: 'Your answer',
     offline: 'Can\u2019t connect. Check your internet.', setup: 'The game isn\u2019t set up yet.',
-    you_chose: 'You picked: {a}', see_split: 'Look at the TV to see how the family voted.', thanks: 'Thanks for playing!'
+    you_chose: 'You picked: {a}', see_split: 'Look at the TV to see how the family voted.', thanks: 'Thanks for playing!',
+    round_of: 'Round {n} of {t}', spot_find: 'Tap the picture that\u2019s also on the TV.', spot_wrong: 'That one isn\u2019t on the TV. Wait a moment\u2026',
+    spot_found: 'You found it!', spot_was: 'It was: {a}', spot_wait: 'Wait for the next round.', next_round: 'The next round starts soon.'
   }
 };
 
@@ -582,7 +638,7 @@ function scoreRows(players, picks, reveals) {
 // =====================================================================
 const PLAYER_KEY = 'fam_player_v1';
 let me = load(PLAYER_KEY);   // { id, name, lang }
-const P = { party: null, game: null, pick: null, local: null, reveal: null, final: null, err: '', live: false, last: 0, seq: 0, synced: false, gone: false, started: false, shownReveal: null, offline: false };
+const P = { spot: null, party: null, game: null, pick: null, local: null, reveal: null, final: null, err: '', live: false, last: 0, seq: 0, synced: false, gone: false, started: false, shownReveal: null, offline: false };
 
 function L() { return (me && me.lang === 'en') ? 'en' : 'es'; }
 function t(k, vars) { return fill((TX[L()][k] != null ? TX[L()][k] : TX.en[k]), vars); }
@@ -602,6 +658,8 @@ function playerBoot() {
   $('p-name').addEventListener('keydown', e => { if (e.key === 'Enter') joinGame(me && me.lang ? me.lang : 'es'); });
   $('p-change').addEventListener('click', () => showJoin(''));
   $('p-stage').addEventListener('click', e => {
+    const sp = e.target.closest('[data-pic]');
+    if (sp && !sp.disabled) { spotTap(Number(sp.dataset.pic)); return; }
     const b = e.target.closest('[data-choice]');
     if (b && !b.disabled) playerPick(Number(b.dataset.choice));
   });
@@ -654,6 +712,7 @@ function startPlayer() {
     })
     .subscribe(status => { liveStatus(P, status); if (status === 'SUBSCRIBED') pRefresh(); });
   setInterval(() => { if (!document.hidden && backupDue(P)) pRefresh(true); }, 2500);
+  setInterval(() => tickTimer('p-timer', P.spot && P.game && P.game.phase === 'open' ? P.spot.deadline : null), 250);
   document.addEventListener('visibilitychange', () => { if (!document.hidden && me) pRefresh(true); });
 }
 
@@ -706,6 +765,21 @@ async function pRefresh(checkMe) {
     const key = {}; (keys.data || []).forEach(r => { key[r.idx] = r.correct; });
     final = { score: (mine.data || []).filter(p => key[p.idx] != null && p.choice === key[p.idx]).length, total: GAMES[g].items.length };
   }
+  // ¡Encuéntralo!: this round's TV card and this phone's card
+  let spot = null;
+  if (g === 'spot' && (st.phase === 'open' || st.phase === 'revealed')) {
+    if (P.spot && P.spot.round === st.idx && P.spot.card != null) spot = P.spot;
+    else {
+      const [rr, cc] = await Promise.all([
+        sb.from('fam_spot_rounds').select('*').eq('round', st.idx).maybeSingle(),
+        sb.rpc('fam_spot_my_card', { p_player: me.id, p_round: st.idx })
+      ]);
+      if (seq !== P.seq) return;
+      if (cc.error) console.error(cc.error);
+      spot = { round: st.idx, tv: rr.data ? rr.data.tv_card : null, deadline: rr.data ? rr.data.deadline : null, card: cc.data, miss: null, lockedUntil: 0 };
+    }
+  }
+  P.spot = spot;
   // A tap that's still on its way wins over what the server had a moment ago.
   if (P.local && P.local.game === g && P.local.idx === st.idx && st.phase === 'open') pick = P.local.choice;
   if (!P.game || P.game.game !== st.game || P.game.idx !== st.idx || P.game.phase !== st.phase) P.err = '';
@@ -779,6 +853,7 @@ function renderPlayer() {
     return;
   }
   const it = game.items[st.idx - 1];
+  if (st.game === 'spot') { el.innerHTML = spotPhoneHtml(st, lang); return; }
   const meta = `<p class="q-meta">${esc(t('q_of', { n: st.idx, t: game.items.length }))}</p>`;
   if (st.game === 'eoe') {
     const open = st.phase === 'open';
@@ -860,6 +935,47 @@ function renderPlayer() {
     ${status}${fact}`;
 }
 
+// ¡Encuéntralo! on the phone
+function spotPhoneHtml(st, lang) {
+  const s = P.spot;
+  const meta = `<p class="q-meta">${esc(t('round_of', { n: st.idx, t: SPOT_ROUNDS }))}</p>`;
+  if (!s || s.card == null || s.tv == null) return `${meta}<div class="card center"><div class="badge-circle wait">${ICON.dots}</div></div>`;
+  const pics = spotOrder(s.card, st.idx);
+  const match = pics.find(k => spotCard(s.tv).includes(k));
+  const open = st.phase === 'open', found = P.pick === 1;
+  let top;
+  if (found) top = `<div class="result ok">${ICON.check}<span>${esc(t('spot_found'))}</span></div>`;
+  else if (!open) top = `<div class="result none">${esc(t('spot_was', { a: SPOT_PICS[match][lang] }))}</div>`;
+  else top = `<div class="spot-timer"><span id="p-timer"></span></div><p class="q-status${s.miss != null ? ' err' : ''}" style="margin:0 0 6px">${esc(s.miss != null ? t('spot_wrong') : t('spot_find'))}</p>`;
+  const card = spotCardHtml(pics, { tap: open && !found && s.miss == null, hit: (found || !open) ? match : null, miss: s.miss, shake: s.miss != null && !reduceMotion(), lang });
+  const after = (found || !open) ? `<p class="q-status">${esc(open ? t('spot_wait') : (st.idx < SPOT_ROUNDS ? t('next_round') : ''))}</p>` : (P.err ? `<p class="q-status err" role="alert">${esc(P.err)}</p>` : '');
+  return `${meta}${top}${card}${after}`;
+}
+
+async function spotTap(k) {
+  const st = P.game, s = P.spot;
+  if (!sb || !st || st.game !== 'spot' || st.phase !== 'open' || !s || P.pick === 1 || Date.now() < s.lockedUntil) return;
+  if (!spotCard(s.tv).includes(k)) {   // wrong picture: shake, then a 2-second pause
+    s.miss = k; s.lockedUntil = Date.now() + 2000; renderPlayer();
+    setTimeout(() => { if (P.spot === s) { s.miss = null; renderPlayer(); } }, 2000);
+    return;
+  }
+  P.local = { game: 'spot', idx: st.idx, choice: 1 }; P.pick = 1; P.err = ''; renderPlayer();
+  const r = await sb.rpc('fam_spot_tap', { p_player: me.id, p_round: st.idx, p_picture: k });
+  if (r.error || !r.data) {
+    if (r.error) console.error(r.error);
+    P.local = null; P.pick = null; P.err = t('too_late'); pRefresh();
+  }
+}
+
+// Moves a countdown bar (and number, if there is one) without redrawing the screen.
+function tickTimer(id, deadline) {
+  const bar = $(id); if (!bar || !deadline) return;
+  const left = Math.max(0, Date.parse(deadline) - Date.now());
+  bar.style.width = Math.min(100, left / (SPOT_SECONDS * 10)) + '%';
+  const num = $(id + '-num'); if (num) num.textContent = Math.ceil(left / 1000);
+}
+
 // =====================================================================
 //  TV VIEW
 // =====================================================================
@@ -874,6 +990,7 @@ function tvBoot() {
     .on('postgres_changes', { event: '*', schema: 'public', table: 'fam_party' }, () => vSoon(150))
     .on('postgres_changes', { event: '*', schema: 'public', table: 'fam_games' }, () => vSoon(150))
     .on('postgres_changes', { event: '*', schema: 'public', table: 'fam_reveals' }, () => vSoon(150))
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'fam_spot_rounds' }, () => vSoon(150))
     .on('postgres_changes', { event: '*', schema: 'public', table: 'fam_players' }, () => vSoon(800))
     .on('postgres_changes', { event: '*', schema: 'public', table: 'fam_picks' }, p => {
       const g = (p.new && p.new.game) || (p.old && p.old.game);
@@ -881,6 +998,7 @@ function tvBoot() {
     })
     .subscribe(status => { liveStatus(V, status); tvBanner(); if (status === 'SUBSCRIBED') vRefresh(); });
   setInterval(() => { if (backupDue(V)) vRefresh(); }, 2500);
+  setInterval(() => tickTimer('tv-timer', V.spotRound && V.games.spot && V.games.spot.phase === 'open' ? V.spotRound.deadline : null), 250);
   vRefresh();
 }
 
@@ -914,8 +1032,12 @@ async function fetchRoom(o, withReveals) {
   o.party = party.data || { game: 'lobby' };
   o.games = {}; (games.data || []).forEach(g => { o.games[g.game] = g; });
   o.players = players.data || [];
-  o.picks = []; o.reveals = [];
+  o.picks = []; o.reveals = []; o.spotRound = null;
   const g = o.party.game, st = o.games[g];
+  if (g === 'spot' && st && st.idx > 0 && st.phase !== 'final') {
+    const rr = await sb.from('fam_spot_rounds').select('*').eq('round', st.idx).maybeSingle();
+    o.spotRound = rr.data || null;
+  }
   if (GAMES[g] && st) {
     if (st.phase === 'open' || st.phase === 'revealed') {
       const jobs = [sb.from('fam_picks').select('player_id, choice, idx').eq('game', g).eq('idx', st.idx)];
@@ -956,6 +1078,7 @@ function renderTv() {
   if (!game || !st) { el.innerHTML = tvLobby(); return; }
   if (st.phase === 'lobby' || st.idx < 1) { el.innerHTML = tvGameLobby(game); return; }
   if (st.phase === 'final') { el.innerHTML = game.fun ? tvEoeFinal(game) : tvFinal(game); return; }
+  if (g === 'spot') { el.innerHTML = tvSpot(st); tickTimer('tv-timer', st.phase === 'open' && V.spotRound ? V.spotRound.deadline : null); return; }
   const it = game.items[st.idx - 1];
   if (!it) { el.innerHTML = tvGameLobby(game); return; }
   const rv = st.phase === 'revealed' ? V.reveals.find(r => r.idx === st.idx) : null;
@@ -1080,6 +1203,29 @@ function tvEoe(game, st, it, rv, anim) {
   </div>`;
 }
 
+function tvSpot(st) {
+  const r = V.spotRound;
+  if (!r || r.round !== st.idx) return `<div class="tv-msg">${bi('Preparando la ronda\u2026', 'Getting the round ready\u2026')}</div>`;
+  const n = V.players.length, f = V.picks.length;
+  const found = bi(`${f} de ${n} ${plural(f, 'lo encontró', 'lo encontraron')}`, `${f} of ${n} found it`);
+  const side = st.phase === 'open'
+    ? `<div class="tv-clock" id="tv-timer-num">${secondsLeft(r.deadline)}</div>
+       <div class="spot-timer"><span id="tv-timer"></span></div>
+       <div class="tv-how">${bi('Busca en tu teléfono el dibujo que también está aquí.', 'Find the picture on your phone that\u2019s also here.')}</div>
+       <div class="tv-answered">${found}</div>`
+    : `<h2 class="tv-title" style="font-size:clamp(36px,5vw,120px)">¡Se acabó el tiempo!</h2><p class="tv-sub">Time\u2019s up!</p>
+       <div class="tv-answered">${found}</div>
+       ${st.idx < SPOT_ROUNDS ? `<div class="tv-ready">Siguiente ronda en un momento / Next round in a moment</div>` : ''}`;
+  return `<div class="tv-spot">
+    ${spotCardHtml(spotOrder(r.tv_card, st.idx), {})}
+    <div>
+      <p class="tv-meta">Ronda ${st.idx} de ${SPOT_ROUNDS} / Round ${st.idx} of ${SPOT_ROUNDS}</p>
+      <h1 class="tv-title" style="font-size:clamp(34px,4.4vw,104px)">¡Encuéntralo!</h1>
+      ${side}
+    </div>
+  </div>`;
+}
+
 // End of Esto o Eso: how the family voted on every question.
 function tvEoeFinal(game) {
   const rows = game.items.map((it, i) => {
@@ -1158,7 +1304,7 @@ function tvFinal(game) {
 //  HOST VIEW
 // =====================================================================
 const HOST_KEY = 'fam_host_pass';
-const H = { pass: '', keys: {}, party: null, games: {}, players: [], picks: [], live: false, last: 0, seq: 0, started: false, busy: false, autoFor: null };
+const H = { spotAuto: true, spotDone: null, spotNext: null, spotRevealed: null, spotRound: null, pass: '', keys: {}, party: null, games: {}, players: [], picks: [], live: false, last: 0, seq: 0, started: false, busy: false, autoFor: null };
 
 function hostBoot() {
   $('view-host').classList.add('on');
@@ -1198,10 +1344,12 @@ async function hostStart() {
   sb.channel('fam-host')
     .on('postgres_changes', { event: '*', schema: 'public', table: 'fam_party' }, () => hSoon(100))
     .on('postgres_changes', { event: '*', schema: 'public', table: 'fam_games' }, () => hSoon(100))
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'fam_spot_rounds' }, () => hSoon(100))
     .on('postgres_changes', { event: '*', schema: 'public', table: 'fam_players' }, () => hSoon(600))
     .on('postgres_changes', { event: '*', schema: 'public', table: 'fam_picks' }, () => hSoon(700))
     .subscribe(status => { liveStatus(H, status); if (status === 'SUBSCRIBED') hRefresh(); });
   setInterval(() => { if (!document.hidden && backupDue(H)) hRefresh(); }, 2500);
+  setInterval(spotTick, 500);
   hRefresh();
 }
 
@@ -1215,6 +1363,7 @@ async function hRefresh() {
   if (seq !== H.seq) return;
   if (!ok) { hMsg('Lost the connection to Supabase. Retrying\u2026', true); return; }
   Object.assign(H, tmp);
+  H.spotRound = tmp.spotRound;
   renderHost();
   maybeAutoTest();
 }
@@ -1255,7 +1404,9 @@ function renderHost() {
 
   // Controls for the game on screen
   const box = $('h-game');
-  if (!GAMES[on]) {
+  if (on === 'spot') {
+    setHtml(box, hostSpotHtml());
+  } else if (!GAMES[on]) {
     setHtml(box, `<h2>Game controls</h2><div class="h-card"><p style="margin:0">The lobby is on every screen. Pick a game above when everyone has joined.</p>
       ${GAME_ORDER.map(g => `<p class="h-note"><b>${esc(GAMES[g].title.es)}</b>: ${esc(statusText(GAMES[g], H.games[g]))}</p>`).join('')}</div>`);
   } else {
@@ -1310,6 +1461,70 @@ function hostItem(g, idx, label) {
     <div class="h-key">${esc(keyText(g, idx))}</div></div></div>`;
 }
 
+// ¡Encuéntralo! controls. Rounds end on their own when time runs out,
+// and the next one starts after a short break unless the host pauses.
+function hostSpotHtml() {
+  const game = GAMES.spot, st = H.games.spot || { phase: 'lobby', idx: 0 };
+  const n = H.players.length, f = H.picks.length;
+  let status, primary, extra = '';
+  const pause = `<button class="h-btn" type="button" data-act="spot-auto">${H.spotAuto ? 'Pause after this round' : 'Resume: start rounds on their own'}</button>`;
+  if (st.phase === 'lobby' || st.idx < 1) {
+    status = 'Not started';
+    primary = `<button class="h-btn primary" type="button" data-act="spot-open" data-idx="1">Start round 1</button>`;
+  } else if (st.phase === 'open') {
+    status = `Round ${st.idx} of ${SPOT_ROUNDS}: playing`;
+    primary = `<button class="h-btn primary" type="button" data-act="set" data-phase="revealed" data-idx="${st.idx}">End this round now</button>`;
+    extra = `<div class="h-answered"><span id="h-spot-left">${H.spotRound ? secondsLeft(H.spotRound.deadline) : SPOT_SECONDS}</span> seconds left. ${f} of ${n} found their match.<div class="meter"><span style="width:${n ? Math.round(f / n * 100) : 0}%"></span></div></div>`;
+  } else if (st.phase === 'revealed') {
+    status = `Round ${st.idx} of ${SPOT_ROUNDS}: time's up`;
+    primary = st.idx < SPOT_ROUNDS
+      ? `<button class="h-btn primary" type="button" data-act="spot-open" data-idx="${st.idx + 1}">Start round ${st.idx + 1} now</button>`
+      : `<button class="h-btn primary" type="button" data-act="set" data-phase="final" data-idx="${st.idx}">Show final scores</button>`;
+    extra = `<div class="h-answered">${f} of ${n} found their match.${H.spotAuto && st.idx < SPOT_ROUNDS ? ' The next round starts in a few seconds.' : (st.idx < SPOT_ROUNDS ? ' Paused.' : '')}</div>`;
+  } else {
+    status = 'Showing final scores';
+    primary = `<button class="h-btn primary" type="button" data-act="screen" data-game="lobby">Back to the lobby</button>`;
+  }
+  return `<h2>${esc(game.title.es)} controls</h2>
+    <div class="h-card">
+      <span class="h-status">${esc(status)}</span>
+      <p class="h-note">${SPOT_ROUNDS} rounds of ${SPOT_SECONDS} seconds. Each phone has a different card, so each person's match is different.</p>
+      ${extra}
+      <div class="h-row">${primary}${st.phase === 'open' || st.phase === 'revealed' ? pause : ''}</div>
+      <div class="h-row" style="margin-top:14px">
+        <button class="h-btn warn" type="button" data-act="reset" data-game="spot" data-confirm>Restart ${esc(game.title.es)}</button>
+      </div>
+      <p class="h-note">Keep this page open while you play: it runs the timer.</p>
+    </div>`;
+}
+
+function spotTick() {
+  const left = $('h-spot-left');
+  if (left && H.spotRound) left.textContent = secondsLeft(H.spotRound.deadline);
+  if (!H.pass || !H.party || H.party.game !== 'spot' || H.busy) return;
+  const st = H.games.spot, r = H.spotRound;
+  if (!st) return;
+  if (st.phase === 'open' && r && r.round === st.idx && Date.now() > Date.parse(r.deadline) + 800 && H.spotDone !== st.idx) {
+    H.spotDone = st.idx;
+    hostRpc('fam_host_set', { pass: H.pass, p_game: 'spot', p_phase: 'revealed', p_idx: st.idx });
+  } else if (st.phase === 'revealed') {
+    if (!H.spotRevealed || H.spotRevealed.idx !== st.idx) H.spotRevealed = { idx: st.idx, at: Date.now() };
+    if (H.spotAuto && st.idx < SPOT_ROUNDS && Date.now() - H.spotRevealed.at > SPOT_BREAK && H.spotNext !== st.idx) {
+      H.spotNext = st.idx;
+      hostRpc('fam_host_spot_open', { pass: H.pass, p_round: st.idx + 1, p_seconds: SPOT_SECONDS });
+    }
+  }
+}
+
+async function hostRpc(name, args) {
+  H.busy = true;
+  let res;
+  try { res = await sb.rpc(name, args); } finally { H.busy = false; }
+  if (res.error) { console.error(res.error); hMsg('That didn\u2019t work: ' + res.error.message, true); }
+  hRefresh();
+  return res;
+}
+
 // Two taps for anything that can't be undone. The armed state survives screen refreshes.
 const ARM = { key: null, until: 0 };
 function armKey(b) { return b.dataset.act + ':' + (b.dataset.id || b.dataset.game || ''); }
@@ -1343,6 +1558,8 @@ async function hostClick(e) {
   try {
     if (act === 'screen') { res = await sb.rpc('fam_host_party', { pass: H.pass, p_game: b.dataset.game }); done = b.dataset.game === 'lobby' ? 'The lobby is on every screen.' : 'Now on every screen.'; }
     else if (act === 'set') { res = await sb.rpc('fam_host_set', { pass: H.pass, p_game: H.party.game, p_phase: b.dataset.phase, p_idx: Number(b.dataset.idx) }); }
+    else if (act === 'spot-open') { res = await sb.rpc('fam_host_spot_open', { pass: H.pass, p_round: Number(b.dataset.idx), p_seconds: SPOT_SECONDS }); }
+    else if (act === 'spot-auto') { H.spotAuto = !H.spotAuto; H.busy = false; renderHost(); return; }
     else if (act === 'reset') { res = await sb.rpc('fam_host_reset', { pass: H.pass, p_game: b.dataset.game }); done = 'Game restarted.'; }
     else if (act === 'remove') { res = await sb.rpc('fam_host_remove_player', { pass: H.pass, p_player: b.dataset.id }); done = 'Player removed.'; }
     else if (act === 'reset-all') { res = await sb.rpc('fam_host_reset_all', { pass: H.pass }); done = 'Clean start: every player was removed and every game restarted.'; }
