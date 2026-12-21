@@ -61,6 +61,8 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 4px solid 
 .btn-red { background: var(--red); color: var(--paper); }
 .btn-ink { background: var(--ink); color: var(--paper); }
 .btn-paper { background: var(--paper); color: var(--ink); }
+.btn-turq { background: var(--turq); color: var(--paper); }
+.btn-mari { background: var(--mari); color: var(--ink); }
 .btn .ic { width: 1.1em; height: 1.1em; }
 .link-btn {
   background: none; border: 2px solid var(--line); border-radius: 999px; padding: 8px 16px; min-height: 48px;
@@ -132,6 +134,10 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 4px solid 
 .tag[disabled] { cursor: default; }
 .tag .ic { width: 0.9em; height: 0.9em; }
 
+/* Esto o Eso: two side-by-side buttons that match the two halves of the picture */
+.eoe-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.eoe-btns .btn { min-height: 112px; flex-direction: column; gap: 8px; padding: 12px 10px; font-size: 24px; }
+
 /* Real / Falso buttons */
 .rof-btns { display: grid; gap: 18px; }
 .rof-btns .btn { min-height: 92px; font-size: 34px; }
@@ -195,6 +201,25 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 4px solid 
 .tv-pill.real { background: var(--green); }
 .tv-pill.fake { background: var(--red); }
 .tv-pill .sm { font-size: 0.6em; font-weight: 500; }
+.tv-pill.turq { background: var(--turq); }
+.tv-pill.mari { background: var(--mari); color: var(--ink); }
+.eoe-bars { display: grid; gap: 2.2vh; margin-top: 3.4vh; }
+.eoe-bar { display: grid; grid-template-columns: minmax(0, 15vw) 1fr 6vw; align-items: center; gap: 1.2vw; }
+.eoe-bar .lab .es { font-family: var(--display); font-weight: 600; font-size: clamp(18px, 2.1vw, 50px); line-height: 1.05; }
+.eoe-bar .lab .en { font-size: clamp(14px, 1.3vw, 32px); }
+.eoe-bar .track { height: 7.5vh; background: var(--gold-soft); border: 0.4vh solid var(--ink); border-radius: 1.6vh; overflow: hidden; }
+.eoe-bar .fill { height: 100%; }
+.eoe-bar .fill.a { background: var(--turq); }
+.eoe-bar .fill.b { background: var(--mari); }
+.eoe-bar .fill.grow { animation: grow 0.9s ease-out both; }
+@keyframes grow { from { width: 0; } }
+.eoe-bar .pct { font-family: var(--display); font-weight: 700; font-size: clamp(20px, 2.4vw, 58px); text-align: right; }
+.eoe-sum { display: grid; grid-template-columns: 1fr 1fr; gap: 2.4vh 3vw; margin-top: 3vh; }
+.sum-q { font-family: var(--display); font-weight: 600; font-size: clamp(14px, 1.55vw, 38px); line-height: 1.15; }
+.sum-labels { display: flex; justify-content: space-between; gap: 1vw; font-weight: 700; font-size: clamp(13px, 1.25vw, 30px); margin-top: 0.4vh; }
+.sum-bar { display: flex; height: 1.8vh; border: 0.25vh solid var(--ink); border-radius: 999px; overflow: hidden; margin-top: 0.5vh; }
+.sum-bar .a { background: var(--turq); }
+.sum-bar .b { background: var(--mari); }
 .tv-answered { margin-top: 3.4vh; font-family: var(--display); font-weight: 600; font-size: clamp(18px, 2vw, 48px); }
 .tv-answered .en { font-size: 0.7em; font-weight: 500; }
 .meter { height: 1.6vh; background: var(--gold-soft); border-radius: 999px; overflow: hidden; margin-top: 1.2vh; border: 0.25vh solid var(--ink); }
@@ -296,6 +321,7 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 4px solid 
 @media (prefers-reduced-motion: reduce) {
   .stamp-in { animation: none; }
   .btn, .tag, .meter > span, .tv-split > div { transition: none; }
+  .eoe-bar .fill.grow { animation: none; }
 }
 </style>
 </head>
@@ -387,8 +413,8 @@ const SUPABASE_KEY = 'sb_publishable_rd536yZBzcnnatxXhJYt5w_8Vf0IuWQ';
 
 // Pictures live in the img folder next to this file.
 // If you replace a picture later, raise IMG_VERSION by one so phones fetch the new one.
-const IMG_VERSION = 2;
-const IMG_NAMES = ["cc_cover", "rof_cover", "pinata", "partridge", "mariachi", "donkey", "santa", "rings", "reindeer", "japan", "switzerland", "mexico", "peru", "puerto_rico", "venezuela", "denmark", "guatemala", "canada", "france", "italy"];
+const IMG_VERSION = 4;
+const IMG_NAMES = ["eoe_cover", "eoe_1", "eoe_2", "eoe_3", "eoe_4", "eoe_5", "eoe_6", "eoe_7", "eoe_8", "eoe_9", "eoe_10", "eoe_11", "eoe_12", "cc_cover", "rof_cover", "pinata", "partridge", "mariachi", "donkey", "santa", "rings", "reindeer", "japan", "switzerland", "mexico", "peru", "puerto_rico", "venezuela", "denmark", "guatemala", "canada", "france", "italy"];
 const IMG = {};
 IMG_NAMES.forEach(k => { IMG[k] = `img/${k}.webp?v=${IMG_VERSION}`; });
 // Load every picture once at the start, so each question appears instantly.
@@ -398,6 +424,22 @@ IMG_NAMES.forEach(k => { const i = new Image(); i.src = IMG[k]; });
 //  GAME CONTENT
 //  Answers and reveal facts live only in the database (supabase-setup.sql).
 // =====================================================================
+
+// Esto o Eso. "a" is the left (turquoise) half of the picture, "b" is the right (marigold) half.
+const EOE = [
+  { img: 'eoe_1',  q: { es: '¿Tamales o pupusas?', en: 'Tamales or pupusas?' }, a: { es: 'Tamales', en: 'Tamales' }, b: { es: 'Pupusas', en: 'Pupusas' } },
+  { img: 'eoe_2',  q: { es: '¿Ponche o atol?', en: 'Ponche or atol?' }, a: { es: 'Ponche', en: 'Ponche' }, b: { es: 'Atol', en: 'Atol' } },
+  { img: 'eoe_3',  q: { es: '¿Romper la piñata o agarrar los dulces?', en: 'Hit the piñata or grab the candy?' }, a: { es: 'Romper la piñata', en: 'Hit the piñata' }, b: { es: 'Agarrar los dulces', en: 'Grab the candy' } },
+  { img: 'eoe_4',  q: { es: '¿Panes con pavo o panes con pollo?', en: 'Panes con pavo or panes con pollo?' }, a: { es: 'Con pavo', en: 'Turkey' }, b: { es: 'Con pollo', en: 'Chicken' } },
+  { img: 'eoe_5',  q: { es: '¿Luces blancas o de colores?', en: 'White lights or colored lights?' }, a: { es: 'Blancas', en: 'White' }, b: { es: 'De colores', en: 'Colored' } },
+  { img: 'eoe_6',  q: { es: '¿Buñuelos o churros?', en: 'Buñuelos or churros?' }, a: { es: 'Buñuelos', en: 'Buñuelos' }, b: { es: 'Churros', en: 'Churros' } },
+  { img: 'eoe_7',  q: { es: '¿Navidad en la nieve o en la playa?', en: 'Christmas in the snow or at the beach?' }, a: { es: 'En la nieve', en: 'Snow' }, b: { es: 'En la playa', en: 'Beach' } },
+  { img: 'eoe_8',  q: { es: '¿Tamal de puerco o de pollo?', en: 'Pork or chicken tamal?' }, a: { es: 'De puerco', en: 'Pork' }, b: { es: 'De pollo', en: 'Chicken' } },
+  { img: 'eoe_9',  q: { es: '¿Cohetes o luces de Navidad?', en: 'Fireworks or Christmas lights?' }, a: { es: 'Cohetes', en: 'Fireworks' }, b: { es: 'Luces', en: 'Lights' } },
+  { img: 'eoe_10', q: { es: '¿Conchas o galletas?', en: 'Conchas or cookies?' }, a: { es: 'Conchas', en: 'Conchas' }, b: { es: 'Galletas', en: 'Cookies' } },
+  { img: 'eoe_11', q: { es: '¿Ser elfo o ser reno?', en: 'Be an elf or a reindeer?' }, a: { es: 'Elfo', en: 'Elf' }, b: { es: 'Reno', en: 'Reindeer' } },
+  { img: 'eoe_12', q: { es: '¿Villancicos o cumbias navideñas?', en: 'Christmas carols or Christmas cumbias?' }, a: { es: 'Villancicos', en: 'Carols' }, b: { es: 'Cumbias', en: 'Cumbias' } }
+];
 
 // ¿Cuánto Cuesta? The four price tags go lowest to highest.
 const CC = [
@@ -426,6 +468,9 @@ const ROF = [
 ];
 
 const GAMES = {
+  eoe: { key: 'eoe', items: EOE, choices: 2, cover: 'eoe_cover', fun: true,
+         title: { es: 'Esto o Eso', en: 'This or That' },
+         how:   { es: 'No hay respuestas malas. Toca lo que más te guste.', en: 'There are no wrong answers. Tap the one you like best.' } },
   cc:  { key: 'cc',  items: CC,  choices: 4, cover: 'cc_cover',
          title: { es: '¿Cuánto Cuesta?', en: 'How Much?' },
          how:   { es: 'Adivina el precio. Toca una etiqueta en tu teléfono.', en: 'Guess the price. Tap a price tag on your phone.' } },
@@ -433,7 +478,7 @@ const GAMES = {
          title: { es: '¿Real o Falso?', en: 'Real or Fake?' },
          how:   { es: '¿Esta tradición navideña es real o inventada?', en: 'Is this Christmas tradition real or made up?' } }
 };
-const GAME_ORDER = ['cc', 'rof'];
+const GAME_ORDER = ['eoe', 'cc', 'rof'];
 
 // Words on the phones, in each player's language.
 const TX = {
@@ -445,7 +490,8 @@ const TX = {
     it_real: '¡Es real!', it_fake: '¡Es falso!', you_said: 'Tú dijiste: {a}', next_soon: 'La siguiente pregunta viene pronto.',
     done: '¡Terminamos!', your_score: 'Acertaste {s} de {t}', see_tv: 'Mira la tele para ver los resultados.',
     too_late: 'Ya se reveló la respuesta.', save_fail: 'No se guardó. Toca otra vez.', your_pick: 'Tu respuesta',
-    offline: 'No se pudo conectar. Revisa tu internet.', setup: 'El juego todavía no está listo.'
+    offline: 'No se pudo conectar. Revisa tu internet.', setup: 'El juego todavía no está listo.',
+    you_chose: 'Elegiste: {a}', see_split: 'Mira la tele para ver cómo votó la familia.', thanks: '¡Gracias por jugar!'
   },
   en: {
     hello: 'Hi, {name}!', change: 'Change name', youre_in: 'You\u2019re in!', watch_tv: 'Keep an eye on the TV. The game starts soon.',
@@ -455,7 +501,8 @@ const TX = {
     it_real: 'It\u2019s real!', it_fake: 'It\u2019s fake!', you_said: 'You said: {a}', next_soon: 'The next question is coming up.',
     done: 'That\u2019s a wrap!', your_score: 'You got {s} of {t} right', see_tv: 'Look at the TV for the results.',
     too_late: 'The answer was already revealed.', save_fail: 'That didn\u2019t save. Tap again.', your_pick: 'Your answer',
-    offline: 'Can\u2019t connect. Check your internet.', setup: 'The game isn\u2019t set up yet.'
+    offline: 'Can\u2019t connect. Check your internet.', setup: 'The game isn\u2019t set up yet.',
+    you_chose: 'You picked: {a}', see_split: 'Look at the TV to see how the family voted.', thanks: 'Thanks for playing!'
   }
 };
 
@@ -468,7 +515,10 @@ const params = new URLSearchParams(location.search);
 const IS_HOST = params.has('host');
 const IS_TV = params.has('tv');
 const TEST = params.has('test');
-const PLAYER_URL = location.origin + location.pathname;
+// The player link, without "index.html" on the end (cynhenderson.com/xmas/ rather than .../xmas/index.html).
+const PLAYER_URL = location.origin + location.pathname.replace(/index\.html?$/i, '');
+// The short version people read on the TV: no https://, no www., no slash at the end.
+const SHORT_URL = PLAYER_URL.replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/\/$/, '');
 const $ = id => document.getElementById(id);
 const reduceMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -514,6 +564,7 @@ const ICON = {
 
 function item(game, idx) { const g = GAMES[game]; return g ? g.items[idx - 1] : null; }
 function choiceText(game, it, c, lang) {
+  if (game === 'eoe') return c === 1 ? it.a[lang] : it.b[lang];
   if (game === 'cc') return money(it.tags[c - 1]);
   return c === 1 ? TX[lang].real : TX[lang].fake;
 }
@@ -711,6 +762,13 @@ function renderPlayer() {
       <p class="big-msg" style="color:var(--green)">${esc(t('get_ready'))}</p></div>`;
     return;
   }
+  if (st.phase === 'final' && game.fun) {
+    el.innerHTML = `<div class="card center">
+      <div class="badge-circle ok">${ICON.check}</div>
+      <p class="big-msg">${esc(t('thanks'))}</p>
+      <p class="mid-msg">${esc(t('see_split'))}</p></div>`;
+    return;
+  }
   if (st.phase === 'final') {
     const f = P.final || { score: 0, total: game.items.length };
     el.innerHTML = `<div class="card center">
@@ -722,6 +780,24 @@ function renderPlayer() {
   }
   const it = game.items[st.idx - 1];
   const meta = `<p class="q-meta">${esc(t('q_of', { n: st.idx, t: game.items.length }))}</p>`;
+  if (st.game === 'eoe') {
+    const open = st.phase === 'open';
+    const side = (c, cls) => {
+      const picked = P.pick === c ? ' picked' : '';
+      const dim = (P.pick != null && P.pick !== c) ? ' is-dim' : '';
+      const mine = P.pick === c ? `<span class="pick-tag">${esc(t('your_pick'))}</span>` : '';
+      return `<button type="button" class="btn ${cls}${picked}${dim}" data-choice="${c}" ${open ? '' : 'disabled'} aria-pressed="${P.pick === c}"><span>${esc(choiceText('eoe', it, c, lang))}</span>${mine}</button>`;
+    };
+    const line = open
+      ? (P.err ? `<p class="q-status err" role="alert">${esc(P.err)}</p>` : `<p class="q-status">${esc(P.pick != null ? t('picked') : '')}</p>`)
+      : `<p class="q-status">${esc(P.pick == null ? t('none') : t('you_chose', { a: choiceText('eoe', it, P.pick, lang) }))}</p><div class="fact">${esc(t('see_split'))}</div>`;
+    el.innerHTML = `${meta}
+      <img class="q-art" src="${IMG[it.img] || ''}" alt="">
+      <h2 class="q-title">${esc(it.q[lang])}</h2>
+      <div class="eoe-btns" role="group" aria-label="${esc(it.q[lang])}">${side(1, 'btn-turq')}${side(2, 'btn-mari')}</div>
+      ${line}`;
+    return;
+  }
   const revealed = st.phase === 'revealed' && P.reveal;
   const correct = revealed ? P.reveal.correct : null;
   const fresh = revealed && P.shownReveal !== st.game + st.idx;
@@ -879,14 +955,14 @@ function renderTv() {
   const g = V.party.game, st = V.games[g], game = GAMES[g];
   if (!game || !st) { el.innerHTML = tvLobby(); return; }
   if (st.phase === 'lobby' || st.idx < 1) { el.innerHTML = tvGameLobby(game); return; }
-  if (st.phase === 'final') { el.innerHTML = tvFinal(game); return; }
+  if (st.phase === 'final') { el.innerHTML = game.fun ? tvEoeFinal(game) : tvFinal(game); return; }
   const it = game.items[st.idx - 1];
   if (!it) { el.innerHTML = tvGameLobby(game); return; }
   const rv = st.phase === 'revealed' ? V.reveals.find(r => r.idx === st.idx) : null;
   const fresh = rv && V.shownReveal !== g + st.idx;
   if (rv) V.shownReveal = g + st.idx;
   const anim = fresh && !reduceMotion() ? ' stamp-in' : '';
-  el.innerHTML = g === 'cc' ? tvPrice(game, st, it, rv, anim) : tvRof(game, st, it, rv, anim);
+  el.innerHTML = g === 'eoe' ? tvEoe(game, st, it, rv, anim) : g === 'cc' ? tvPrice(game, st, it, rv, anim) : tvRof(game, st, it, rv, anim);
 }
 
 // If a long sentence would run off the bottom of the TV, shrink everything a little until it fits.
@@ -904,7 +980,7 @@ function tvJoinBox(small) {
   return `<div class="tv-qr"${small ? ' style="padding:2vh"' : ''}>
     ${V.qr ? `<img src="${V.qr}" alt="Código QR para entrar al juego" ${small ? 'style="width:18vh"' : ''}>` : ''}
     ${bi('Escanea para jugar', 'Scan to play')}
-    <div class="tv-url">${esc(PLAYER_URL.replace(/^https?:\/\//, ''))}</div>
+    <div class="tv-url">${esc(SHORT_URL)}</div>
   </div>`;
 }
 
@@ -970,6 +1046,55 @@ function tvPrice(game, st, it, rv, anim) {
       <div class="tv-tags">${tags}</div>
       ${after}
     </div>
+  </div>`;
+}
+
+function tvEoe(game, st, it, rv, anim) {
+  let a = 0, b = 0;
+  V.picks.forEach(p => { if (p.choice === 1) a++; else if (p.choice === 2) b++; });
+  let middle;
+  if (!rv) {
+    middle = `<div class="tv-pills">
+        <div class="tv-pill turq"><span>${esc(it.a.es)}${it.a.es !== it.a.en ? ` <span class="sm">/ ${esc(it.a.en)}</span>` : ''}</span></div>
+        <div class="tv-pill mari"><span>${esc(it.b.es)}${it.b.es !== it.b.en ? ` <span class="sm">/ ${esc(it.b.en)}</span>` : ''}</span></div>
+      </div>${answeredLine()}`;
+  } else {
+    const tot = a + b, pa = tot ? Math.round(a / tot * 100) : 0, pb = tot ? 100 - pa : 0;
+    const grow = anim ? ' grow' : '';
+    const bar = (side, n, pct, cls) => `<div class="eoe-bar">
+        <div class="lab">${bi(esc(side.es), side.es !== side.en ? esc(side.en) : '')}</div>
+        <div class="track"><div class="fill ${cls}${grow}" style="width:${pct}%"></div></div>
+        <div class="pct">${pct}%</div></div>`;
+    const win = !tot ? '' : a === b ? bi('¡Empate!', 'It\u2019s a tie!')
+      : a > b ? bi(`¡Ganó ${esc(it.a.es)}!`, `${esc(it.a.en)} wins!`) : bi(`¡Ganó ${esc(it.b.es)}!`, `${esc(it.b.en)} wins!`);
+    middle = `<div class="eoe-bars">${bar(it.a, a, pa, 'a')}${bar(it.b, b, pb, 'b')}</div>
+      <div class="tv-gotit${anim}">${win}</div>`;
+  }
+  return `<div class="tv-q">
+    <img class="tv-art" src="${IMG[it.img] || ''}" alt="">
+    <div>
+      <p class="tv-meta">Pregunta ${st.idx} de ${game.items.length} / Question ${st.idx} of ${game.items.length}</p>
+      <div class="tv-name">${bi(esc(it.q.es), esc(it.q.en))}</div>
+      ${middle}
+    </div>
+  </div>`;
+}
+
+// End of Esto o Eso: how the family voted on every question.
+function tvEoeFinal(game) {
+  const rows = game.items.map((it, i) => {
+    let a = 0, b = 0;
+    V.picks.forEach(p => { if (p.idx === i + 1) { if (p.choice === 1) a++; else if (p.choice === 2) b++; } });
+    const tot = a + b, pa = tot ? Math.round(a / tot * 100) : 50, pb = 100 - pa;
+    return `<div>
+      <div class="sum-q">${esc(it.q.es)}</div>
+      <div class="sum-labels"><span>${esc(it.a.es)} ${tot ? pa + '%' : ''}</span><span>${tot ? pb + '%' : ''} ${esc(it.b.es)}</span></div>
+      <div class="sum-bar"><span class="a" style="width:${pa}%"></span><span class="b" style="width:${pb}%"></span></div>
+    </div>`;
+  }).join('');
+  return `<div class="tv-final">
+    <div class="tv-final-head"><h1 class="tv-title" style="font-size:clamp(34px,4.6vw,112px)">¡Así votó la familia!</h1><p class="tv-sub" style="margin:0">How the family voted</p></div>
+    <div class="eoe-sum">${rows}</div>
   </div>`;
 }
 
@@ -1106,11 +1231,12 @@ function renderLinks() {
 
 function statusText(game, st) {
   if (!st || st.phase === 'lobby' || st.idx < 1) return 'Not started';
-  if (st.phase === 'final') return 'Showing final scores';
+  if (st.phase === 'final') return game.fun ? 'Showing the summary' : 'Showing final scores';
   return `Question ${st.idx} of ${game.items.length}: ${st.phase === 'open' ? 'answering' : 'revealed'}`;
 }
 
 function keyText(g, idx) {
+  if (GAMES[g].fun) return 'No right answer. Just for fun.';
   const c = H.keys[g] && H.keys[g][idx];
   if (c == null) return 'Answer: not in the answer key';
   const it = item(g, idx);
@@ -1140,19 +1266,19 @@ function renderHost() {
       primary = `<button class="h-btn primary" type="button" data-act="set" data-phase="open" data-idx="1">Start question 1</button>`;
       preview = hostItem(on, 1, 'First up');
     } else if (st.phase === 'open') {
-      primary = `<button class="h-btn primary" type="button" data-act="set" data-phase="revealed" data-idx="${st.idx}">Reveal the answer</button>`;
+      primary = `<button class="h-btn primary" type="button" data-act="set" data-phase="revealed" data-idx="${st.idx}">${game.fun ? 'Show the results' : 'Reveal the answer'}</button>`;
       preview = hostItem(on, st.idx, 'On screen now');
       const pct = n ? Math.min(100, Math.round(a / n * 100)) : 0;
       answered = `<div class="h-answered">${a} of ${n} answered<div class="meter"><span style="width:${pct}%"></span></div></div>`;
     } else if (st.phase === 'revealed') {
       primary = st.idx < total
         ? `<button class="h-btn primary" type="button" data-act="set" data-phase="open" data-idx="${st.idx + 1}">Next: question ${st.idx + 1}</button>`
-        : `<button class="h-btn primary" type="button" data-act="set" data-phase="final" data-idx="${st.idx}">Show final scores</button>`;
+        : `<button class="h-btn primary" type="button" data-act="set" data-phase="final" data-idx="${st.idx}">${game.fun ? 'Show the summary' : 'Show final scores'}</button>`;
       preview = hostItem(on, st.idx, 'Revealed') + (st.idx < total ? hostItem(on, st.idx + 1, 'Next up') : '');
       answered = `<div class="h-answered">${a} of ${n} answered</div>`;
     } else if (st.phase === 'final') {
       primary = `<button class="h-btn primary" type="button" data-act="screen" data-game="lobby">Back to the lobby</button>`;
-      preview = `<p>The final scores are on the TV.</p>`;
+      preview = `<p>${game.fun ? 'The summary' : 'The final scores'} are on the TV.</p>`;
     }
     setHtml(box, `<h2>${esc(game.title.es)} controls</h2>
       <div class="h-card">
@@ -1177,7 +1303,7 @@ function renderHost() {
 function hostItem(g, idx, label) {
   const it = item(g, idx);
   if (!it) return '';
-  const name = g === 'cc' ? `${it.name.es} / ${it.name.en}` : `${it.country.en}: ${it.text.en}`;
+  const name = g === 'eoe' ? `${it.q.es} / ${it.q.en}` : g === 'cc' ? `${it.name.es} / ${it.name.en}` : `${it.country.en}: ${it.text.en}`;
   return `<div class="h-item"><img src="${IMG[it.img] || ''}" alt=""><div>
     <div class="h-note" style="margin:0">${esc(label)}</div>
     <div class="nm">${esc(name)}</div>
