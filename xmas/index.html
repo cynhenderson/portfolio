@@ -385,6 +385,12 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 4px solid 
       <button class="btn btn-green" type="button" data-join="es">Jugar en español</button>
       <button class="btn btn-ink" type="button" data-join="en">Play in English</button>
     </section>
+    <section id="p-age" class="join" hidden>
+      <h1 class="title" id="p-age-hello"></h1>
+      <p class="field-label" style="margin-top:18px"><span class="es" id="p-age-q"></span></p>
+      <button class="btn btn-turq" type="button" data-age="kid" id="p-age-kid"></button>
+      <button class="btn btn-mari" type="button" data-age="adult" id="p-age-adult" style="margin-top:16px"></button>
+    </section>
     <section id="p-stage" aria-live="polite" hidden></section>
   </main>
 </div>
@@ -452,8 +458,8 @@ const SUPABASE_KEY = 'sb_publishable_rd536yZBzcnnatxXhJYt5w_8Vf0IuWQ';
 
 // Pictures live in the img folder next to this file.
 // If you replace a picture later, raise IMG_VERSION by one so phones fetch the new one.
-const IMG_VERSION = 9;
-const IMG_NAMES = ["eoe_cover", "eoe_1", "eoe_2", "eoe_3", "eoe_4", "eoe_5", "eoe_6", "eoe_7", "eoe_8", "eoe_9", "eoe_10", "eoe_11", "eoe_12", "cc_cover", "rof_cover", "qee_cover", "qee_1", "qee_2", "qee_3", "qee_4", "qee_5", "qee_6", "qee_7", "qee_8", "qee_9", "qee_10", "qee_11", "qee_12", "qee_13", "qee_14", "qee_15", "qee_16", "spot_cover", "spot_0", "spot_1", "spot_2", "spot_3", "spot_4", "spot_5", "spot_6", "spot_7", "spot_8", "spot_9", "spot_10", "spot_11", "spot_12", "spot_13", "spot_14", "spot_15", "spot_16", "spot_17", "spot_18", "spot_19", "spot_20", "pinata", "partridge", "mariachi", "donkey", "santa", "rings", "reindeer", "japan", "switzerland", "mexico", "peru", "puerto_rico", "venezuela", "denmark", "guatemala", "canada", "france", "italy"];
+const IMG_VERSION = 10;
+const IMG_NAMES = ["eoe_cover", "eoe_1", "eoe_2", "eoe_3", "eoe_4", "eoe_5", "eoe_6", "eoe_7", "eoe_8", "eoe_9", "eoe_10", "eoe_11", "eoe_12", "cc_cover", "rof_cover", "qee_cover", "qee_1", "qee_2", "qee_3", "qee_4", "qee_5", "qee_6", "qee_7", "qee_8", "qee_9", "qee_10", "qee_11", "qee_12", "qee_13", "qee_14", "qee_15", "qee_16", "spot_cover", "spot_0", "spot_1", "spot_2", "spot_3", "spot_4", "spot_5", "spot_6", "spot_7", "spot_8", "spot_9", "spot_10", "spot_11", "spot_12", "spot_13", "spot_14", "spot_15", "spot_16", "spot_17", "spot_18", "spot_19", "spot_20", "spot_21", "spot_22", "spot_23", "spot_24", "spot_25", "pinata", "partridge", "mariachi", "donkey", "santa", "rings", "reindeer", "japan", "switzerland", "mexico", "peru", "puerto_rico", "venezuela", "denmark", "guatemala", "canada", "france", "italy"];
 const IMG = {};
 IMG_NAMES.forEach(k => { IMG[k] = `img/${k}.webp?v=${IMG_VERSION}`; });
 // Load every picture once at the start, so each question appears instantly.
@@ -517,7 +523,10 @@ const SPOT_PICS = [
   { es: 'La estrella', en: 'The star' }, { es: 'La campana', en: 'The bell' }, { es: 'El regalo', en: 'The gift' },
   { es: 'La vela', en: 'The candle' }, { es: 'La piñata', en: 'The piñata' }, { es: 'La nochebuena', en: 'The poinsettia' },
   { es: 'El gorro de Santa', en: 'The Santa hat' }, { es: 'El muñeco de nieve', en: 'The snowman' }, { es: 'El tamal', en: 'The tamal' },
-  { es: 'El chocolate', en: 'The hot chocolate' }, { es: 'El bastón de dulce', en: 'The candy cane' }, { es: 'La concha', en: 'The concha' }
+  { es: 'El chocolate', en: 'The hot chocolate' }, { es: 'El bastón de dulce', en: 'The candy cane' }, { es: 'La concha', en: 'The concha' },
+  // 21 to 25 are never on a card. They're decoys on grown-ups' cards.
+  { es: 'El sombrero', en: 'The sombrero' }, { es: 'La paloma', en: 'The dove' }, { es: 'La maraca', en: 'The maraca' },
+  { es: 'La pera', en: 'The pear' }, { es: 'La mano', en: 'The hand' }
 ];
 const SPOT_ROUNDS = 10;      // rounds per game
 const SPOT_SECONDS = 15;     // seconds per round
@@ -534,17 +543,35 @@ function spotCard(c) { return [0, 1, 4, 14, 16].map(d => (c + d) % 21); }
 // The same card is shuffled differently each round so it doesn't look familiar.
 function spotOrder(c, round) { const a = spotCard(c), k = round % 5; return a.slice(k).concat(a.slice(0, k)); }
 const SPOT_SLOTS = [[50, 24], [23, 51], [77, 51], [35, 78], [65, 78]];
+// Grown-ups' cards: 8 pictures, one in the middle and seven around it.
+const SPOT_SLOTS8 = [[50, 50]].concat(Array.from({ length: 7 }, (_, i) => {
+  const a = -Math.PI / 2 + i * 2 * Math.PI / 7;
+  return [+(50 + 32 * Math.cos(a)).toFixed(1), +(50 + 32 * Math.sin(a)).toFixed(1)];
+}));
+// A grown-up's card: their 5 pictures plus 3 decoys that are never on the TV card, so there's still exactly one match.
+function spotAdultPics(card, tv, round) {
+  const mine = spotOrder(card, round), onTv = spotCard(tv);
+  const rnd = seeded(round * 211 + card * 17 + 3);
+  const pool = [];
+  for (let k = 0; k < SPOT_PICS.length; k++) if (!onTv.includes(k) && !mine.includes(k)) pool.push(k);
+  const decoys = [];
+  while (decoys.length < 3 && pool.length) decoys.push(pool.splice(Math.floor(rnd() * pool.length), 1)[0]);
+  const all = mine.concat(decoys);
+  for (let i = all.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [all[i], all[j]] = [all[j], all[i]]; }
+  return all;
+}
 // Each picture gets its own size and tilt, so the same picture looks different on the TV and on each phone.
 function spotCardHtml(pics, o) {
   o = o || {};
   const rnd = seeded(o.seed || 1);
+  const slots = pics.length > 5 ? SPOT_SLOTS8 : SPOT_SLOTS, base = pics.length > 5 ? 23 : 31;
   return `<div class="spot-card${o.shake ? ' shake' : ''}">${pics.map((k, i) => {
     let cls = 'spot-pic';
     if (o.hit != null) cls += k === o.hit ? ' hit' : ' dim';
     if (o.miss === k) cls += ' miss';
-    const size = (31 * (0.68 + rnd() * 0.47)).toFixed(1);   // 68% to 115% of the normal size
+    const size = (base * (0.68 + rnd() * 0.47)).toFixed(1);   // 68% to 115% of the normal size
     const rot = Math.round(rnd() * 360);
-    return `<button type="button" class="${cls}" style="left:${SPOT_SLOTS[i][0]}%;top:${SPOT_SLOTS[i][1]}%;width:${size}%;--rot:${rot}deg" data-pic="${k}" ${o.tap ? '' : 'disabled'} aria-label="${esc(SPOT_PICS[k][o.lang || 'es'])}"><img src="${IMG['spot_' + k] || ''}" alt=""></button>`;
+    return `<button type="button" class="${cls}" style="left:${slots[i][0]}%;top:${slots[i][1]}%;width:${size}%;--rot:${rot}deg" data-pic="${k}" ${o.tap ? '' : 'disabled'} aria-label="${esc(SPOT_PICS[k][o.lang || 'es'])}"><img src="${IMG['spot_' + k] || ''}" alt=""></button>`;
   }).join('')}</div>`;
 }
 function secondsLeft(deadline) { return deadline ? Math.max(0, Math.ceil((Date.parse(deadline) - Date.now()) / 1000)) : 0; }
@@ -710,7 +737,7 @@ function t(k, vars) { return fill((TX[L()][k] != null ? TX[L()][k] : TX.en[k]), 
 
 async function syncMe() {
   if (!sb || !me) return false;
-  const { error } = await sb.from('fam_players').upsert({ id: me.id, name: me.name, lang: me.lang });
+  const { error } = await sb.from('fam_players').upsert({ id: me.id, name: me.name, lang: me.lang, age: me.age || null });
   if (error) { console.error('Could not save player', error); return false; }
   P.synced = true;
   return true;
@@ -720,6 +747,7 @@ function playerBoot() {
   $('view-player').classList.add('on');
   $('p-join-art').src = IMG.donkey || '';
   document.querySelectorAll('[data-join]').forEach(b => b.addEventListener('click', () => joinGame(b.dataset.join)));
+  document.querySelectorAll('[data-age]').forEach(b => b.addEventListener('click', () => chooseAge(b.dataset.age)));
   $('p-name').addEventListener('keydown', e => { if (e.key === 'Enter') joinGame(me && me.lang ? me.lang : 'es'); });
   $('p-change').addEventListener('click', () => showJoin(''));
   $('p-stage').addEventListener('click', e => {
@@ -729,10 +757,12 @@ function playerBoot() {
     if (b && !b.disabled) playerPick(Number(b.dataset.choice));
   });
   if (!me || !me.name) { showJoin(''); return; }
+  if (!me.age) { showAge(); return; }
   startPlayer();
 }
 
 function showJoin(msg) {
+  $('p-age').hidden = true;
   $('p-join').hidden = false;
   $('p-stage').hidden = true;
   $('p-head').hidden = true;
@@ -744,15 +774,35 @@ function showJoin(msg) {
 function joinGame(lang) {
   const name = $('p-name').value.trim().replace(/\s+/g, ' ').slice(0, 30);
   if (!name) { $('p-name-err').textContent = 'Escribe tu nombre. / Type your name.'; $('p-name').focus(); return; }
-  me = { id: (me && me.id) || makeId(), name, lang: lang === 'en' ? 'en' : 'es' };
+  me = { id: (me && me.id) || makeId(), name, lang: lang === 'en' ? 'en' : 'es', age: me && me.age };
   save(PLAYER_KEY, me);
   P.synced = false;
   P.gone = false;
+  showAge();
+}
+
+// One tap: kid or grown-up. Asked once after the name (and again if someone changes their name).
+function showAge() {
+  const en = me && me.lang === 'en';
+  $('p-join').hidden = true; $('p-stage').hidden = true; $('p-head').hidden = true;
+  $('p-age').hidden = false;
+  $('p-age-hello').textContent = en ? `Hi, ${me.name}!` : `¡Hola, ${me.name}!`;
+  $('p-age-q').textContent = en ? 'Are you a kid or a grown-up?' : '¿Eres niño o adulto?';
+  $('p-age-kid').textContent = en ? 'Kid' : 'Niño o niña';
+  $('p-age-adult').textContent = en ? 'Grown-up' : 'Adulto';
+}
+function chooseAge(age) {
+  me.age = age === 'kid' ? 'kid' : 'adult';
+  save(PLAYER_KEY, me);
+  P.synced = false;
+  P.spot = null;   // redraw the ¡Encuéntralo! card for the new choice
+  $('p-age').hidden = true;
   startPlayer();
 }
 
 function startPlayer() {
   $('p-join').hidden = true;
+  $('p-age').hidden = true;
   $('p-stage').hidden = false;
   $('p-head').hidden = false;
   document.documentElement.lang = L();
@@ -788,7 +838,7 @@ function playerRemoved() {
   if (P.gone) return;
   P.gone = true;
   P.synced = false;
-  me = { id: me.id, name: '', lang: me.lang };
+  me = { id: me.id, name: '', lang: me.lang, age: me.age };
   save(PLAYER_KEY, me);
   showJoin('Escribe tu nombre otra vez, por favor. / Please enter your name again.');
 }
@@ -1044,7 +1094,7 @@ function spotPhoneHtml(st, lang) {
   const s = P.spot;
   const meta = `<p class="q-meta">${esc(t('round_of', { n: st.idx, t: SPOT_ROUNDS }))}</p>`;
   if (!s || s.card == null || s.tv == null) return `${meta}<div class="card center"><div class="badge-circle wait">${ICON.dots}</div></div>`;
-  const pics = spotOrder(s.card, st.idx);
+  const pics = me.age === 'adult' ? spotAdultPics(s.card, s.tv, st.idx) : spotOrder(s.card, st.idx);
   const match = pics.find(k => spotCard(s.tv).includes(k));
   const open = st.phase === 'open', found = P.pick === 1;
   let top;
@@ -1140,7 +1190,7 @@ async function fetchRoom(o, withReveals) {
   const [party, games, players] = await Promise.all([
     sb.from('fam_party').select('game').eq('id', 1).maybeSingle(),
     sb.from('fam_games').select('*'),
-    sb.from('fam_players').select('id, name, is_test, created_at').order('created_at')
+    sb.from('fam_players').select('id, name, is_test, age, created_at').order('created_at')
   ]);
   if (party.error || games.error || players.error) { console.error(party.error || games.error || players.error); return false; }
   o.party = party.data || { game: 'lobby' };
@@ -1612,7 +1662,7 @@ function renderHost() {
   }
 
   // Players
-  const list = H.players.map(p => `<span class="h-player${p.is_test ? ' test' : ''}">${esc(p.name)}<button type="button" data-act="remove" data-id="${p.id}" data-confirm aria-label="Remove ${esc(p.name)}">\u2715</button></span>`).join('');
+  const list = H.players.map(p => `<span class="h-player${p.is_test ? ' test' : ''}">${esc(p.name)}${p.age === 'kid' ? ' <small style="color:var(--turq)">kid</small>' : ''}<button type="button" data-act="remove" data-id="${p.id}" data-confirm aria-label="Remove ${esc(p.name)}">\u2715</button></span>`).join('');
   setHtml($('h-players'), `<b>${H.players.length} ${plural(H.players.length, 'player', 'players')}</b>
     <p class="h-note" style="margin-top:4px">Tap \u2715 twice to remove a name. Their phone will ask for a new one.</p>
     <div class="h-players">${list}</div>`);
@@ -1705,7 +1755,7 @@ function hostSpotHtml() {
   return `<h2>${esc(game.title.es)} controls</h2>
     <div class="h-card">
       <span class="h-status">${esc(status)}</span>
-      <p class="h-note">${SPOT_ROUNDS} rounds of ${SPOT_SECONDS} seconds. Each phone has a different card, so each person's match is different. Finds earn 3 points in the first 5 seconds, 2 in the next 5, then 1.</p>
+      <p class="h-note">${SPOT_ROUNDS} rounds of ${SPOT_SECONDS} seconds. Each phone has a different card, so each person's match is different. Kids get 5 pictures; grown-ups get 8 (3 are decoys). Finds earn 3 points in the first 5 seconds, 2 in the next 5, then 1.</p>
       ${extra}
       <div class="h-row">${primary}${st.phase === 'open' || st.phase === 'revealed' ? pause : ''}</div>
       <div class="h-row" style="margin-top:14px">
