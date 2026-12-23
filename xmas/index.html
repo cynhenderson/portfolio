@@ -76,6 +76,29 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 4px solid 
 #view-player .band { position: sticky; top: 0; z-index: 5; padding-top: env(safe-area-inset-top, 0px); height: calc(16px + env(safe-area-inset-top, 0px)); background-position: bottom left; }
 .p-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; max-width: 560px; margin: 0 auto; padding: 12px 18px 0; }
 .p-hello { font-family: var(--display); font-weight: 600; font-size: 22px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.p-head-btns { display: flex; align-items: center; gap: 8px; flex: none; }
+@media (max-width: 560px) { #p-head { flex-wrap: wrap; } #p-hello { flex: 1 0 100%; } .p-head-btns { flex-wrap: wrap; } }
+.mission-pill { background: var(--gold-soft); border: 2px solid var(--ink); border-radius: 999px; padding: 8px 14px; min-height: 48px; font-family: var(--display); font-weight: 600; font-size: 17px; color: var(--ink); cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+.mission-pill.done { background: var(--green); color: var(--paper); }
+.mission-modal { position: fixed; inset: 0; z-index: 20; background: rgba(58, 42, 30, 0.72); display: flex; align-items: center; justify-content: center; padding: 18px; }
+.mission-box { width: min(100%, 480px); max-height: 92vh; overflow: auto; background: var(--paper); border: 4px solid var(--ink); border-radius: 26px; padding: 22px; text-align: center; box-shadow: 0 10px 0 var(--ink); }
+.mission-icon { font-size: 64px; line-height: 1.1; margin: 4px 0 10px; }
+.mission-text { font-family: var(--display); font-weight: 600; font-size: 28px; line-height: 1.25; margin: 10px 0 18px; color: var(--ink); }
+.mission-box .btn + .btn { margin-top: 12px; }
+.tv-mission { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; max-width: 78vw; margin: 0 auto; }
+.tv-mission-badge { display: inline-block; background: var(--turq); color: var(--paper); border: 0.4vh solid var(--ink); border-radius: 999px; padding: 0.8vh 2vw; font-family: var(--display); font-weight: 600; font-size: clamp(18px, 2vw, 48px); margin-bottom: 2vh; }
+.tv-mission-card { width: 100%; background: var(--paper); border: 0.5vh solid var(--ink); border-radius: 3vh; padding: 3.5vh 3.5vw; box-shadow: 0 1vh 0 var(--ink); margin-top: 2.5vh; }
+.tv-mission-card .icon { font-size: clamp(44px, 6vw, 130px); line-height: 1.1; margin-bottom: 1.4vh; }
+.tv-mission-card .es { font-family: var(--display); font-weight: 600; font-size: clamp(26px, 3.4vw, 82px); line-height: 1.15; }
+.tv-mission-card .en { font-size: clamp(20px, 2.3vw, 54px); line-height: 1.2; margin-top: 1.4vh; }
+.tv-mission-wall { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.8vh 1.6vw; margin-top: 2.4vh; }
+.tv-mission-item { background: var(--paper); border: 0.35vh solid var(--ink); border-radius: 1.8vh; padding: 1.4vh 1.2vw; }
+.tv-mission-item .who { font-family: var(--display); font-weight: 700; font-size: clamp(16px, 1.8vw, 42px); color: var(--green); }
+.tv-mission-wall.many { grid-template-columns: repeat(5, 1fr); gap: 1vh 0.8vw; margin-top: 1.4vh; }
+.tv-mission-wall.many .tv-mission-item { padding: 0.8vh 0.8vw; }
+.tv-mission-item .txt.en { color: var(--ink-soft); }
+.tv-mission-item .txt { font-size: clamp(13px, 1.25vw, 30px); line-height: 1.2; margin-top: 0.4vh; }
+
 .p-main { max-width: 560px; margin: 0 auto; padding: 14px 18px 32px; }
 
 .join { text-align: center; padding-top: 10px; }
@@ -412,7 +435,10 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 4px solid 
   <div class="band"></div>
   <header class="p-head" id="p-head" hidden>
     <span class="p-hello" id="p-hello"></span>
-    <button class="link-btn" id="p-change" type="button"></button>
+    <div class="p-head-btns">
+      <button class="mission-pill" id="p-mission-btn" type="button" hidden></button>
+      <button class="link-btn" id="p-change" type="button"></button>
+    </div>
   </header>
   <main class="p-main">
     <section id="p-join" class="join" hidden>
@@ -434,6 +460,7 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 4px solid 
     </section>
     <section id="p-stage" aria-live="polite" hidden></section>
   </main>
+  <div id="p-mission-modal" class="mission-modal" role="dialog" aria-modal="true" hidden></div>
 </div>
 
 <!-- =================== HOST =================== -->
@@ -515,7 +542,7 @@ const SUPABASE_KEY = 'sb_publishable_rd536yZBzcnnatxXhJYt5w_8Vf0IuWQ';
 // Pictures live in the img folder next to this file.
 // If you replace a picture later, raise IMG_VERSION by one so phones fetch the new one.
 const IMG_VERSION = 12;
-const IMG_NAMES = ["eoe_cover", "eoe_1", "eoe_2", "eoe_3", "eoe_4", "eoe_5", "eoe_6", "eoe_7", "eoe_8", "eoe_9", "eoe_10", "eoe_11", "eoe_12", "cc_cover", "rof_cover", "qee_cover", "qee_1", "qee_2", "qee_3", "qee_4", "qee_5", "qee_6", "qee_7", "qee_8", "qee_9", "qee_10", "qee_11", "qee_12", "qee_13", "qee_14", "qee_15", "qee_16", "spot_cover", "draw_cover", "spot_0", "spot_1", "spot_2", "spot_3", "spot_4", "spot_5", "spot_6", "spot_7", "spot_8", "spot_9", "spot_10", "spot_11", "spot_12", "spot_13", "spot_14", "spot_15", "spot_16", "spot_17", "spot_18", "spot_19", "spot_20", "spot_21", "spot_22", "spot_23", "spot_24", "spot_25", "pinata", "partridge", "mariachi", "donkey", "santa", "rings", "reindeer", "japan", "switzerland", "mexico", "peru", "puerto_rico", "venezuela", "denmark", "guatemala", "canada", "france", "italy"];
+const IMG_NAMES = ["eoe_cover", "eoe_1", "eoe_2", "eoe_3", "eoe_4", "eoe_5", "eoe_6", "eoe_7", "eoe_8", "eoe_9", "eoe_10", "eoe_11", "eoe_12", "cc_cover", "rof_cover", "qee_cover", "qee_1", "qee_2", "qee_3", "qee_4", "qee_5", "qee_6", "qee_7", "qee_8", "qee_9", "qee_10", "qee_11", "qee_12", "qee_13", "qee_14", "qee_15", "qee_16", "spot_cover", "mission_cover", "draw_cover", "spot_0", "spot_1", "spot_2", "spot_3", "spot_4", "spot_5", "spot_6", "spot_7", "spot_8", "spot_9", "spot_10", "spot_11", "spot_12", "spot_13", "spot_14", "spot_15", "spot_16", "spot_17", "spot_18", "spot_19", "spot_20", "spot_21", "spot_22", "spot_23", "spot_24", "spot_25", "pinata", "partridge", "mariachi", "donkey", "santa", "rings", "reindeer", "japan", "switzerland", "mexico", "peru", "puerto_rico", "venezuela", "denmark", "guatemala", "canada", "france", "italy"];
 const IMG = {};
 IMG_NAMES.forEach(k => { IMG[k] = `img/${k}.webp?v=${IMG_VERSION}`; });
 // Load every picture once at the start, so each question appears instantly.
@@ -699,7 +726,7 @@ const DRAW_WORDS = [
 ];
 const DRAW_KID = 16;
 const DRAW_TURNS = 10;      // turns per game
-const DRAW_SECONDS = 60;    // seconds to draw
+const DRAW_SECONDS = 90;    // seconds to draw
 const DRAW_W = 1000, DRAW_H = 750;   // drawings are stored on a 1000 x 750 grid
 const DRAW_COLORS = ['#3A2A1E', '#C62828', '#1F7A3A', '#2B5FA8', '#E58A2B', '#E8B931', '#E46A9A'];
 const DRAW_BG = '#FFFDF7';
@@ -726,7 +753,56 @@ function paintStroke(ctx, st, sc, from) {
 GAMES.draw = { key: 'draw', items: Array.from({ length: DRAW_TURNS }, (_, i) => ({ turn: i + 1 })), choices: 1, cover: 'draw_cover', drawing: true,
   title: { es: '¡Dibújalo!', en: 'Draw It!' },
   how:   { es: 'Una persona dibuja en el iPad. ¡Todos gritan lo que creen que es!', en: 'One person draws on the iPad. Everyone shouts out what they think it is!' } };
-const GAME_ORDER = ['eoe', 'cc', 'rof', 'qee', 'spot', 'draw'];
+// ¡Dibújalo! always goes last, so any new game added to this list lands before it.
+// ¡Misión Secreta! Kid missions come first (0..MISSION_KID-1), then teen/adult missions.
+const MISSIONS = [
+  // Kids
+  { icon: '🎵', es: 'Haz que un adulto te cante una canción.', en: 'Get a grown-up to sing you a song.' },
+  { icon: '💃', es: 'Haz un baile chistoso con alguien.', en: 'Do a silly dance with someone.' },
+  { icon: '💬❤️ 3️⃣', es: 'Dile algo bonito a 3 personas.', en: 'Say something nice to 3 people.' },
+  { icon: '🐾👂', es: 'Haz un sonido de animal y haz que alguien adivine cuál es.', en: 'Make an animal sound and get someone to guess what it is.' },
+  { icon: '🤝😐 3️⃣', es: 'Saluda de mano a 3 personas con cara muy seria.', en: 'Shake hands with 3 people with a super serious face.' },
+  { icon: '😜', es: 'Haz una cara chistosa hasta que alguien te la copie.', en: 'Make a funny face until someone copies you.' },
+  { icon: '🤗 3️⃣', es: 'Dale un abrazo a 3 personas.', en: 'Hug 3 people.' },
+  { icon: '🐔', es: 'Haz que alguien cacaree como gallina.', en: 'Get someone to cluck like a chicken.' },
+  { icon: '😂🤫', es: 'Haz reír a alguien sin decir nada.', en: 'Make someone laugh without saying a word.' },
+  { icon: '🎅 2️⃣', es: 'Haz que 2 personas digan “¡Jo, jo, jo!”', en: 'Get 2 people to say “Ho, ho, ho!”' },
+  { icon: '🚂 3️⃣', es: 'Haz un trenecito con 3 personas.', en: 'Make a train with 3 people.' },
+  { icon: '🐸', es: 'Haz que alguien salte como rana contigo.', en: 'Get someone to hop like a frog with you.' },
+  // Teens and adults
+  { es: 'Mete la palabra “pingüino” en una conversación normal.', en: 'Sneak the word “penguin” into a normal conversation.' },
+  { es: 'Convence a alguien de cambiar de asiento contigo.', en: 'Convince someone to trade seats with you.' },
+  { es: 'Haz un brindis de la nada y logra que al menos 3 personas levanten su vaso.', en: 'Start a random toast and get at least 3 people to raise their glass.' },
+  { es: 'Inicia un aplauso lento y logra que al menos 3 personas te sigan.', en: 'Start a slow clap and get at least 3 people to join in.' },
+  { es: 'Logra que alguien cante contigo aunque sea una línea de una canción.', en: 'Get someone to sing at least one line of a song with you.' },
+  { es: 'Logra que alguien choque esos cinco contigo dos veces seguidas.', en: 'Get someone to high-five you twice in a row.' },
+  { es: 'Convence a alguien de tomarse una selfie chistosa contigo.', en: 'Convince someone to take a silly selfie with you.' },
+  { es: 'Inventa un dato súper falso sobre Santa y cuéntaselo a alguien con cara muy seria.', en: 'Make up a totally fake fact about Santa and tell someone with a straight face.' },
+  { es: 'Pídele a alguien que te ayude a buscar algo que ya tienes en la mano.', en: 'Ask someone to help you look for something you’re already holding.' },
+  { es: 'Haz que alguien repita exactamente lo último que dijiste.', en: 'Get someone to repeat the exact last thing you said.' },
+  { es: 'Habla en susurros con alguien hasta que esa persona también susurre.', en: 'Whisper to someone until they start whispering back.' },
+  { es: 'Logra que alguien diga “en mis tiempos…”', en: 'Get someone to say “in my day…”' },
+  { es: 'Haz que 2 personas discutan cuál es el mejor tamal.', en: 'Get 2 people to debate the best tamal.' },
+  { es: 'Logra que alguien te enseñe su mejor paso de baile.', en: 'Get someone to show you their best dance move.' },
+  { es: 'Di “como en mi telenovela” 3 veces.', en: 'Say “just like in my telenovela” 3 times.' },
+  { es: 'Échale la culpa de algo al perro, aunque no haya perro.', en: 'Blame something on the dog, even if there’s no dog.' },
+  { es: 'Di que hueles algo raro y haz que alguien más también huela.', en: 'Say you smell something funny and get someone else to sniff too.' },
+  { es: 'Despídete de alguien y no te vayas.', en: 'Say goodbye to someone, then don’t leave.' },
+  { es: 'Logra que 3 personas digan “¡salud!” cuando finjas estornudar.', en: 'Get 3 people to say “bless you” to your fake sneeze.' },
+  { es: 'Reacciona a algo pequeño como si estuvieras en una telenovela.', en: 'React to something tiny like you’re in a telenovela.' },
+  { es: 'Narra lo que hace alguien como si fuera un partido de fútbol.', en: 'Narrate what someone is doing like it’s a soccer match.' },
+  { es: 'Arma una conga con al menos 4 personas.', en: 'Start a conga line with at least 4 people.' },
+  { es: 'Saca a bailar a alguien cuando no haya música.', en: 'Get someone to dance with you when there’s no music.' },
+  { es: 'Imita todo lo que hace alguien durante un minuto sin que se dé cuenta.', en: 'Copy everything someone does for a minute without them noticing.' },
+  { es: 'Junta a 5 personas para una foto con pose ridícula.', en: 'Get 5 people together for a photo in a ridiculous pose.' },
+  { es: 'Reta a alguien a ver quién aguanta más en un pie.', en: 'Challenge someone to see who can stand on one foot the longest.' },
+  { es: 'Logra que alguien haga una pose de luchador de sumo contigo.', en: 'Get someone to do a sumo wrestler stance with you.' }
+];
+const MISSION_KID = 12;
+GAMES.mission = { key: 'mission', items: [], choices: 1, cover: 'mission_cover', mission: true, fun: true,
+  title: { es: '¡Misión Secreta!', en: 'Secret Mission' },
+  how:   { es: 'Cumple tu misión secreta durante la fiesta sin que nadie se dé cuenta.', en: 'Pull off your secret mission during the party without getting caught.' } };
+const GAME_ORDER = ['eoe', 'cc', 'rof', 'qee', 'spot', 'mission', 'draw'].filter(g => g !== 'draw').concat('draw');
 
 // Words on the phones, in each player's language.
 const TX = {
@@ -744,7 +820,12 @@ const TX = {
     draw_was: 'Era: {a}', draw_got: '¡Adivinaste! +2 puntos', draw_artist: '¡Adivinaron tu dibujo! +1 punto', draw_none: 'Nadie adivinó esta vez.',
     you_chose: 'Elegiste: {a}', see_split: 'Mira la tele para ver cómo votó la familia.', thanks: '¡Gracias por jugar!',
     round_of: 'Ronda {n} de {t}', spot_find: 'Toca el dibujo que también está en la tele.', spot_wrong: 'Ese no está en la tele. Espera un momento\u2026',
-    spot_found: '¡Lo encontraste!', spot_was: 'Era: {a}', spot_wait: 'Espera la siguiente ronda.', next_round: 'La siguiente ronda empieza pronto.'
+    spot_found: '¡Lo encontraste!', spot_was: 'Era: {a}', spot_wait: 'Espera la siguiente ronda.', next_round: 'La siguiente ronda empieza pronto.',
+    my_mission: 'Mi misión', mission_title: 'Tu Misión Secreta', mission_listen: '🔊 Escuchar',
+    mission_mark_done: '¡Lo logré!', mission_completed: '¡Misión cumplida!', mission_undo: 'Aún no la termino',
+    mission_close: 'Cerrar', mission_secret_note: '¡Shhh! No le muestres tu pantalla a nadie.',
+    mission_tv_reveal: '¡Mira la tele! Estamos revelando las misiones secretas.', mission_open_btn: 'Ver mi misión',
+    mission_new: 'Tienes una misión nueva.', mission_not_saved: 'No se guardó. Inténtalo otra vez.'
   },
   en: {
     hello: 'Hi, {name}!', change: 'Change name', youre_in: 'You\u2019re in!', watch_tv: 'Keep an eye on the TV. The game starts soon.',
@@ -760,7 +841,12 @@ const TX = {
     draw_was: 'It was: {a}', draw_got: 'You got it! +2 points', draw_artist: 'They guessed your drawing! +1 point', draw_none: 'Nobody got it this time.',
     you_chose: 'You picked: {a}', see_split: 'Look at the TV to see how the family voted.', thanks: 'Thanks for playing!',
     round_of: 'Round {n} of {t}', spot_find: 'Tap the picture that\u2019s also on the TV.', spot_wrong: 'That one isn\u2019t on the TV. Wait a moment\u2026',
-    spot_found: 'You found it!', spot_was: 'It was: {a}', spot_wait: 'Wait for the next round.', next_round: 'The next round starts soon.'
+    spot_found: 'You found it!', spot_was: 'It was: {a}', spot_wait: 'Wait for the next round.', next_round: 'The next round starts soon.',
+    my_mission: 'My mission', mission_title: 'Your Secret Mission', mission_listen: '🔊 Listen',
+    mission_mark_done: 'I did it!', mission_completed: 'Mission complete!', mission_undo: 'Not done yet',
+    mission_close: 'Close', mission_secret_note: 'Shhh! Don\u2019t show your screen to anyone.',
+    mission_tv_reveal: 'Look at the TV! Secret missions are being revealed.', mission_open_btn: 'See my mission',
+    mission_new: 'You have a new mission.', mission_not_saved: 'That didn\u2019t save. Please try again.'
   }
 };
 
@@ -842,7 +928,7 @@ function scoreRows(players, picks, reveals, game) {
 // =====================================================================
 const PLAYER_KEY = 'fam_player_v1';
 let me = load(PLAYER_KEY);   // { id, name, lang }
-const P = { spot: null, party: null, game: null, pick: null, local: null, reveal: null, final: null, err: '', live: false, last: 0, seq: 0, synced: false, gone: false, started: false, shownReveal: null, offline: false };
+const P = { spot: null, mission: null, missionOpen: false, party: null, game: null, pick: null, local: null, reveal: null, final: null, err: '', live: false, last: 0, seq: 0, synced: false, gone: false, started: false, shownReveal: null, offline: false };
 
 function L() { return (me && me.lang === 'en') ? 'en' : 'es'; }
 function t(k, vars) { return fill((TX[L()][k] != null ? TX[L()][k] : TX.en[k]), vars); }
@@ -862,7 +948,18 @@ function playerBoot() {
   document.querySelectorAll('[data-age]').forEach(b => b.addEventListener('click', () => chooseAge(b.dataset.age)));
   $('p-name').addEventListener('keydown', e => { if (e.key === 'Enter') joinGame(me && me.lang ? me.lang : 'es'); });
   $('p-change').addEventListener('click', () => showJoin(''));
+  $('p-mission-btn').addEventListener('click', () => openMissionModal());
+  $('p-mission-modal').addEventListener('click', e => {
+    if (e.target === $('p-mission-modal')) { closeMissionModal(); return; }
+    const b = e.target.closest('[data-m]');
+    if (!b) return;
+    if (b.dataset.m === 'close') closeMissionModal();
+    else if (b.dataset.m === 'listen') speakMission();
+    else if (b.dataset.m === 'done') toggleMyMission(true);
+    else if (b.dataset.m === 'undo') toggleMyMission(false);
+  });
   $('p-stage').addEventListener('click', e => {
+    if (e.target.closest('[data-open-mission]')) { openMissionModal(); return; }
     const sp = e.target.closest('[data-pic]');
     if (sp && !sp.disabled) { spotTap(Number(sp.dataset.pic)); return; }
     const b = e.target.closest('[data-choice]');
@@ -890,6 +987,7 @@ function joinGame(lang) {
   save(PLAYER_KEY, me);
   P.synced = false;
   P.gone = false;
+  P.mission = null;
   showAge();
 }
 
@@ -907,7 +1005,7 @@ function chooseAge(age) {
   me.age = age === 'kid' ? 'kid' : 'adult';
   save(PLAYER_KEY, me);
   P.synced = false;
-  P.spot = null;   // redraw the ¡Encuéntralo! card for the new choice
+  P.spot = null; P.mission = null;   // redraw the ¡Encuéntralo! card for the new choice
   $('p-age').hidden = true;
   startPlayer();
 }
@@ -922,13 +1020,14 @@ function startPlayer() {
   $('p-change').textContent = t('change');
   if (!sb) { P.offline = 'setup'; renderPlayer(); return; }
   renderPlayer();
-  syncMe().then(() => pRefresh());
+  syncMe().then(() => { loadMyMission(); pRefresh(); });
   if (P.started) return;
   P.started = true;
   sb.channel('fam-player')
     .on('postgres_changes', { event: '*', schema: 'public', table: 'fam_party' }, () => pSoon())
     .on('postgres_changes', { event: '*', schema: 'public', table: 'fam_games' }, p => {
       const g = (p.new && p.new.game) || (p.old && p.old.game);
+      if (g === 'mission' && p.new && p.new.phase === 'lobby') loadMyMission();   // the host restarted the missions
       if (!P.party || !g || g === P.party.game) pSoon();
     })
     .on('postgres_changes', { event: '*', schema: 'public', table: 'fam_reveals' }, p => {
@@ -955,6 +1054,99 @@ function playerRemoved() {
   showJoin('Escribe tu nombre otra vez, por favor. / Please enter your name again.');
 }
 
+async function loadMyMission() {
+  if (!sb || !me || !me.id || !P.synced) return;
+  const r = await sb.rpc('fam_mission_mine', { p_player: me.id, p_kid: MISSION_KID, p_adult: MISSIONS.length - MISSION_KID });
+  if (r.error) { console.error(r.error); return; }
+  const row = Array.isArray(r.data) ? r.data[0] : r.data;
+  if (row && row.mission != null) {
+    if (P.missionBusy) return;
+    P.mission = { idx: row.mission, done: !!row.done };
+    renderMissionBtn();
+    if (P.missionOpen) renderMissionModal();
+  }
+}
+
+function renderMissionBtn() {
+  const btn = $('p-mission-btn');
+  if (!P.mission || !me || !me.name) { btn.hidden = true; return; }
+  btn.hidden = false;
+  btn.classList.toggle('done', !!P.mission.done);
+  btn.textContent = (P.mission.done ? '✔ ' : '🕵️ ') + t('my_mission');
+}
+
+function openMissionModal() {
+  if (!P.mission) { loadMyMission(); return; }
+  P.missionOpen = true;
+  P.missionMsg = '';
+  renderMissionModal();
+  $('p-mission-modal').hidden = false;
+}
+
+function closeMissionModal() {
+  P.missionOpen = false;
+  $('p-mission-modal').hidden = true;
+  if (window.speechSynthesis) try { window.speechSynthesis.cancel(); } catch (e) {}
+}
+
+function speakMission() {
+  if (!P.mission || !window.speechSynthesis) return;
+  const m = MISSIONS[P.mission.idx];
+  if (!m) return;
+  const lang = L();
+  try {
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(m[lang]);
+    u.lang = lang === 'en' ? 'en-US' : 'es-MX';
+    u.rate = 0.95;
+    window.speechSynthesis.speak(u);
+  } catch (e) { console.error(e); }
+}
+
+async function toggleMyMission(done) {
+  if (!sb || !me || !P.mission || P.missionBusy) return;
+  P.missionBusy = true;
+  const was = P.mission;
+  P.mission = { idx: was.idx, done: !!done };
+  P.missionMsg = '';
+  renderMissionBtn();
+  renderMissionModal();
+  let r;
+  try { r = await sb.rpc('fam_mission_toggle', { p_player: me.id, p_done: !!done }); } catch (e) { r = { error: e }; }
+  P.missionBusy = false;
+  if (!r.error && r.data === true) return;
+  // Not saved: put it back. If the host restarted the missions, pick up the new one.
+  if (r.error) console.error(r.error);
+  P.mission = was;
+  P.missionMsg = r.error ? 'mission_not_saved' : 'mission_new';
+  renderMissionBtn();
+  renderMissionModal();
+  if (!r.error) loadMyMission();
+}
+
+function renderMissionModal() {
+  const box = $('p-mission-modal');
+  if (!P.mission) return;
+  const m = MISSIONS[P.mission.idx];
+  if (!m) return;
+  const lang = L();
+  const listenBtn = window.speechSynthesis ? `<button class="btn btn-turq" type="button" data-m="listen">${esc(t('mission_listen'))}</button>` : '';
+  const actionBtn = P.mission.done
+    ? `<div class="result ok" style="margin:0 0 12px">${ICON.check}<span>${esc(t('mission_completed'))}</span></div>
+       <button class="btn btn-paper" type="button" data-m="undo">${esc(t('mission_undo'))}</button>`
+    : `<button class="btn btn-green" type="button" data-m="done">${ICON.check}<span>${esc(t('mission_mark_done'))}</span></button>`;
+  setHtml(box, `<div class="mission-box">
+    <p class="q-meta">${esc(t('mission_title'))}</p>
+    ${m.icon ? `<div class="mission-icon">${m.icon}</div>` : ''}
+    <p class="mission-text">${esc(m[lang])}</p>
+    <p class="q-note">${esc(t('mission_secret_note'))}</p>
+    ${P.missionMsg ? `<p class="q-note" role="status"><b>${esc(t(P.missionMsg))}</b></p>` : ''}
+    ${listenBtn}
+    ${actionBtn}
+    <button class="btn btn-ink" type="button" data-m="close">${esc(t('mission_close'))}</button>
+  </div>`);
+}
+
 async function pRefresh(checkMe) {
   if (!sb || !me || !me.name || P.gone) return;
   const seq = ++P.seq;
@@ -969,6 +1161,7 @@ async function pRefresh(checkMe) {
     if (seq !== P.seq) return;
     if (!r.error && !r.data) { playerRemoved(); return; }
   }
+  if (checkMe && P.synced && !P.mission) loadMyMission();
   const g = P.party.game;
   if (!GAMES[g]) { P.game = null; renderPlayer(); return; }
   const gs = await sb.from('fam_games').select('*').eq('game', g).maybeSingle();
@@ -1066,10 +1259,20 @@ function renderPlayer() {
     return;
   }
   const game = GAMES[st.game];
+  if (st.game === 'mission') {
+    const done = P.mission && P.mission.done;
+    const msg = st.phase === 'lobby' ? game.how[lang] : t('mission_tv_reveal');
+    el.innerHTML = `<div class="card center">
+      ${st.phase === 'lobby' ? `<img class="cover" src="${IMG[game.cover] || ''}" alt="">` : `<div class="badge-circle ${done ? 'ok' : 'wait'}">${done ? ICON.check : '🕵️'}</div>`}
+      <p class="big-msg">${esc(game.title[lang])}</p>
+      <p class="mid-msg">${esc(msg)}</p>
+      <button class="btn btn-turq" type="button" data-open-mission style="margin-top:18px">${esc(t('mission_open_btn'))}</button></div>`;
+    return;
+  }
   if (st.phase === 'lobby' || st.idx < 1 || (st.idx > game.items.length && st.phase !== 'final')) {
     P.shownReveal = null;
     el.innerHTML = `<div class="card center">
-      <img class="cover" src="${IMG[game.cover] || ''}" alt="">
+      ${game.cover ? `<img class="cover" src="${IMG[game.cover] || ''}" alt="">` : ''}
       <p class="big-msg">${esc(game.title[lang])}</p>
       <p class="mid-msg">${esc(game.how[lang])}</p>
       <p class="big-msg" style="color:var(--green)">${esc(t('get_ready'))}</p></div>`;
@@ -1344,11 +1547,15 @@ async function fetchRoom(o, withReveals) {
   o.party = party.data || { game: 'lobby' };
   o.games = {}; (games.data || []).forEach(g => { o.games[g.game] = g; });
   o.players = players.data || [];
-  o.picks = []; o.reveals = []; o.spotRound = null; o.drawTurn = null; o.drawTurns = [];
+  o.picks = []; o.reveals = []; o.spotRound = null; o.drawTurn = null; o.drawTurns = []; o.missionList = [];
   const g = o.party.game, st = o.games[g];
   if (g === 'spot' && st && st.idx > 0 && st.phase !== 'final') {
     const rr = await sb.from('fam_spot_rounds').select('*').eq('round', st.idx).maybeSingle();
     o.spotRound = rr.data || null;
+  }
+  if (g === 'mission' && st && st.phase !== 'lobby') {
+    const ml = await sb.rpc('fam_mission_reveal_list');
+    o.missionList = ml.data || [];
   }
   if (g === 'draw' && st && st.idx > 0) {
     if (st.phase === 'final') {
@@ -1398,6 +1605,7 @@ function renderTv() {
   const g = V.party.game, st = V.games[g], game = GAMES[g];
   if (!game || !st) { el.innerHTML = tvLobby(); return; }
   if (st.phase === 'lobby' || st.idx < 1) { el.innerHTML = tvGameLobby(game); return; }
+  if (g === 'mission') { el.innerHTML = tvMission(st); return; }
   if (g === 'draw' && st.phase !== 'lobby' && st.idx >= 1) { tvDraw(st, game); return; }
   if (st.phase === 'final') { el.innerHTML = game.fun ? tvEoeFinal(game) : tvFinal(game); return; }
   if (g === 'qee') { tvQee(st); return; }
@@ -1430,6 +1638,37 @@ function tvJoinBox(small) {
   </div>`;
 }
 
+// The mission shows first so everyone can guess; the name comes when the host taps "Show who it was" (step 2).
+function tvMission(st) {
+  const list = V.missionList || [];
+  if (st.phase === 'final') {
+    const cards = list.map(d => {
+      const m = MISSIONS[d.mission];
+      return `<div class="tv-mission-item"><div class="who">${m && m.icon ? m.icon + ' ' : ''}${esc(d.name)}</div>${m ? `<div class="txt">${esc(m.es)}</div><div class="txt en">${esc(m.en)}</div>` : ''}</div>`;
+    }).join('');
+    return `<div class="tv-final">
+      <div class="tv-final-head"><h1 class="tv-title" style="font-size:clamp(34px,4.6vw,112px)">¡Agentes Secretos!</h1><p class="tv-sub" style="margin:0">Secret Agents (${list.length})</p></div>
+      ${list.length ? `<div class="tv-mission-wall${list.length > 12 ? ' many' : ''}">${cards}</div>` : `<div class="tv-msg">${bi('Nadie marcó su misión todavía.', 'Nobody completed a mission yet.')}</div>`}
+    </div>`;
+  }
+  const at = list.findIndex(x => x.ord === st.idx), d = list[at];
+  if (!d) return `<div class="tv-msg">${bi('¡Misión Secreta!', 'Secret Mission')}</div>`;
+  const m = MISSIONS[d.mission], named = st.step >= 2 && d.name;
+  const tag = 'mission' + st.idx + (named ? 'b' : 'a');
+  const anim = V.shownReveal !== tag && !reduceMotion() ? ' stamp-in' : '';
+  V.shownReveal = tag;
+  return `<div class="tv-mission">
+    <div class="tv-mission-badge">Misión ${at + 1} de ${list.length} / Mission ${at + 1} of ${list.length}</div>
+    ${named
+      ? `<h1 class="tv-title${anim}">¡Fue ${esc(d.name)}!</h1><p class="tv-sub" style="margin:0">It was ${esc(d.name)}!</p>`
+      : `<h1 class="tv-title">¿Quién fue?</h1><p class="tv-sub" style="margin:0">Who was it?</p>`}
+    <div class="tv-mission-card${named ? '' : anim}">
+      <div class="icon">${m && m.icon ? m.icon : '🕵️'}</div>
+      ${m ? bi(esc(m.es), esc(m.en)) : ''}
+    </div>
+  </div>`;
+}
+
 function tvLobby() {
   const n = V.players.length;
   const chips = V.players.slice(0, 60).map(p => `<span class="chip">${esc(p.name)}</span>`).join('');
@@ -1447,7 +1686,7 @@ function tvLobby() {
 function tvGameLobby(game) {
   const n = V.players.length;
   return `<div class="tv-cover-wrap">
-    <img class="tv-cover" src="${IMG[game.cover] || ''}" alt="">
+    ${game.cover ? `<img class="tv-cover" src="${IMG[game.cover] || ''}" alt="">` : `<div class="tv-cover" style="display:grid;place-items:center;aspect-ratio:4/3;font-size:clamp(80px,14vw,220px);background:var(--gold-soft)">🕵️</div>`}
     <div>
       <h1 class="tv-title">${esc(game.title.es)}</h1>
       <p class="tv-sub">${esc(game.title.en)}</p>
@@ -1837,6 +2076,10 @@ async function hRefresh() {
   Object.assign(H, tmp);
   H.spotRound = tmp.spotRound;
   H.drawTurn = tmp.drawTurn;
+  if (H.pass && H.party && H.party.game === 'mission') {
+    const hm = await sb.rpc('fam_host_missions', { pass: H.pass });
+    if (!hm.error) H.missions = hm.data || [];
+  }
   renderHost();
   maybeAutoTest();
 }
@@ -1854,6 +2097,7 @@ function renderLinks() {
 function statusText(game, st) {
   if (!st || st.phase === 'lobby' || st.idx < 1) return 'Not started';
   if (st.phase === 'final') return game.fun ? 'Showing the summary' : 'Showing final scores';
+  if (game.mission) return 'Reveal in progress';
   return `Question ${st.idx} of ${game.items.length}: ${st.phase === 'open' ? 'answering' : 'revealed'}`;
 }
 
@@ -1871,7 +2115,7 @@ function renderHost() {
   setHtml($('h-screens'), screens.map(s => `
     <button type="button" class="h-screen${s.id === on ? ' on' : ''}" data-act="screen" data-game="${s.id}" aria-pressed="${s.id === on}">
       ${s.id === on ? '<span class="on-tag">On screen</span>' : ''}
-      ${s.id === 'lobby' ? '<span class="lobby-art">Noche de Juegos<br>Scan to play</span>' : `<img src="${IMG[GAMES[s.id].cover] || ''}" alt="">`}
+      ${s.id === 'lobby' ? '<span class="lobby-art">Noche de Juegos<br>Scan to play</span>' : (GAMES[s.id].cover ? `<img src="${IMG[GAMES[s.id].cover] || ''}" alt="">` : '<span class="lobby-art">🕵️<br>¡Misión Secreta!</span>')}
       <span class="nm">${esc(s.name)}</span>
     </button>`).join(''));
 
@@ -1881,6 +2125,8 @@ function renderHost() {
     setHtml(box, hostSpotHtml());
   } else if (on === 'qee') {
     setHtml(box, hostQeeHtml());
+  } else if (on === 'mission') {
+    setHtml(box, hostMissionHtml());
   } else if (on === 'draw') {
     setHtml(box, hostDrawHtml());
   } else if (!GAMES[on]) {
@@ -1939,6 +2185,51 @@ function hostItem(g, idx, label) {
 }
 
 // ¡Dibújalo! controls. The iPad runs each turn; these are for starting, skipping, and the ending.
+function hostMissionHtml() {
+  const st = H.games.mission || { phase: 'lobby', idx: 0 };
+  const all = H.missions || [];
+  const done = all.filter(x => x.done);
+  const deck = all.filter(x => x.ord != null).sort((a, b) => a.ord - b.ord);   // fixed when the reveal starts
+  const showAll = `<button class="h-btn" type="button" data-act="set" data-phase="final" data-idx="${Math.max(1, st.idx)}">Skip to all Secret Agents</button>`;
+  let status, primary, preview = '';
+  if (st.phase === 'lobby' || st.idx < 1) {
+    status = `${done.length} of ${H.players.length} completed their mission`;
+    primary = done.length
+      ? `<button class="h-btn primary" type="button" data-act="set" data-phase="open" data-idx="1">Start the reveal (${done.length})</button>`
+      : `<button class="h-btn primary" type="button" disabled>Waiting for someone to finish a mission</button>`;
+  } else if (st.phase === 'open') {
+    const at = deck.findIndex(x => x.ord === st.idx), cur = deck[at], next = deck.find(x => x.ord > st.idx);
+    const m = cur ? MISSIONS[cur.mission] : null, named = st.step >= 2;
+    status = cur ? `Mission ${at + 1} of ${deck.length}: ${named ? 'name is showing' : 'everyone is guessing'}` : 'That player was removed. Go to the next one.';
+    preview = cur ? `<div class="h-item"><div style="font-size:48px;text-align:center">${m && m.icon ? m.icon : '🕵️'}</div><div>
+      <div class="h-note" style="margin:0">${named ? 'On TV now' : 'Only you can see the name'}</div>
+      <div class="nm">${esc(cur.name)}</div>
+      <div class="h-key">${m ? esc(m.en) : ''}</div></div></div>` : '';
+    primary = cur && !named
+      ? `<button class="h-btn primary" type="button" data-act="mission-name">Show who it was</button>`
+      : next
+        ? `<button class="h-btn primary" type="button" data-act="set" data-phase="open" data-idx="${next.ord}">Next mission</button>`
+        : `<button class="h-btn primary" type="button" data-act="set" data-phase="final" data-idx="${st.idx}">Show all Secret Agents</button>`;
+    if (next) primary += showAll;
+  } else {
+    status = 'Showing all Secret Agents';
+    primary = `<button class="h-btn primary" type="button" data-act="screen" data-game="lobby">Back to the lobby</button>`;
+  }
+  const test = TEST && H.players.some(p => p.is_test) && (st.phase === 'lobby' || st.idx < 1)
+    ? `<button class="h-btn" type="button" data-act="mission-test">Test players: do their missions</button>` : '';
+  return `<h2>¡Misión Secreta! controls</h2>
+    <div class="h-card">
+      <span class="h-status">${esc(status)}</span>
+      ${preview}
+      <div class="h-row" style="margin-top:14px">${primary}${test}</div>
+      <p class="h-note">Every player gets a secret mission when they join. At the end of the night, start the reveal: the TV shows a mission, everyone guesses who did it, and then you show the name.</p>
+      <div class="h-row" style="margin-top:14px">
+        <button class="h-btn warn" type="button" data-act="reset" data-game="mission" data-confirm>Restart ¡Misión Secreta!</button>
+      </div>
+      <p class="h-note">Restarting gives everyone a mission again and forgets who finished.</p>
+    </div>`;
+}
+
 function hostDrawHtml() {
   const st = H.games.draw || { phase: 'lobby', idx: 0, step: 1 }, d = H.drawTurn;
   const pads = H.pads || 0;
@@ -2150,6 +2441,8 @@ async function hostClick(e) {
   try {
     if (act === 'screen') { res = await sb.rpc('fam_host_party', { pass: H.pass, p_game: b.dataset.game }); done = b.dataset.game === 'lobby' ? 'The lobby is on every screen.' : 'Now on every screen.'; }
     else if (act === 'set') { res = await sb.rpc('fam_host_set', { pass: H.pass, p_game: H.party.game, p_phase: b.dataset.phase, p_idx: Number(b.dataset.idx) }); }
+    else if (act === 'mission-name') { res = await sb.rpc('fam_host_mission_name', { pass: H.pass }); }
+    else if (act === 'mission-test') { res = await sb.rpc('fam_host_mission_test', { pass: H.pass, p_kid: MISSION_KID, p_adult: MISSIONS.length - MISSION_KID }); if (!res.error) done = `${res.data} test players finished their missions.`; }
     else if (act === 'draw-next') { res = await sb.rpc('fam_host_draw_next', { pass: H.pass, p_turn: Number(b.dataset.idx), p_kid: DRAW_KID, p_adult: DRAW_WORDS.length - DRAW_KID }); }
     else if (act === 'draw-pass') { res = await sb.rpc('fam_host_draw_pass', { pass: H.pass, p_turn: Number(b.dataset.idx), p_kid: DRAW_KID, p_adult: DRAW_WORDS.length - DRAW_KID }); }
     else if (act === 'draw-end') { res = await sb.rpc('fam_host_draw_end', { pass: H.pass, p_turn: Number(b.dataset.idx), p_guessers: [] }); }
