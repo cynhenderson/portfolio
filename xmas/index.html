@@ -168,6 +168,28 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 4px solid 
 .tag[disabled] { cursor: default; }
 .tag .ic { width: 0.9em; height: 0.9em; }
 
+/* ¿Cuánto Cuesta? slider */
+.q-art.cc-art { width: min(100%, 22vh, 260px); margin-bottom: 6px; }
+@media (max-height: 700px) { .q-art.cc-art { width: 14vh; } }
+.price-amount { font-family: var(--display); font-weight: 700; font-size: 54px; line-height: 1.05; text-align: center; color: var(--red); font-variant-numeric: tabular-nums; }
+.price-row { display: flex; align-items: center; gap: 12px; margin-top: 6px; }
+.price-nudge { flex: none; width: 54px; height: 54px; padding: 0; border: 3px solid var(--ink); border-radius: 50%; background: var(--paper); font-family: var(--display); font-weight: 600; font-size: 32px; line-height: 1; cursor: pointer; box-shadow: 0 4px 0 var(--ink); touch-action: manipulation; }
+.price-nudge:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); }
+.price-slider { flex: 1; min-width: 0; height: 56px; margin: 0; background: none; -webkit-appearance: none; appearance: none; cursor: pointer; touch-action: pan-y; }
+.price-slider::-webkit-slider-runnable-track { height: 18px; border: 3px solid var(--ink); border-radius: 999px; background: linear-gradient(to right, var(--turq) var(--fill, 50%), var(--gold-soft) var(--fill, 50%)); }
+.price-slider::-moz-range-track { height: 12px; border: 3px solid var(--ink); border-radius: 999px; background: linear-gradient(to right, var(--turq) var(--fill, 50%), var(--gold-soft) var(--fill, 50%)); }
+.price-slider::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 46px; height: 46px; margin-top: -17px; border: 4px solid var(--ink); border-radius: 50%; background: var(--mari); }
+.price-slider::-moz-range-thumb { width: 38px; height: 38px; border: 4px solid var(--ink); border-radius: 50%; background: var(--mari); }
+.price-ends { display: flex; justify-content: space-between; margin: 0 66px 14px; font-weight: 700; color: var(--ink-soft); font-size: 18px; }
+.tv-real { display: inline-block; margin-top: 1.4vh; font-family: var(--display); font-weight: 700; font-size: clamp(40px, 5.6vw, 130px); line-height: 1; color: var(--red); }
+.tv-line { margin-top: 3.4vh; padding: 0 1vw; }
+.tv-line .dots { position: relative; }
+.tv-line.shown .dots { height: 9vh; }
+.tv-line .dot { position: absolute; width: 2.4vh; height: 2.4vh; margin-left: -1.2vh; border-radius: 50%; background: var(--mari); border: 0.35vh solid var(--ink); }
+.tv-line .track { position: relative; height: 2.4vh; border: 0.4vh solid var(--ink); border-radius: 999px; background: var(--gold-soft); }
+.tv-line .real { position: absolute; top: -1.6vh; bottom: -1.6vh; width: 1.2vh; margin-left: -0.6vh; border-radius: 999px; background: var(--red); border: 0.3vh solid var(--ink); }
+.tv-line .ends { display: flex; justify-content: space-between; margin-top: 1.4vh; font-weight: 700; font-size: clamp(16px, 1.6vw, 40px); }
+
 /* Esto o Eso: two side-by-side buttons that match the two halves of the picture */
 .eoe-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 .eoe-btns .btn { min-height: 112px; flex-direction: column; gap: 8px; padding: 12px 10px; font-size: 24px; }
@@ -672,15 +694,15 @@ function spotCardHtml(pics, o) {
 }
 function secondsLeft(deadline) { return deadline ? Math.max(0, Math.ceil((Date.parse(deadline) - Date.now()) / 1000)) : 0; }
 
-// ¿Cuánto Cuesta? The four price tags go lowest to highest.
+// ¿Cuánto Cuesta? The slider goes from $0 to max, in jumps of step. The real prices are only in the database.
 const CC = [
-  { img: 'pinata',    name: { es: 'Una piñata de estrella',   en: 'A star piñata' },              note: { es: 'Grande, de 32 pulgadas',                en: 'A big 32-inch one' },                    tags: [8, 15, 37, 120] },
-  { img: 'partridge', name: { es: 'Una perdiz en un peral',   en: 'A partridge in a pear tree' }, note: { es: 'El pájaro y el árbol, de la canción',   en: 'The bird and the tree, from the song' }, tags: [430, 1100, 2400, 5000] },
-  { img: 'mariachi',  name: { es: 'Un mariachi',              en: 'A mariachi band' },            note: { es: 'Un grupo completo, por una hora',       en: 'A full band, for one hour' },            tags: [150, 500, 1400, 3000] },
-  { img: 'donkey',    name: { es: 'Un burrito sabanero',      en: 'A donkey' },                   note: { es: 'Un burro adulto y entrenado',           en: 'A trained adult donkey' },               tags: [75, 250, 600, 1200] },
-  { img: 'santa',     name: { es: 'Santa Claus a domicilio',  en: 'Santa at your door' },         note: { es: 'Santa visita tu casa por una hora',     en: 'Santa visits your house for one hour' }, tags: [45, 120, 275, 900] },
-  { img: 'rings',     name: { es: 'Cinco anillos de oro',     en: 'Five gold rings' },            note: { es: 'De oro de 14 quilates, de la canción',  en: '14-karat gold, from the song' },         tags: [400, 1650, 4200, 9500] },
-  { img: 'reindeer',  name: { es: 'Un reno de verdad',        en: 'A real reindeer' },            note: { es: 'Un reno adulto',                        en: 'One adult reindeer' },                   tags: [1500, 4000, 8000, 15000] }
+  { img: 'pinata',    name: { es: 'Una piñata de estrella',   en: 'A star piñata' },              note: { es: 'Grande, de 32 pulgadas',                en: 'A big 32-inch one' },                    max: 100, step: 1 },
+  { img: 'partridge', name: { es: 'Una perdiz en un peral',   en: 'A partridge in a pear tree' }, note: { es: 'El pájaro y el árbol, de la canción',   en: 'The bird and the tree, from the song' }, max: 1500, step: 10 },
+  { img: 'mariachi',  name: { es: 'Un mariachi',              en: 'A mariachi band' },            note: { es: 'Un grupo completo, por una hora',       en: 'A full band, for one hour' },            max: 2500, step: 25 },
+  { img: 'donkey',    name: { es: 'Un burrito sabanero',      en: 'A donkey' },                   note: { es: 'Un burro adulto y entrenado',           en: 'A trained adult donkey' },               max: 2000, step: 25 },
+  { img: 'santa',     name: { es: 'Santa Claus a domicilio',  en: 'Santa at your door' },         note: { es: 'Santa visita tu casa por una hora',     en: 'Santa visits your house for one hour' }, max: 600, step: 5 },
+  { img: 'rings',     name: { es: 'Cinco anillos de oro',     en: 'Five gold rings' },            note: { es: 'De oro de 14 quilates, de la canción',  en: '14-karat gold, from the song' },         max: 5000, step: 50 },
+  { img: 'reindeer',  name: { es: 'Un reno de verdad',        en: 'A real reindeer' },            note: { es: 'Un reno adulto',                        en: 'One adult reindeer' },                   max: 20000, step: 250 }
 ];
 
 // ¿Real o Falso?
@@ -702,9 +724,9 @@ const GAMES = {
   eoe: { key: 'eoe', items: EOE, choices: 2, cover: 'eoe_cover', fun: true,
          title: { es: 'Esto o Eso', en: 'This or That' },
          how:   { es: 'No hay respuestas malas. Toca lo que más te guste.', en: 'There are no wrong answers. Tap the one you like best.' } },
-  cc:  { key: 'cc',  items: CC,  choices: 4, cover: 'cc_cover',
+  cc:  { key: 'cc',  items: CC,  choices: 1, price: true, cover: 'cc_cover',
          title: { es: '¿Cuánto Cuesta?', en: 'How Much?' },
-         how:   { es: 'Adivina el precio. Toca una etiqueta en tu teléfono.', en: 'Guess the price. Tap a price tag on your phone.' } },
+         how:   { es: 'Adivina el precio con la barra de tu teléfono. Mientras más cerca, más puntos.', en: 'Guess the price with the slider on your phone. The closer you get, the more points you win.' } },
   rof: { key: 'rof', items: ROF, choices: 2, cover: 'rof_cover',
          title: { es: '¿Real o Falso?', en: 'Real or Fake?' },
          how:   { es: '¿Esta tradición navideña es real o inventada?', en: 'Is this Christmas tradition real or made up?' } }
@@ -821,7 +843,7 @@ const GAME_ORDER = ['eoe', 'cc', 'rof', 'qee', 'spot', 'mission', 'draw'].filter
 const TX = {
   es: {
     hello: '¡Hola, {name}!', change: 'Cambiar nombre', youre_in: '¡Ya estás en el juego!', watch_tv: 'Mira la tele. El juego empieza pronto.',
-    get_ready: '¡Prepárate!', q_of: 'Pregunta {n} de {t}', cc_ask: '¿Cuánto cuesta?', tap_price: 'Toca un precio.',
+    get_ready: '¡Prepárate!', q_of: 'Pregunta {n} de {t}', cc_ask: '¿Cuánto cuesta?', tap_price: 'Mueve la barra y toca el botón.', price_lock: 'Mi precio es {p}', price_change: 'Cambiar a {p}', price_saved: 'Tu precio: {p}', price_less: 'Menos', price_more: 'Más', price_exact: '¡Exacto!', price_off: 'La diferencia fue de {p}', price_real: 'El precio real', price_pts: '{n} de 10 puntos',
     picked: '¡Listo! Puedes cambiarla hasta que se revele.', rof_ask: '¿Es real o es falso?', real: 'Real', fake: 'Falso',
     right: '¡Correcto!', wrong: '¡Uy! Casi.', none: 'No respondiste esta vez.', answer_was: 'La respuesta: {a}',
     it_real: '¡Es real!', it_fake: '¡Es falso!', you_said: 'Tú dijiste: {a}', next_soon: 'La siguiente pregunta viene pronto.',
@@ -847,7 +869,7 @@ const TX = {
   },
   en: {
     hello: 'Hi, {name}!', change: 'Change name', youre_in: 'You\u2019re in!', watch_tv: 'Keep an eye on the TV. The game starts soon.',
-    get_ready: 'Get ready!', q_of: 'Question {n} of {t}', cc_ask: 'How much does it cost?', tap_price: 'Tap a price.',
+    get_ready: 'Get ready!', q_of: 'Question {n} of {t}', cc_ask: 'How much does it cost?', tap_price: 'Move the slider, then tap the button.', price_lock: 'My price is {p}', price_change: 'Change to {p}', price_saved: 'Your price: {p}', price_less: 'Less', price_more: 'More', price_exact: 'Exactly right!', price_off: 'You were off by {p}', price_real: 'The real price', price_pts: '{n} of 10 points',
     picked: 'Got it! You can change it until the reveal.', rof_ask: 'Is it real or fake?', real: 'Real', fake: 'Fake',
     right: 'You got it!', wrong: 'Oops! Not quite.', none: 'You didn\u2019t answer this one.', answer_was: 'The answer: {a}',
     it_real: 'It\u2019s real!', it_fake: 'It\u2019s fake!', you_said: 'You said: {a}', next_soon: 'The next question is coming up.',
@@ -934,15 +956,24 @@ function item(game, idx) { const g = GAMES[game]; return g ? g.items[idx - 1] : 
 function choiceText(game, it, c, lang) {
   if (game === 'eoe') return c === 1 ? it.a[lang] : it.b[lang];
   if (game === 'qee') return it.choices[c - 1][lang];
-  if (game === 'cc') return money(it.tags[c - 1]);
+  if (game === 'cc') return money(c);
   return c === 1 ? TX[lang].real : TX[lang].fake;
 }
 
-// Scores: one point for each right answer.
+// ¿Cuánto Cuesta?: up to 10 points for each price. The closer the guess, the more points.
+function pricePoints(guess, actual) { return actual > 0 ? Math.max(0, Math.round(10 * (1 - Math.abs(guess - actual) / actual))) : 0; }
+
+// Points for one answer. Most games give one point for each right answer.
+function pickPoints(game, p, correct) {
+  if (correct == null) return 0;
+  if (game === 'cc') return pricePoints(p.choice, correct);
+  if (p.choice !== correct) return 0;
+  return game === 'qee' || game === 'spot' || game === 'draw' ? qeePoints(p.step) : 1;
+}
 function scoreRows(players, picks, reveals, game) {
   const key = {}; reveals.forEach(r => { key[r.idx] = r.correct; });
   const pts = {};
-  picks.forEach(p => { if (key[p.idx] != null && p.choice === key[p.idx]) pts[p.player_id] = (pts[p.player_id] || 0) + (game === 'qee' || game === 'spot' || game === 'draw' ? qeePoints(p.step) : 1); });
+  picks.forEach(p => { pts[p.player_id] = (pts[p.player_id] || 0) + pickPoints(game, p, key[p.idx]); });
   return players.map(p => ({ id: p.id, name: p.name, score: pts[p.id] || 0 }));
 }
 
@@ -984,11 +1015,15 @@ function playerBoot() {
   });
   $('p-stage').addEventListener('click', e => {
     if (e.target.closest('[data-open-mission]')) { openMissionModal(); return; }
+    const nb = e.target.closest('[data-nudge]');
+    if (nb) { movePrice(P.slide.v + Number(nb.dataset.nudge) * Number($('cc-slider').step)); return; }
+    if (e.target.closest('[data-price-lock]')) { if (P.slide && P.pick !== P.slide.v) playerPick(P.slide.v); return; }
     const sp = e.target.closest('[data-pic]');
     if (sp && !sp.disabled) { spotTap(Number(sp.dataset.pic)); return; }
     const b = e.target.closest('[data-choice]');
     if (b && !b.disabled) playerPick(Number(b.dataset.choice));
   });
+  $('p-stage').addEventListener('input', e => { if (e.target.id === 'cc-slider') movePrice(Number(e.target.value)); });
   if (!me || !me.name) { showJoin(''); return; }
   if (!me.age) { showAge(); return; }
   startPlayer();
@@ -1240,7 +1275,7 @@ async function pRefresh(checkMe) {
     if (seq !== P.seq) return;
     const key = {}; (keys.data || []).forEach(r => { key[r.idx] = r.correct; });
     const right = (mine.data || []).filter(p => key[p.idx] != null && p.choice === key[p.idx]);
-    final = { score: right.length, points: right.reduce((n, p) => n + qeePoints(p.step), 0), total: GAMES[g].items.length };
+    final = { score: right.length, points: (mine.data || []).reduce((n, p) => n + pickPoints(g, p, key[p.idx]), 0), total: GAMES[g].items.length };
   }
   // ¡Dibújalo!: who's drawing, and the word once the turn is over (the drawing itself is only on the TV)
   let drawTurn = null;
@@ -1301,6 +1336,68 @@ async function playerPick(choice) {
   renderPlayer();
 }
 
+// ---------- ¿Cuánto Cuesta? slider ----------
+// Each phone's slider starts somewhere different, so where it starts gives nothing away.
+function priceStart(it, idx) {
+  const str = (me ? me.id : '') + 'cc' + idx;
+  let x = 2166136261;
+  for (let i = 0; i < str.length; i++) { x ^= str.charCodeAt(i); x = Math.imul(x, 16777619); }
+  return Math.round((0.15 + ((x >>> 0) % 1000) / 1000 * 0.7) * it.max / it.step) * it.step;
+}
+function renderPrice(el, st, it, meta, revealed, correct, anim, fact) {
+  const lang = L();
+  const top = `<img class="q-art cc-art" src="${IMG[it.img] || ''}" alt="">
+      <h2 class="q-title">${esc(it.name[lang])}</h2>
+      <p class="q-note">${esc(it.note[lang])}</p>`;
+  if (revealed) {
+    const off = P.pick == null ? null : Math.abs(P.pick - correct), pts = off == null ? 0 : pricePoints(P.pick, correct);
+    const result = off == null ? `<div class="result none${anim}">${esc(t('none'))}</div>`
+      : `<div class="result ${pts >= 8 ? 'ok' : 'none'}${anim}">${pts >= 8 ? ICON.check : ''}<span>${esc(t('price_pts', { n: pts }))}</span></div>`;
+    el.innerHTML = `${meta}${result}
+      ${top}
+      <p class="q-meta" style="margin:0">${esc(t('price_real'))}</p>
+      <div class="price-amount">${money(correct)}</div>
+      ${off == null ? '' : `<p class="q-status" style="margin-top:4px">${esc(t('price_saved', { p: money(P.pick) }))}. ${esc(off === 0 ? t('price_exact') : t('price_off', { p: money(off) }))}</p>`}
+      ${fact}`;
+    return;
+  }
+  if (!P.slide || P.slide.idx !== st.idx) P.slide = { idx: st.idx, v: P.pick != null ? P.pick : priceStart(it, st.idx), moved: false };
+  // After reopening the page, start from the price that was already sent.
+  if (P.pick != null && !P.slide.moved) P.slide.v = P.pick;
+  // The numbers are filled in by syncPrice, so a refresh never interrupts someone who is dragging.
+  el.innerHTML = `${meta}
+      ${top}
+      <div class="price-amount" id="cc-amount" aria-hidden="true"></div>
+      <div class="price-row">
+        <button type="button" class="price-nudge" data-nudge="-1" aria-label="${esc(t('price_less'))}">\u2212</button>
+        <input type="range" class="price-slider" id="cc-slider" min="0" max="${it.max}" step="${it.step}" aria-label="${esc(t('cc_ask'))}">
+        <button type="button" class="price-nudge" data-nudge="1" aria-label="${esc(t('price_more'))}">+</button>
+      </div>
+      <div class="price-ends"><span>${money(0)}</span><span>${money(it.max)}</span></div>
+      <button type="button" class="btn btn-green" id="cc-lock" data-price-lock></button>
+      ${P.err ? `<p class="q-status err" role="alert">${esc(P.err)}</p>` : `<p class="q-status" role="status">${esc(P.pick != null ? t('picked') : t('tap_price'))}</p>`}`;
+  syncPrice();
+}
+function syncPrice() {
+  const s = $('cc-slider');
+  if (!s || !P.slide) return;
+  const v = P.slide.v, p = money(v), same = P.pick === v;
+  if (Number(s.value) !== v) s.value = v;
+  s.style.setProperty('--fill', (v / Number(s.max) * 100) + '%');
+  s.setAttribute('aria-valuetext', p);
+  $('cc-amount').textContent = p;
+  const b = $('cc-lock');
+  setHtml(b, same ? `${ICON.check}<span>${esc(t('price_saved', { p }))}</span>` : `<span>${esc(t(P.pick != null ? 'price_change' : 'price_lock', { p }))}</span>`);
+  b.classList.toggle('picked', same);
+}
+function movePrice(v) {
+  const s = $('cc-slider');
+  if (!s || !P.slide) return;
+  P.slide.v = Math.min(Number(s.max), Math.max(0, v));
+  P.slide.moved = true;
+  syncPrice();
+}
+
 function renderPlayer() {
   const el = { set innerHTML(h) { setHtml($('p-stage'), h); } };
   const lang = L();
@@ -1350,7 +1447,7 @@ function renderPlayer() {
     el.innerHTML = `<div class="card center">
       <div class="badge-circle ok">${ICON.check}</div>
       <p class="big-msg">${esc(t('done'))}</p>
-      <p class="big-msg" style="color:var(--green)">${esc(st.game === 'qee' || st.game === 'spot' || st.game === 'draw' ? t('your_points', { s: f.points || 0 }) : t('your_score', { s: f.score, t: f.total }))}</p>
+      <p class="big-msg" style="color:var(--green)">${esc(st.game === 'cc' || st.game === 'qee' || st.game === 'spot' || st.game === 'draw' ? t('your_points', { s: f.points || 0 }) : t('your_score', { s: f.score, t: f.total }))}</p>
       <p class="mid-msg">${esc(t('see_tv'))}</p></div>`;
     return;
   }
@@ -1392,25 +1489,7 @@ function renderPlayer() {
     : `<p class="q-status">${esc(P.pick != null ? t('picked') : (st.game === 'cc' ? t('tap_price') : ''))}</p>`);
   const fact = revealed ? `<div class="fact">${esc(lang === 'en' ? P.reveal.fact_en : P.reveal.fact_es)}</div><p class="q-status">${esc(t('next_soon'))}</p>` : '';
 
-  if (st.game === 'cc') {
-    const tags = it.tags.map((v, i) => {
-      const c = i + 1;
-      let cls = 'tag', icon = '';
-      if (revealed) {
-        if (c === correct) { cls += ' is-right'; icon = ICON.check; }
-        else if (c === P.pick) { cls += ' is-wrong'; icon = ICON.x; }
-        else cls += ' is-dim';
-      } else if (c === P.pick) cls += ' picked';
-      return `<button type="button" class="${cls}" data-choice="${c}" ${revealed ? 'disabled' : ''} aria-pressed="${c === P.pick}">${icon}<span>${money(v)}</span></button>`;
-    }).join('');
-    el.innerHTML = `${meta}${result}
-      <img class="q-art" src="${IMG[it.img] || ''}" alt="">
-      <h2 class="q-title">${esc(it.name[lang])}</h2>
-      <p class="q-note">${esc(it.note[lang])}</p>
-      <div class="tags" role="group" aria-label="${esc(t('cc_ask'))}">${tags}</div>
-      ${status}${fact}`;
-    return;
-  }
+  if (st.game === 'cc') { renderPrice(el, st, it, meta, revealed, correct, anim, fact); return; }
 
   // ¿Real o Falso?
   const btn = (c, cls, icon, word) => {
@@ -1764,31 +1843,34 @@ function answeredLine() {
     <div class="meter"><span style="width:${pct}%"></span></div></div>`;
 }
 
+// The TV keeps the guesses hidden until the reveal, so nobody copies. Then every guess is a dot on the line.
 function tvPrice(game, st, it, rv, anim) {
-  const counts = [0, 0, 0, 0];
-  V.picks.forEach(p => { if (p.choice >= 1 && p.choice <= 4) counts[p.choice - 1]++; });
-  const tags = it.tags.map((v, i) => {
-    const c = i + 1;
-    let cls = 'tag', icon = '', tally = '';
-    if (rv) {
-      cls += c === rv.correct ? ' is-right' + anim : ' is-dim';
-      if (c === rv.correct) icon = ICON.check;
-      tally = `<span class="tally">${counts[i]}</span>`;
-    }
-    return `<div class="${cls}">${icon}<span>${money(v)}</span>${tally}</div>`;
-  }).join('');
-  const right = rv ? counts[rv.correct - 1] : 0;
-  const after = rv
-    ? `<div class="tv-gotit">${bi(`${right} ${plural(right, 'acertó', 'acertaron')}`, `${right} got it right`)}</div>
-       <div class="tv-fact">${bi(esc(rv.fact_es), esc(rv.fact_en))}</div>`
-    : answeredLine();
+  const pct = v => Math.min(100, Math.max(0, v / it.max * 100));
+  let dots = '', flag = '', head = '', after = answeredLine();
+  if (rv) {
+    const real = rv.correct, stack = {};
+    dots = V.picks.slice().sort((a, b) => a.choice - b.choice).map(p => {
+      const x = pct(p.choice), bin = Math.round(x / 2.6), up = stack[bin] = (stack[bin] || 0) + 1;
+      return `<span class="dot" style="left:${x.toFixed(2)}%;bottom:${((up - 1) * 2.3).toFixed(1)}vh"></span>`;
+    }).join('');
+    flag = `<span class="real" style="left:${pct(real).toFixed(2)}%"></span>`;
+    head = `<div class="tv-real${anim}">${money(real)}</div>`;
+    const best = V.picks.length ? Math.min(...V.picks.map(p => Math.abs(p.choice - real))) : null;
+    const win = best == null ? [] : V.picks.filter(p => Math.abs(p.choice - real) === best)
+      .map(p => V.players.find(x => x.id === p.player_id)).filter(Boolean).map(p => p.name).sort((a, b) => a.localeCompare(b));
+    const more = win.length - 4, names = win.slice(0, 4).map(esc).join(', ');
+    after = `${win.length ? `<div class="tv-gotit">${bi(`Más cerca: ${names}${more > 0 ? ` y ${more} más` : ''}`, `Closest: ${names}${more > 0 ? ` and ${more} more` : ''}${best === 0 ? ' (exactly right!)' : ` (off by ${money(best)})`}`)}</div>` : ''}
+       <div class="tv-fact">${bi(esc(rv.fact_es), esc(rv.fact_en))}</div>`;
+  }
   return `<div class="tv-q">
     <img class="tv-art" src="${IMG[it.img] || ''}" alt="">
     <div>
       <p class="tv-meta">Pregunta ${st.idx} de ${game.items.length} / Question ${st.idx} of ${game.items.length}</p>
       <div class="tv-name">${bi(esc(it.name.es), esc(it.name.en))}</div>
       <div class="tv-note">${esc(it.note.es)} / ${esc(it.note.en)}</div>
-      <div class="tv-tags">${tags}</div>
+      ${head}
+      <div class="tv-line${rv ? ' shown' : ''}"><div class="dots">${dots}</div><div class="track">${flag}</div>
+        <div class="ends"><span>${money(0)}</span><span>${money(it.max)}</span></div></div>
       ${after}
     </div>
   </div>`;
@@ -2165,8 +2247,8 @@ function keyText(g, idx) {
   if (GAMES[g].fun) return 'No right answer. Just for fun.';
   const c = H.keys[g] && H.keys[g][idx];
   if (c == null) return 'Answer: not in the answer key';
-  const it = item(g, idx);
-  return 'Answer: ' + (g === 'cc' ? `${money(it.tags[c - 1])} (tag ${c})` : (c === 1 ? 'Real' : 'Falso / Fake'));
+  if (g === 'cc' && c <= 4) return 'This price is from the old version. Run supabase-setup.sql again.';
+  return 'Answer: ' + (g === 'cc' ? money(c) : (c === 1 ? 'Real' : 'Falso / Fake'));
 }
 
 function renderHost() {
