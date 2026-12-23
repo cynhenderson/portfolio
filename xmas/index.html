@@ -374,9 +374,10 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 4px solid 
 .podium .block { border: 0.45vh solid var(--ink); border-bottom: 0; border-radius: 2vh 2vh 0 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding-top: 1.6vh; color: var(--paper); font-family: var(--display); }
 .podium .block .num { font-weight: 700; font-size: clamp(30px, 4.4vw, 104px); line-height: 1; }
 .podium .block .pts { font-weight: 500; font-size: clamp(14px, 1.4vw, 34px); margin-top: 0.6vh; }
-.podium .p1 .block { height: 26vh; background: var(--gold); color: var(--ink); }
-.podium .p2 .block { height: 19vh; background: var(--turq); }
-.podium .p3 .block { height: 14vh; background: var(--mari); color: var(--ink); }
+/* Each stand is as tall as its text plus extra at the bottom, so the points always fit in any window shape */
+.podium .p1 .block { padding-bottom: 14vh; background: var(--gold); color: var(--ink); }
+.podium .p2 .block { padding-bottom: 7.5vh; background: var(--turq); }
+.podium .p3 .block { padding-bottom: 2.4vh; background: var(--mari); color: var(--ink); }
 .everyone { margin-top: 3vh; flex: 1; min-height: 0; }
 .everyone h3 { font-family: var(--display); font-weight: 600; font-size: clamp(16px, 1.8vw, 42px); margin: 0 0 1.2vh; }
 .everyone h3 .en { display: inline; font-weight: 500; }
@@ -634,7 +635,7 @@ const EOE = [
 const QEE = [
   {"img": "qee_1", "w": 2000, "h": 1333, "fx": 0.64, "fy": 0.47, "r": 0.1, "kind": "what", "choices": [{"es": "Tortilla", "en": "Tortilla"}, {"es": "Pupusa", "en": "Pupusa"}, {"es": "Galleta", "en": "Cookie"}, {"es": "Pan", "en": "Bread"}], "reveal": {"es": "¡Es una pupusa!", "en": "It’s a pupusa!"}},
   {"img": "qee_2", "w": 403, "h": 639, "fx": 0.62, "fy": 0.44, "r": 0.3, "kind": "who", "choices": [{"es": "Manny", "en": "Manny"}, {"es": "Jayden", "en": "Jayden"}, {"es": "Lilly", "en": "Lilly"}, {"es": "Camila", "en": "Camila"}]},
-  {"img": "qee_3", "w": 2000, "h": 1922, "fx": 0.815, "fy": 0.465, "r": 0.09, "kind": "what", "choices": [{"es": "Caballo", "en": "Horse"}, {"es": "Perro", "en": "Dog"}, {"es": "Reno", "en": "Reindeer"}, {"es": "Oso", "en": "Bear"}], "reveal": {"es": "¡Es un reno!", "en": "It’s a reindeer!"}},
+  {"img": "qee_3", "w": 2000, "h": 1922, "fx": 0.6, "fy": 0.56, "r": 0.09, "kind": "what", "choices": [{"es": "Caballo", "en": "Horse"}, {"es": "Perro", "en": "Dog"}, {"es": "Reno", "en": "Reindeer"}, {"es": "Oso", "en": "Bear"}], "reveal": {"es": "¡Es un reno!", "en": "It’s a reindeer!"}},
   {"img": "qee_4", "w": 1080, "h": 1080, "fx": 0.4725, "fy": 0.5, "r": 0.1, "kind": "who", "choices": [{"es": "Ally", "en": "Ally"}, {"es": "Lilly", "en": "Lilly"}, {"es": "Jayden", "en": "Jayden"}, {"es": "Camila", "en": "Camila"}]},
   {"img": "qee_5", "w": 2000, "h": 1387, "fx": 0.43, "fy": 0.41, "r": 0.06, "kind": "what", "choices": [{"es": "Nochebuena", "en": "Poinsettia"}, {"es": "Rosa", "en": "Rose"}, {"es": "Chile", "en": "Chili pepper"}, {"es": "Fresa", "en": "Strawberry"}], "reveal": {"es": "¡Son nochebuenas!", "en": "They’re poinsettias!"}},
   {"img": "qee_6", "w": 799, "h": 999, "fx": 0.55, "fy": 0.52, "r": 0.28, "kind": "who", "choices": [{"es": "Camila", "en": "Camila"}, {"es": "Ally", "en": "Ally"}, {"es": "Manny", "en": "Manny"}, {"es": "Lilly", "en": "Lilly"}]},
