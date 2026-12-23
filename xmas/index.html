@@ -265,6 +265,9 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 4px solid 
 .tv-banner { position: fixed; right: 2vw; bottom: 5vh; background: var(--ink); color: var(--paper); padding: 1vh 1.4vw; border-radius: 1vh; font-size: max(16px, 1.4vw); }
 .tv-title { font-family: var(--display); font-weight: 700; font-size: clamp(40px, 6.4vw, 150px); line-height: 0.95; color: var(--red); margin: 0; }
 .tv-sub { font-family: var(--display); font-weight: 500; font-size: clamp(22px, 2.8vw, 64px); color: var(--green); margin: 0.6vh 0 0; }
+/* ¡ and ¿ hang below the line, so the English under them needs some room */
+.tv-title + .tv-sub { padding-top: 0.25em; }
+.tv-name .es + .en { padding-top: 0.2em; }
 .tv-lobby { flex: 1; display: grid; grid-template-columns: 1.25fr 1fr; gap: 4vw; align-items: center; }
 .tv-qr { background: var(--paper); border: 0.5vh solid var(--ink); border-radius: 3vh; padding: 3vh; text-align: center; }
 .tv-qr img { width: min(30vh, 100%); height: auto; margin: 0 auto 1.6vh; image-rendering: pixelated; }
@@ -327,7 +330,7 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 4px solid 
 .tv-verdict { display: inline-flex; align-items: center; gap: 1.2vw; padding: 1.4vh 2.4vw; border: 0.5vh solid var(--ink); border-radius: 2.6vh; font-family: var(--display); font-weight: 700; font-size: clamp(32px, 4.8vw, 116px); line-height: 1; color: var(--paper); transform: rotate(-3deg); }
 .tv-verdict.real { background: var(--green); }
 .tv-verdict.fake { background: var(--red); }
-.tv-verdict .en { color: var(--paper); font-size: 0.5em; font-weight: 500; opacity: 0.9; }
+.tv-verdict .en { color: var(--paper); font-size: 0.5em; font-weight: 500; opacity: 0.9; margin-top: 0.45em; }
 .tv-split { display: flex; height: 7vh; border: 0.4vh solid var(--ink); border-radius: 1.6vh; overflow: hidden; margin-top: 3.4vh; font-family: var(--display); font-weight: 600; font-size: clamp(16px, 1.8vw, 42px); color: var(--paper); }
 .tv-split > div { display: flex; align-items: center; padding: 0 1.2vw; white-space: nowrap; min-width: 0; transition: flex-grow 0.5s ease; }
 .tv-split .r { background: var(--green); }
