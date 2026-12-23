@@ -599,7 +599,7 @@ const SUPABASE_KEY = 'sb_publishable_rd536yZBzcnnatxXhJYt5w_8Vf0IuWQ';
 // Pictures live in the img folder next to this file.
 // If you replace a picture later, raise IMG_VERSION by one so phones fetch the new one.
 const IMG_VERSION = 12;
-const IMG_NAMES = ["eoe_cover", "eoe_1", "eoe_2", "eoe_3", "eoe_4", "eoe_5", "eoe_6", "eoe_7", "eoe_8", "eoe_9", "eoe_10", "eoe_11", "eoe_12", "cc_cover", "rof_cover", "qee_cover", "qee_1", "qee_2", "qee_3", "qee_4", "qee_5", "qee_6", "qee_7", "qee_8", "qee_9", "qee_10", "qee_11", "qee_12", "qee_13", "qee_14", "qee_15", "qee_16", "spot_cover", "mission_cover", "draw_cover", "spot_0", "spot_1", "spot_2", "spot_3", "spot_4", "spot_5", "spot_6", "spot_7", "spot_8", "spot_9", "spot_10", "spot_11", "spot_12", "spot_13", "spot_14", "spot_15", "spot_16", "spot_17", "spot_18", "spot_19", "spot_20", "spot_21", "spot_22", "spot_23", "spot_24", "spot_25", "pinata", "partridge", "mariachi", "donkey", "santa", "rings", "reindeer", "japan", "switzerland", "mexico", "peru", "puerto_rico", "venezuela", "denmark", "guatemala", "canada", "france", "italy"];
+const IMG_NAMES = ["eoe_cover", "eoe_1", "eoe_2", "eoe_3", "eoe_4", "eoe_5", "eoe_6", "eoe_7", "eoe_8", "eoe_9", "eoe_10", "eoe_11", "eoe_12", "cc_cover", "rof_cover", "qee_cover", "qee_1", "qee_2", "qee_3", "qee_4", "qee_5", "qee_6", "qee_7", "qee_8", "qee_9", "qee_10", "qee_11", "qee_12", "qee_13", "qee_14", "qee_15", "qee_16", "spot_cover", "mission_cover", "draw_cover", "spot_0", "spot_1", "spot_2", "spot_3", "spot_4", "spot_5", "spot_6", "spot_7", "spot_8", "spot_9", "spot_10", "spot_11", "spot_12", "spot_13", "spot_14", "spot_15", "spot_16", "spot_17", "spot_18", "spot_19", "spot_20", "spot_21", "spot_22", "spot_23", "spot_24", "spot_25", "pinata", "tree", "partridge", "mariachi", "donkey", "santa", "rings", "reindeer", "japan", "switzerland", "mexico", "peru", "puerto_rico", "venezuela", "denmark", "guatemala", "canada", "france", "italy"];
 const IMG = {};
 IMG_NAMES.forEach(k => { IMG[k] = `img/${k}.webp?v=${IMG_VERSION}`; });
 // Load every picture once at the start, so each question appears instantly.
@@ -722,7 +722,7 @@ const CC = [
   { img: 'partridge', name: { es: 'Una perdiz en un peral',   en: 'A partridge in a pear tree' }, note: { es: 'El pájaro y el árbol, de la canción',   en: 'The bird and the tree, from the song' }, max: 1500, step: 10 },
   { img: 'mariachi',  name: { es: 'Un mariachi',              en: 'A mariachi band' },            note: { es: 'Un grupo completo de 8 músicos, por una hora',       en: 'A full 8-piece band, for one hour' },            max: 2500, step: 25 },
   { img: 'donkey',    name: { es: 'Un burrito sabanero',      en: 'A donkey' },                   note: { es: 'Un burro adulto, sin entrenar',           en: 'An adult donkey, not trained' },               max: 2000, step: 25 },
-  { img: 'santa',     name: { es: 'Santa Claus a domicilio',  en: 'Santa at your door' },         note: { es: 'Santa visita tu casa por una hora',     en: 'Santa visits your house for one hour' }, max: 600, step: 5 },
+  { img: 'tree',      name: { es: 'Un árbol de Navidad',      en: 'A Christmas tree' },           note: { es: 'Natural, de 7 pies (unos 2 metros)',    en: 'A real one, 7 feet tall' },              max: 200, step: 2 },
   { img: 'rings',     name: { es: 'Cinco anillos de oro',     en: 'Five gold rings' },            note: { es: 'De oro de 14 quilates, de la canción',  en: '14-karat gold, from the song' },         max: 5000, step: 50 },
   { img: 'reindeer',  name: { es: 'Un reno de verdad',        en: 'A real reindeer' },            note: { es: 'Un reno adulto',                        en: 'One adult reindeer' },                   max: 20000, step: 250 }
 ];
@@ -834,7 +834,7 @@ const MISSIONS = [
   { es: 'Logra que alguien cante contigo aunque sea una línea de una canción.', en: 'Get someone to sing at least one line of a song with you.' },
   { es: 'Logra que alguien choque esos cinco contigo dos veces seguidas.', en: 'Get someone to high-five you twice in a row.' },
   { es: 'Convence a alguien de tomarse una selfie chistosa contigo.', en: 'Convince someone to take a silly selfie with you.' },
-  { es: 'Inventa un dato súper falso sobre Santa y cuéntaselo a alguien con cara muy seria.', en: 'Make up a totally fake fact about Santa and tell someone with a straight face.' },
+  { es: 'Inventa un dato súper falso sobre los renos y cuéntaselo a alguien con cara muy seria.', en: 'Make up a totally fake fact about reindeer and tell someone with a straight face.' },
   { es: 'Pídele a alguien que te ayude a buscar algo que ya tienes en la mano.', en: 'Ask someone to help you look for something you’re already holding.' },
   { es: 'Haz que alguien repita exactamente lo último que dijiste.', en: 'Get someone to repeat the exact last thing you said.' },
   { es: 'Habla en susurros con alguien hasta que esa persona también susurre.', en: 'Whisper to someone until they start whispering back.' },
