@@ -79,6 +79,17 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 4px solid 
 .p-head-btns { display: flex; align-items: center; gap: 8px; flex: none; }
 @media (max-width: 560px) { #p-head { flex-wrap: wrap; } #p-hello { flex: 1 0 100%; } .p-head-btns { flex-wrap: wrap; } }
 .mission-pill { background: var(--gold-soft); border: 2px solid var(--ink); border-radius: 999px; padding: 8px 14px; min-height: 48px; font-family: var(--display); font-weight: 600; font-size: 17px; color: var(--ink); cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+.mission-pill:not(.done) { background: var(--red); color: var(--paper); }
+.mission-steps { list-style: none; margin: 14px 0 18px; padding: 0; text-align: left; display: grid; gap: 12px; }
+.mission-steps li { display: flex; align-items: center; gap: 14px; font-size: 20px; line-height: 1.3; }
+.mission-steps .pic { font-size: 34px; line-height: 1; flex: none; }
+.mission-box .cover { height: 19vh; object-fit: cover; object-position: 50% 30%; }
+.mission-box.intro { padding: 16px; }
+.mission-box.intro .big-msg { font-size: 27px; margin: 10px 0 0; }
+.mission-box.intro .mission-steps { gap: 8px; margin: 10px 0 14px; }
+.mission-box.intro .mission-steps li { font-size: 18px; line-height: 1.25; }
+.mission-box.intro .btn { min-height: 58px; padding: 8px 14px; font-size: 24px; }
+.mission-call { margin-top: 18px; border-color: var(--red); }
 .mission-pill.done { background: var(--green); color: var(--paper); }
 .mission-modal { position: fixed; inset: 0; z-index: 20; background: rgba(58, 42, 30, 0.72); display: flex; align-items: center; justify-content: center; padding: 18px; }
 .mission-box { width: min(100%, 480px); max-height: 92vh; overflow: auto; background: var(--paper); border: 4px solid var(--ink); border-radius: 26px; padding: 22px; text-align: center; box-shadow: 0 10px 0 var(--ink); }
@@ -150,7 +161,7 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 4px solid 
 .tag::before { content: ''; position: absolute; left: 12px; top: 50%; width: 13px; height: 13px; margin-top: -6.5px; border-radius: 50%; border: 3px solid var(--ink); background: var(--cream); }
 .tag:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--ink); }
 .tag.picked { background: var(--gold); }
-.tag.picked::after { content: ''; position: absolute; inset: -9px; border: 4px solid var(--turq); border-radius: 20px 28px 28px 20px; pointer-events: none; }
+.tag.picked { box-shadow: 0 5px 0 var(--ink), 0 0 0 5px var(--turq), 0 5px 0 5px var(--turq); }
 .tag.is-right { background: var(--green); color: var(--paper); }
 .tag.is-wrong { background: var(--red); color: var(--paper); }
 .tag.is-dim { opacity: 0.45; }
@@ -184,7 +195,9 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 4px solid 
 /* Real / Falso buttons */
 .rof-btns { display: grid; gap: 18px; }
 .rof-btns .btn { min-height: 92px; font-size: 34px; }
-.btn.picked { outline: 5px solid var(--turq); outline-offset: 5px; }
+.btn.picked { box-shadow: 0 5px 0 var(--ink), 0 0 0 5px var(--turq), 0 5px 0 5px var(--turq); }
+.btn.picked:focus-visible, .tag.picked:focus-visible { outline: none; }
+.q-title + .eoe-btns { margin-top: 16px; }
 .btn.is-dim { opacity: 0.4; }
 .pick-tag { font-family: var(--text); font-weight: 700; font-size: 16px; background: var(--paper); color: var(--ink); border-radius: 999px; padding: 3px 10px; }
 
@@ -825,6 +838,11 @@ const TX = {
     mission_mark_done: '¡Lo logré!', mission_completed: '¡Misión cumplida!', mission_undo: 'Aún no la termino',
     mission_close: 'Cerrar', mission_secret_note: '¡Shhh! No le muestres tu pantalla a nadie.',
     mission_tv_reveal: '¡Mira la tele! Estamos revelando las misiones secretas.', mission_open_btn: 'Ver mi misión',
+    mission_intro_title: '¡Tienes una misión secreta!',
+    mission_step1: 'Cúmplela durante la fiesta sin que nadie se dé cuenta.',
+    mission_step2: 'Cuando la termines, toca “¡Lo logré!”',
+    mission_step3: 'Al final de la noche, todos adivinan quién hizo cada misión.',
+    mission_find: 'Para volver a verla, toca “Mi misión” arriba.',
     mission_new: 'Tienes una misión nueva.', mission_not_saved: 'No se guardó. Inténtalo otra vez.'
   },
   en: {
@@ -846,6 +864,11 @@ const TX = {
     mission_mark_done: 'I did it!', mission_completed: 'Mission complete!', mission_undo: 'Not done yet',
     mission_close: 'Close', mission_secret_note: 'Shhh! Don\u2019t show your screen to anyone.',
     mission_tv_reveal: 'Look at the TV! Secret missions are being revealed.', mission_open_btn: 'See my mission',
+    mission_intro_title: 'You have a secret mission!',
+    mission_step1: 'Pull it off during the party without anyone noticing.',
+    mission_step2: 'When you finish, tap “I did it!”',
+    mission_step3: 'At the end of the night, everyone guesses who did each mission.',
+    mission_find: 'To see it again, tap “My mission” at the top.',
     mission_new: 'You have a new mission.', mission_not_saved: 'That didn\u2019t save. Please try again.'
   }
 };
@@ -950,10 +973,11 @@ function playerBoot() {
   $('p-change').addEventListener('click', () => showJoin(''));
   $('p-mission-btn').addEventListener('click', () => openMissionModal());
   $('p-mission-modal').addEventListener('click', e => {
-    if (e.target === $('p-mission-modal')) { closeMissionModal(); return; }
+    if (e.target === $('p-mission-modal')) { if (!P.missionIntro) closeMissionModal(); return; }
     const b = e.target.closest('[data-m]');
     if (!b) return;
-    if (b.dataset.m === 'close') closeMissionModal();
+    if (b.dataset.m === 'show') { openMissionModal(); $('p-mission-modal').scrollTop = 0; }
+    else if (b.dataset.m === 'close') closeMissionModal();
     else if (b.dataset.m === 'listen') speakMission();
     else if (b.dataset.m === 'done') toggleMyMission(true);
     else if (b.dataset.m === 'undo') toggleMyMission(false);
@@ -983,7 +1007,7 @@ function showJoin(msg) {
 function joinGame(lang) {
   const name = $('p-name').value.trim().replace(/\s+/g, ' ').slice(0, 30);
   if (!name) { $('p-name-err').textContent = 'Escribe tu nombre. / Type your name.'; $('p-name').focus(); return; }
-  me = { id: (me && me.id) || makeId(), name, lang: lang === 'en' ? 'en' : 'es', age: me && me.age };
+  me = { id: (me && me.id) || makeId(), name, lang: lang === 'en' ? 'en' : 'es', age: me && me.age, missionSeen: me ? me.missionSeen : undefined };
   save(PLAYER_KEY, me);
   P.synced = false;
   P.gone = false;
@@ -1049,6 +1073,8 @@ function playerRemoved() {
   if (P.gone) return;
   P.gone = true;
   P.synced = false;
+  P.mission = null; P.missionIntro = false;
+  closeMissionModal();
   me = { id: me.id, name: '', lang: me.lang, age: me.age };
   save(PLAYER_KEY, me);
   showJoin('Escribe tu nombre otra vez, por favor. / Please enter your name again.');
@@ -1064,6 +1090,7 @@ async function loadMyMission() {
     P.mission = { idx: row.mission, done: !!row.done };
     renderMissionBtn();
     if (P.missionOpen) renderMissionModal();
+    maybeMissionIntro();
   }
 }
 
@@ -1072,11 +1099,38 @@ function renderMissionBtn() {
   if (!P.mission || !me || !me.name) { btn.hidden = true; return; }
   btn.hidden = false;
   btn.classList.toggle('done', !!P.mission.done);
+  if (P.party && !GAMES[P.party.game]) renderPlayer();   // the waiting screen shows a mission reminder
   btn.textContent = (P.mission.done ? '✔ ' : '🕵️ ') + t('my_mission');
 }
 
+// After sign-in (or when the host restarts the missions), explain the mission once on its own.
+// It waits if a question is open, so it never covers a game someone is in the middle of.
+function maybeMissionIntro() {
+  if (P.missionIntro && P.game && P.party && P.party.game === P.game.game && P.game.game !== 'mission' && P.game.phase === 'open') {
+    P.missionIntro = false;   // a question just opened: step aside and come back later
+    closeMissionModal();
+    return;
+  }
+  if (!P.mission || P.mission.done || P.missionOpen || P.missionIntro || !me || !P.party) return;
+  if ($('p-stage').hidden || me.missionSeen === P.mission.idx) return;
+  if (GAMES[P.party.game] && (!P.game || P.game.phase === 'open')) return;
+  if (P.party.game === 'mission' && P.game.phase !== 'lobby') return;
+  P.missionIntro = true;
+  const step = (pic, k) => `<li><span class="pic" aria-hidden="true">${pic}</span><span>${esc(t(k))}</span></li>`;
+  setHtml($('p-mission-modal'), `<div class="mission-box intro">
+    <img class="cover" src="${IMG.mission_cover || ''}" alt="">
+    <p class="big-msg" style="color:var(--red)">${esc(t('mission_intro_title'))}</p>
+    <ol class="mission-steps">${step('🤫', 'mission_step1')}${step('✅', 'mission_step2')}${step('📺', 'mission_step3')}</ol>
+    ${window.speechSynthesis ? `<button class="btn btn-turq" type="button" data-m="listen">${esc(t('mission_listen'))}</button>` : ''}
+    <button class="btn btn-red" type="button" data-m="show">${esc(t('mission_open_btn'))}</button>
+  </div>`);
+  $('p-mission-modal').hidden = false;
+}
 function openMissionModal() {
   if (!P.mission) { loadMyMission(); return; }
+  P.missionIntro = false;
+  if (me && me.missionSeen !== P.mission.idx) { me.missionSeen = P.mission.idx; save(PLAYER_KEY, me); }
+  if (window.speechSynthesis) try { window.speechSynthesis.cancel(); } catch (e) {}
   P.missionOpen = true;
   P.missionMsg = '';
   renderMissionModal();
@@ -1096,7 +1150,8 @@ function speakMission() {
   const lang = L();
   try {
     window.speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(m[lang]);
+    const words = P.missionIntro ? [t('mission_intro_title'), t('mission_step1'), t('mission_step2'), t('mission_step3')].join(' ') : m[lang];
+    const u = new SpeechSynthesisUtterance(words);
     u.lang = lang === 'en' ? 'en-US' : 'es-MX';
     u.rate = 0.95;
     window.speechSynthesis.speak(u);
@@ -1139,7 +1194,7 @@ function renderMissionModal() {
     <p class="q-meta">${esc(t('mission_title'))}</p>
     ${m.icon ? `<div class="mission-icon">${m.icon}</div>` : ''}
     <p class="mission-text">${esc(m[lang])}</p>
-    <p class="q-note">${esc(t('mission_secret_note'))}</p>
+    <p class="q-note">${esc(t('mission_secret_note'))} ${esc(t('mission_find'))}</p>
     ${P.missionMsg ? `<p class="q-note" role="status"><b>${esc(t(P.missionMsg))}</b></p>` : ''}
     ${listenBtn}
     ${actionBtn}
@@ -1163,7 +1218,7 @@ async function pRefresh(checkMe) {
   }
   if (checkMe && P.synced && !P.mission) loadMyMission();
   const g = P.party.game;
-  if (!GAMES[g]) { P.game = null; renderPlayer(); return; }
+  if (!GAMES[g]) { P.game = null; renderPlayer(); maybeMissionIntro(); return; }
   const gs = await sb.from('fam_games').select('*').eq('game', g).maybeSingle();
   if (seq !== P.seq) return;
   if (gs.error || !gs.data) { if (gs.error) console.error(gs.error); P.game = null; renderPlayer(); return; }
@@ -1215,6 +1270,7 @@ async function pRefresh(checkMe) {
   if (!P.game || P.game.game !== st.game || P.game.idx !== st.idx || P.game.phase !== st.phase) P.err = '';
   P.game = st; P.pick = pick; P.reveal = reveal; P.final = final;
   renderPlayer();
+  maybeMissionIntro();
 }
 
 async function playerPick(choice) {
@@ -1255,7 +1311,11 @@ function renderPlayer() {
     el.innerHTML = `<div class="card center">
       <div class="badge-circle ok">${ICON.check}</div>
       <p class="big-msg">${esc(t('youre_in'))}</p>
-      <p class="mid-msg">${esc(t('watch_tv'))}</p></div>`;
+      <p class="mid-msg">${esc(t('watch_tv'))}</p></div>
+      ${P.mission && !P.mission.done ? `<div class="card center mission-call">
+        <p class="big-msg" style="margin-top:0">🕵️ ${esc(t('mission_intro_title'))}</p>
+        <p class="mid-msg">${esc(t('mission_step1'))}</p>
+        <button class="btn btn-red" type="button" data-open-mission style="margin-top:16px">${esc(t('mission_open_btn'))}</button></div>` : ''}`;
     return;
   }
   const game = GAMES[st.game];
