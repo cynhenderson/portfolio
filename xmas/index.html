@@ -2203,7 +2203,7 @@ function tvFinal(game) {
   };
   // Podium order on screen: 2nd, 1st, 3rd
   const podium = `<div class="podium">${place(2)}${place(1)}${place(3)}</div>`;
-  const rest = rows.filter(r => !onPodium.has(r.id)).sort((a, b) => a.name.localeCompare(b.name));
+  const rest = rows.filter(r => !onPodium.has(r.id)).sort((a, b) => b.score - a.score || a.name.localeCompare(b.name));   // most points first
   const restHtml = rest.length ? `<div class="everyone"><h3>${onPodium.size ? 'Y todos los demás' : 'Todos'} <span class="en">/ ${onPodium.size ? 'And everyone else' : 'Everyone'}</span></h3>
       <ul>${rest.map(r => `<li><b>${esc(r.name)}</b><span>${r.score}</span></li>`).join('')}</ul></div>` : '';
   return `<div class="tv-final">
