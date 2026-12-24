@@ -177,8 +177,9 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 4px solid 
 .av.huge { width: min(118px, 17vh); height: min(118px, 17vh); margin: 0; }
 .av.plain, .av.run { background: none; box-shadow: none; margin: 0; }
 .av.pod { display: block; width: 13vh; height: 13vh; margin: 2.4vh auto 1.4vh; box-shadow: 0 0 0 0.4vh var(--ink); }
-#p-hello { display: flex; align-items: center; min-width: 0; }
-.av-edit { flex: none; padding: 4px 8px 0 0; border: 0; background: none; font-size: 24px; cursor: pointer; }
+#p-hello { display: flex; align-items: center; min-width: 0; overflow: visible; }
+#p-hello > span { min-width: 0; padding: 4px 0; overflow: hidden; text-overflow: ellipsis; }
+.av-edit { flex: none; padding: 6px 12px 4px 4px; border: 0; background: none; font-size: 28px; line-height: 0; cursor: pointer; }
 .av-edit .av { margin: 0; }
 .avp-title { margin: 0 0 6px; font-family: var(--display); font-weight: 700; font-size: 30px; text-align: center; color: var(--red); }
 .avp-top { display: flex; align-items: center; justify-content: center; gap: 22px; margin: 14px 0 12px; }
@@ -932,6 +933,8 @@ const MISSIONS = [
   { icon: '🎅 2️⃣', es: 'Haz que 2 personas digan “¡Jo, jo, jo!”', en: 'Get 2 people to say “Ho, ho, ho!”' },
   { icon: '🚂 3️⃣', es: 'Haz un trenecito con 3 personas.', en: 'Make a train with 3 people.' },
   { icon: '🐸', es: 'Haz que alguien salte como rana contigo.', en: 'Get someone to hop like a frog with you.' },
+  // Keep this one last in the kids' list: the first kid to join always gets it.
+  { icon: '🤼', es: 'Reta al tío Oscar a una lucha de sumo de mentiritas.', en: 'Challenge Tío Oscar to a pretend sumo match.' },
   // Teens and adults
   { es: 'Mete la palabra “pingüino” en una conversación normal.', en: 'Sneak the word “penguin” into a normal conversation.' },
   { es: 'Convence a alguien de cambiar de asiento contigo.', en: 'Convince someone to trade seats with you.' },
@@ -944,8 +947,8 @@ const MISSIONS = [
   { es: 'Pídele a alguien que te ayude a buscar algo que ya tienes en la mano.', en: 'Ask someone to help you look for something you’re already holding.' },
   { es: 'Haz que alguien repita exactamente lo último que dijiste.', en: 'Get someone to repeat the exact last thing you said.' },
   { es: 'Habla en susurros con alguien hasta que esa persona también susurre.', en: 'Whisper to someone until they start whispering back.' },
-  { es: 'Logra que alguien diga “en mis tiempos…”', en: 'Get someone to say “in my day…”' },
-  { es: 'Haz que 2 personas discutan cuál es el mejor tamal.', en: 'Get 2 people to debate the best tamal.' },
+  { es: 'Logra que alguien te enseñe un talento escondido.', en: 'Get someone to show you a hidden talent.' },
+  { es: 'Logra que 2 personas jueguen piedra, papel o tijera contigo.', en: 'Get 2 people to play rock, paper, scissors with you.' },
   { es: 'Logra que alguien te enseñe su mejor paso de baile.', en: 'Get someone to show you their best dance move.' },
   { es: 'Di “como en mi telenovela” 3 veces.', en: 'Say “just like in my telenovela” 3 times.' },
   { es: 'Échale la culpa de algo al perro, aunque no haya perro.', en: 'Blame something on the dog, even if there’s no dog.' },
@@ -953,15 +956,15 @@ const MISSIONS = [
   { es: 'Despídete de alguien y no te vayas.', en: 'Say goodbye to someone, then don’t leave.' },
   { es: 'Logra que 3 personas digan “¡salud!” cuando finjas estornudar.', en: 'Get 3 people to say “bless you” to your fake sneeze.' },
   { es: 'Reacciona a algo pequeño como si estuvieras en una telenovela.', en: 'React to something tiny like you’re in a telenovela.' },
-  { es: 'Narra lo que hace alguien como si fuera un partido de fútbol.', en: 'Narrate what someone is doing like it’s a soccer match.' },
+  { es: 'Haz una reverencia como de la realeza 3 veces cuando alguien te dé algo.', en: 'Bow like royalty 3 times when someone hands you something.' },
   { es: 'Arma una conga con al menos 4 personas.', en: 'Start a conga line with at least 4 people.' },
-  { es: 'Saca a bailar a alguien cuando no haya música.', en: 'Get someone to dance with you when there’s no music.' },
+  { es: 'Inventa un paso de baile y logra que 2 personas lo copien.', en: 'Make up a dance move and get 2 people to copy it.' },
   { es: 'Imita todo lo que hace alguien durante un minuto sin que se dé cuenta.', en: 'Copy everything someone does for a minute without them noticing.' },
   { es: 'Junta a 5 personas para una foto con pose ridícula.', en: 'Get 5 people together for a photo in a ridiculous pose.' },
   { es: 'Reta a alguien a ver quién aguanta más en un pie.', en: 'Challenge someone to see who can stand on one foot the longest.' },
   { es: 'Logra que alguien haga una pose de luchador de sumo contigo.', en: 'Get someone to do a sumo wrestler stance with you.' }
 ];
-const MISSION_KID = 12;
+const MISSION_KID = 13;
 GAMES.mission = { key: 'mission', items: [], choices: 1, cover: 'mission_cover', mission: true, fun: true,
   title: { es: '¡Misión Secreta!', en: 'Secret Mission' },
   how:   { es: 'Cumple tu misión secreta durante la fiesta sin que nadie se dé cuenta.', en: 'Pull off your secret mission during the party without getting caught.' } };
