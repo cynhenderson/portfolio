@@ -886,7 +886,15 @@ const DRAW_WORDS = [
   { es: 'Piñata rota', en: 'Broken piñata' }, { es: 'Cohetes', en: 'Fireworks' },
   { es: 'Patines', en: 'Roller skates', img: 'venezuela' }, { es: 'Llama', en: 'Llama', img: 'peru' },
   { es: 'Los Reyes Magos', en: 'The Three Kings' }, { es: 'Nacimiento', en: 'Nativity scene' },
-  { es: 'La posada', en: 'Las Posadas' }, { es: 'Abuela haciendo tamales', en: 'Grandma making tamales' }
+  { es: 'Ajolote', en: 'Axolotl' }, { es: 'Abuela haciendo tamales', en: 'Grandma making tamales' },
+  { es: 'Chancla voladora', en: 'Flying chancla' }, { es: 'El tío Oscar luchando sumo', en: 'Tío Oscar sumo wrestling' },
+  { es: 'Abuela dormida frente a la tele', en: 'Grandma asleep in front of the TV' }, { es: 'Tío bailando en una boda', en: 'Uncle dancing at a wedding' },
+  { es: 'Perro robándose un tamal', en: 'Dog stealing a tamal' }, { es: 'Burro en patines', en: 'Donkey on roller skates' },
+  { es: 'Luchador', en: 'Masked wrestler' }, { es: 'Karaoke', en: 'Karaoke' },
+  { es: 'Rosca de Reyes', en: 'Three Kings bread' }, { es: 'Elote', en: 'Corn on the cob' },
+  { es: 'Volcán', en: 'Volcano' }, { es: 'Perezoso', en: 'Sloth' },
+  { es: 'Churro', en: 'Churro' }, { es: 'Foto familiar', en: 'Family photo' },
+  { es: 'Fila para el baño', en: 'Line for the bathroom' }, { es: 'Una conga', en: 'A conga line' }
 ];
 const DRAW_KID = 16;
 const DRAW_TURNS = 10;      // turns per game
@@ -3079,6 +3087,7 @@ function hostDrawHtml() {
       <p class="h-note">${padLine}</p>
       <div class="h-row">${primary}${extra}</div>
       <p class="h-note">${DRAW_TURNS} turns of ${DRAW_SECONDS} seconds. The iPad shows the word and runs each turn. Each guesser gets 2 points and the artist gets 1.</p>
+      <p class="h-note">To play again, tap Restart. New words come up, and people who haven't drawn yet go first. Restarting erases the drawings, so download them first.</p>
       <div class="h-row" style="margin-top:14px">
         <button class="h-btn warn" type="button" data-act="reset" data-game="draw" data-confirm>Restart ¡Dibújalo!</button>
       </div>
