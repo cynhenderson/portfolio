@@ -204,7 +204,13 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 4px solid 
 .race-phone { display: flex; flex-direction: column; gap: 16px; align-items: center; user-select: none; -webkit-user-select: none; }
 .race-bar { width: 100%; height: 26px; border: 3px solid var(--ink); border-radius: 999px; background: var(--paper); overflow: hidden; }
 .race-bar span { display: block; height: 100%; width: 0; background: var(--mari); }
-.race-tap { width: 100%; height: min(58vh, 460px); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; border: 5px solid var(--ink); border-radius: 34px; background: var(--green); color: var(--paper); font-family: var(--display); font-weight: 700; font-size: 54px; box-shadow: 0 9px 0 var(--ink); cursor: pointer; touch-action: none; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; }
+.race-slot { width: 100%; height: 84px; display: grid; place-items: center; }
+.race-slot p { margin: 0; text-align: center; font-family: var(--display); font-weight: 700; font-size: 26px; }
+.race-throw { width: 100%; height: 76px; display: flex; align-items: center; justify-content: center; gap: 12px; border: 4px solid var(--ink); border-radius: 22px; background: var(--mari); font-family: var(--display); font-weight: 700; font-size: 26px; box-shadow: 0 5px 0 var(--ink); cursor: pointer; touch-action: none; -webkit-tap-highlight-color: transparent; animation: throwPop 0.5s ease-in-out infinite alternate; }
+.race-throw[hidden], .race-slot p:empty { display: none; }
+.race-throw * { pointer-events: none; }
+@keyframes throwPop { from { transform: scale(1); } to { transform: scale(1.03); } }
+.race-tap { width: 100%; height: min(48vh, 400px); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; border: 5px solid var(--ink); border-radius: 34px; background: var(--green); color: var(--paper); font-family: var(--display); font-weight: 700; font-size: 54px; box-shadow: 0 9px 0 var(--ink); cursor: pointer; touch-action: none; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; }
 .race-tap:active { transform: translateY(6px); box-shadow: 0 3px 0 var(--ink); }
 .race-tap * { pointer-events: none; }
 .race-tap.wait { background: var(--gold); color: var(--ink); }
@@ -234,8 +240,13 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 4px solid 
 @keyframes raceRun { from { transform: rotate(-5deg) translateY(0); } to { transform: rotate(4deg) translateY(-9%); } }
 .runner.trip .av.run { transform: rotate(82deg) translateY(10%); transition: transform 0.18s; }
 .runner .fly { display: none; position: absolute; width: 62%; height: 62%; left: 30%; top: -14%; background-image: var(--av-hats); background-size: 400% 200%; background-position: 100% 100%; }
-.runner.trip .fly { display: block; animation: chanclaFly 1.2s ease-out both; }
-@keyframes chanclaFly { from { transform: translate(260%, -160%) rotate(540deg); } 35% { transform: translate(0, 0) rotate(0); } to { transform: translate(-90%, 60%) rotate(-240deg); opacity: 0; } }
+.runner.trip .fly { display: block; animation: chanclaFly 0.8s ease-out both; }
+@keyframes chanclaFly { from { transform: translate(0, 0) rotate(0); } to { transform: translate(-90%, 60%) rotate(-240deg); opacity: 0; } }
+.shot { position: absolute; left: 0; top: 0; z-index: 5; background-image: var(--av-hats); background-size: 400% 200%; background-position: 100% 100%; }
+.race-shout { margin: 0 auto; padding: 0.8vh 1.6vw; border: 0.4vh solid var(--ink); border-radius: 2vh; background: var(--mari); text-align: center; font-family: var(--display); font-weight: 600; font-size: clamp(17px, 1.8vw, 44px); line-height: 1.15; }
+.race-shout[hidden] { display: none; }
+.race-shout .en { color: var(--ink); font-size: 0.72em; }
+.race-shout:not([hidden]) + .race-msg { display: none; }
 .finish { position: absolute; top: 0; bottom: 0; right: 4vw; width: 1.6vw; background: repeating-conic-gradient(var(--ink) 0 25%, #fffaf0 0 50%) 0 0 / 1.6vw 1.6vw; }
 .flag { position: absolute; right: -3.7vw; top: 50%; transform: translateY(-50%) scale(0); width: min(3.2vw, 7vh); height: min(3.2vw, 7vh); display: grid; place-items: center; border-radius: 50%; border: 0.3vh solid var(--ink); background: var(--mari); font-family: var(--display); font-weight: 700; font-size: min(2vw, 4.4vh); transition: transform 0.25s; z-index: 2; }
 .flag.on { transform: translateY(-50%) scale(1); }
@@ -255,7 +266,7 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 4px solid 
 .tie-p b { display: block; font-family: var(--display); font-weight: 600; }
 .tie-p span:last-child { font-weight: 700; font-variant-numeric: tabular-nums; }
 .tie-p.win { background: var(--green); color: var(--paper); }
-@media (prefers-reduced-motion: reduce) { .runner.go .av.run, .runner.trip .fly { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .race-throw, .runner.go .av.run, .runner.trip .fly { animation: none; } }
 
 /* ¿Cuánto Cuesta? slider */
 .q-art.cc-art { width: min(100%, 22vh, 260px); margin-bottom: 6px; }
@@ -1001,10 +1012,10 @@ function av(p, cls) { return hasAv(p) ? `<span class="av ${cls || ''}" style="--
 // ---------- ¡La Gran Carrera! ----------
 const RACE_KID = 55, RACE_ADULT = 80;     // taps to finish
 const RACE_FINAL = 4;                     // heats 1 to 3, then heat 4 is the final
-const RACE_COUNT = 3000, RACE_TRIP = 1200, RACE_MAX = 45000;
+const RACE_COUNT = 3000, RACE_TRIP = 1200, RACE_FLY = 450, RACE_MAX = 45000;
 GAMES.race = { key: 'race', items: [1, 2, 3, 4], choices: 1, cover: 'race_cover', race: true, fun: true,
   title: { es: '¡La Gran Carrera!', en: 'The Great Race!' },
-  how:   { es: 'Toca tu teléfono lo más rápido que puedas para correr. ¡Cuidado con la chancla voladora!', en: 'Tap your phone as fast as you can to run. Watch out for the flying chancla!' } };
+  how:   { es: 'Toca tu teléfono lo más rápido que puedas para correr. Si te quedas atrás, ¡podrás tirar una chancla!', en: 'Tap your phone as fast as you can to run. If you fall behind, you might get a chancla to throw!' } };
 function raceRank(rows) { return rows.slice().sort((a, b) => (a.ms == null) - (b.ms == null) || (a.ms || 0) - (b.ms || 0) || b.taps / b.goal - a.taps / a.goal || a.lane - b.lane); }
 function raceHeats(rows) { return [...new Set(rows.filter(r => r.heat < RACE_FINAL).map(r => r.heat))].length; }
 function racePass(rows) { return raceHeats(rows) === 2 ? 3 : 2; }   // how many from each heat reach the final
@@ -1040,7 +1051,7 @@ const TX = {
     mission_close: 'Cerrar', mission_secret_note: '¡Shhh! No le muestres tu pantalla a nadie.',
     mission_tv_reveal: '¡Mira la tele! Estamos revelando las misiones secretas.', mission_open_btn: 'Ver mi misión',
     av_title: 'Elige tu personaje', av_who: 'Personaje', av_hat: 'Sombrero', av_color: 'Color', av_random: '¡Sorpréndeme!', av_ok: '¡Listo!', av_taken: 'Alguien acaba de elegir ese. Prueba otro.', av_edit: 'Cambiar mi personaje',
-    race_you: '¡Te toca correr!', race_how: 'Toca el botón grande lo más rápido que puedas.', race_cheer: '¡Mira la tele y échales porras!', race_later: 'Tú corres en la carrera {n}.', race_run: '¡CORRE!', race_trip: '¡Chanclazo!', race_done: '¡Llegaste!', race_place: 'Lugar {n}', race_final: '¡Pasas a la gran final!', race_out: '¡Bien corrido!', race_time: '{s} segundos',
+    race_you: '¡Te toca correr!', race_how: 'Toca el botón grande lo más rápido que puedas.', race_cheer: '¡Mira la tele y échales porras!', race_later: 'Tú corres en la carrera {n}.', race_run: '¡CORRE!', race_trip: '¡Chanclazo!', race_by: 'de {n}', race_throw: '¡Tira la chancla!', race_hit: '¡Le diste a {n}!', race_safe: 'Nadie a tu alcance. ¡Espera!', race_lost: '¡Vas en primer lugar! Ya no la necesitas.', race_done: '¡Llegaste!', race_place: 'Lugar {n}', race_final: '¡Pasas a la gran final!', race_out: '¡Bien corrido!', race_time: '{s} segundos',
     tie_title: '¡Empate!', tie_how: 'Cuenta 10 segundos en tu mente y toca el botón. ¡El más cercano gana!', tie_stop: '¡PÁRALE!', tie_sent: '¡Listo! Mira la tele.', tie_you: 'Paraste en {s}', tie_watch: '¡Hay empate! Mira la tele.', tie_miss: 'No paraste a tiempo.',
     mission_intro_title: '¡Tienes una misión secreta!',
     mission_step1: 'Cúmplela durante la fiesta sin que nadie se dé cuenta.',
@@ -1069,7 +1080,7 @@ const TX = {
     mission_close: 'Close', mission_secret_note: 'Shhh! Don\u2019t show your screen to anyone.',
     mission_tv_reveal: 'Look at the TV! Secret missions are being revealed.', mission_open_btn: 'See my mission',
     av_title: 'Pick your character', av_who: 'Character', av_hat: 'Hat', av_color: 'Color', av_random: 'Surprise me!', av_ok: 'Done!', av_taken: 'Someone just took that one. Try another.', av_edit: 'Change my character',
-    race_you: 'It\u2019s your turn to run!', race_how: 'Tap the big button as fast as you can.', race_cheer: 'Watch the TV and cheer them on!', race_later: 'You run in race {n}.', race_run: 'RUN!', race_trip: 'Chancla!', race_done: 'You made it!', race_place: 'Place: {n}', race_final: 'You\u2019re in the final!', race_out: 'Great running!', race_time: '{s} seconds',
+    race_you: 'It\u2019s your turn to run!', race_how: 'Tap the big button as fast as you can.', race_cheer: 'Watch the TV and cheer them on!', race_later: 'You run in race {n}.', race_run: 'RUN!', race_trip: 'Chancla!', race_by: 'from {n}', race_throw: 'Throw the chancla!', race_hit: 'You hit {n}!', race_safe: 'Nobody in range. Wait!', race_lost: 'You\u2019re in 1st! You don\u2019t need it.', race_done: 'You made it!', race_place: 'Place: {n}', race_final: 'You\u2019re in the final!', race_out: 'Great running!', race_time: '{s} seconds',
     tie_title: 'It\u2019s a tie!', tie_how: 'Count 10 seconds in your head, then tap the button. The closest wins!', tie_stop: 'STOP!', tie_sent: 'Got it! Look at the TV.', tie_you: 'You stopped at {s}', tie_watch: 'There\u2019s a tie! Look at the TV.', tie_miss: 'You didn\u2019t stop in time.',
     mission_intro_title: 'You have a secret mission!',
     mission_step1: 'Pull it off during the party without anyone noticing.',
@@ -1197,11 +1208,12 @@ function playerBoot() {
   $('p-av').addEventListener('click', avatarClick);
   $('p-stage').addEventListener('pointerdown', e => {
     if (e.target.closest('#race-tap')) { e.preventDefault(); raceTap(); }
+    else if (e.target.closest('#race-throw')) { e.preventDefault(); raceThrow(); }
     else if (e.target.closest('#tie-stop')) { e.preventDefault(); tieStop(); }
   });
   $('p-stage').addEventListener('contextmenu', e => { if (e.target.closest('#race-tap')) e.preventDefault(); });
   // Keyboard and screen reader taps arrive as clicks without a pointer
-  $('p-stage').addEventListener('click', e => { if (e.detail === 0) { if (e.target.closest('#race-tap')) raceTap(); else if (e.target.closest('#tie-stop')) tieStop(); } });
+  $('p-stage').addEventListener('click', e => { if (e.detail === 0) { if (e.target.closest('#race-tap')) raceTap(); else if (e.target.closest('#race-throw')) raceThrow(); else if (e.target.closest('#tie-stop')) tieStop(); } });
   setInterval(phoneTick, 100);
   $('p-mission-btn').addEventListener('click', () => openMissionModal());
   $('p-mission-modal').addEventListener('click', e => {
@@ -1641,8 +1653,9 @@ function racePhoneHtml(st, lang) {
   }
   if (st.phase === 'open' && st.step < 2) return card(t('race_you'), t('race_how'), `<p class="big-msg" style="color:var(--green)">${esc(t('get_ready'))}</p>`);
   if (st.phase === 'open') {
-    if (!P.race) P.race = { heat: st.idx, t0: performance.now() + (mine.taps ? 0 : RACE_COUNT), taps: mine.taps, sent: mine.taps, ms: mine.ms, goal: mine.goal, trip: mine.taps ? null : mine.trip, lastSend: 0 };
+    if (!P.race) P.race = { heat: st.idx, t0: performance.now() + (mine.taps ? 0 : RACE_COUNT), taps: mine.taps, sent: mine.taps, ms: mine.ms, goal: mine.goal, hits: mine.hits || 0, by: '', tripTo: 0, armed: false, threw: false, note: '', noteTo: 0, lastSend: 0 };
     return `<div class="race-phone"><div class="race-bar"><span id="race-fill"></span></div>
+      <div class="race-slot"><button type="button" class="race-throw" id="race-throw" hidden><i class="avp-hat" style="background-position:100% 100%"></i><span>${esc(t('race_throw'))}</span></button><p id="race-note" role="status"></p></div>
       <button type="button" class="race-tap" id="race-tap">${big}<span id="race-word"></span></button></div>`;
   }
   const inHeat = raceRank(rows.filter(r => r.heat === st.idx)), place = inHeat.findIndex(r => r.player_id === me.id) + 1;
@@ -1654,7 +1667,7 @@ function racePhoneHtml(st, lang) {
 function raceTap() {
   const r = P.race; if (!r || r.ms) return;
   const at = performance.now() - r.t0;
-  if (at < 0 || (r.trip && at >= r.trip && at < r.trip + RACE_TRIP)) return;
+  if (at < 0 || performance.now() < r.tripTo) return;
   r.taps++;
   if (r.taps >= r.goal) { r.taps = r.goal; r.ms = Math.max(1000, Math.round(at)); raceSend(); }
   syncRace();
@@ -1665,15 +1678,37 @@ async function raceSend() {
   const taps = r.taps, ms = r.ms || null;
   let res; try { res = await sb.rpc('fam_race_tap', { p_player: me.id, p_heat: r.heat, p_taps: taps, p_ms: ms }); } catch (e) { res = { error: e }; }
   r.sending = false;
-  if (!res.error) { r.sent = Math.max(r.sent, taps); if (ms) r.finSent = true; }
+  if (res.error) return;
+  r.sent = Math.max(r.sent, taps); if (ms) r.finSent = true;
+  const d = res.data || {};
+  if (d.armed && !r.threw) r.armed = true;
+  if (d.hits > r.hits) { r.hits = d.hits; r.by = d.by || ''; if (!r.ms) { r.tripTo = performance.now() + RACE_TRIP; if (navigator.vibrate) try { navigator.vibrate(200); } catch (e) {} } }
+  syncRace();
+}
+async function raceThrow() {
+  const r = P.race; if (!r || !r.armed || r.throwing || r.ms) return;
+  r.throwing = true; syncRace();
+  let res; try { res = await sb.rpc('fam_race_throw', { p_player: me.id, p_heat: r.heat }); } catch (e) { res = { error: e }; }
+  r.throwing = false;
+  if (res.error) console.error(res.error);
+  else {
+    const d = res.data || {};
+    if (d.hit || d.lost) { r.armed = false; r.threw = true; }
+    r.note = d.hit ? t('race_hit', { n: d.hit }) : t(d.lost ? 'race_lost' : 'race_safe');
+    r.noteTo = performance.now() + (d.hit ? 2500 : 1300);
+  }
+  syncRace();
 }
 function syncRace() {
   const r = P.race, w = $('race-word'), b = $('race-tap');
   if (!r || !w) return;
-  const at = performance.now() - r.t0, trip = r.trip && at >= r.trip && at < r.trip + RACE_TRIP && !r.ms;
+  const at = performance.now() - r.t0, trip = performance.now() < r.tripTo && !r.ms;
   const word = r.ms ? t('race_done') : at < 0 ? String(Math.ceil(-at / 1000)) : trip ? t('race_trip') : t('race_run');
   if (w.textContent !== word) w.textContent = word;
   b.classList.toggle('wait', at < 0); b.classList.toggle('trip', !!trip); b.classList.toggle('done', !!r.ms);
+  const note = trip && r.by ? t('race_by', { n: r.by }) : performance.now() < r.noteTo ? r.note : '', ne = $('race-note'), tb = $('race-throw');
+  if (ne.textContent !== note) ne.textContent = note;
+  tb.hidden = !r.armed || !!r.ms || !!note; tb.disabled = !!r.throwing;
   $('race-fill').style.width = (r.taps / r.goal * 100) + '%';
 }
 // ---------- ¡Párale en 10! on the phone ----------
@@ -1710,7 +1745,7 @@ async function tieStop() {
   }
 }
 function phoneTick() {
-  if (P.race) { const r = P.race; syncRace(); if ((r.taps > r.sent || (r.ms && !r.finSent)) && performance.now() - r.lastSend > 350) raceSend(); }
+  if (P.race) { const r = P.race; syncRace(); const idle = performance.now() - r.lastSend; if (((r.taps > r.sent || (r.ms && !r.finSent)) && idle > 350) || (!r.ms && performance.now() > r.t0 && idle > 900)) raceSend(); }
   if (P.tieRun) syncTie();
 }
 
@@ -2612,7 +2647,7 @@ function tvRace(st, el) {
   if (V.raceKey !== key || !$('tv-race')) {
     V.raceKey = key; V.raceT0 = null;
     stage.innerHTML = `<div class="tv-race" id="tv-race" style="--n:${Math.max(rows.length, 5)}">
-      <div class="race-head"><h1 class="tv-title">${nm[0]}</h1><p class="tv-sub">${nm[1]}</p><p class="race-msg" id="race-msg"></p></div>
+      <div class="race-head"><h1 class="tv-title">${nm[0]}</h1><p class="tv-sub">${nm[1]}</p><p class="race-shout" id="race-shout" hidden></p><p class="race-msg" id="race-msg"></p></div>
       <div class="race-track">${rows.map(r => { const p = pl(r.player_id); return `<div class="lane" style="--k:${hasAv(p) ? AV_COLORS[p.av_color] : '#C9A961'}"><div class="who">${esc(p.name)}</div><div class="road"><div class="runner" data-run="${p.id}"><span class="av run">${hasAv(p) ? avBody(p.av_char, p.av_hat) : '<i class="av-c none">🏃</i>'}</span><i class="fly"></i></div><span class="flag" data-flag="${p.id}"></span></div></div>`; }).join('')}<div class="finish"></div></div>
       <div class="race-count" id="race-count" hidden></div></div>`;
     stage._html = null;
@@ -2627,7 +2662,7 @@ function tvRaceRow(p) {
   const st = V.games && V.games.race;
   if (!V.party || V.party.game !== 'race' || !st || st.phase !== 'open' || st.step < 2 || n.heat !== st.idx) return;
   const row = V.race.find(r => r.heat === n.heat && r.player_id === n.player_id);
-  if (row) { row.taps = Math.max(row.taps, n.taps); row.ms = n.ms || row.ms; }
+  if (row) { row.taps = Math.max(row.taps, n.taps); row.ms = n.ms || row.ms; if ((n.hits || 0) > (row.hits || 0)) { row.hits = n.hits; row.hit_by = n.hit_by; } }
 }
 function tvRaceTick() {
   const st = V.party && V.games[V.party.game];
@@ -2638,7 +2673,9 @@ function tvRaceTick() {
     const rows = V.race.filter(r => r.heat === st.idx), rank = raceRank(rows);
     rows.forEach(r => {
       const el = document.querySelector(`[data-run="${r.player_id}"]`); if (!el) return;
-      const trip = at != null && r.trip && at >= r.trip && at < r.trip + RACE_TRIP && !r.ms;
+      if (at == null) { el._hits = 0; el._trip = 0; }
+      if ((r.hits || 0) > (el._hits || 0)) { el._hits = r.hits; el._trip = performance.now() + (reduceMotion() ? 0 : RACE_FLY); tvChancla(r, el); }
+      const trip = el._trip && performance.now() >= el._trip && performance.now() < el._trip + RACE_TRIP;
       el._p = at == null ? 0 : Math.max(el._p || 0, r.taps / r.goal);   // never slides backward
       el.style.setProperty('--p', el._p);
       el.classList.toggle('go', at != null && at > 0 && !r.ms && r.taps > 0 && !trip);
@@ -2647,8 +2684,27 @@ function tvRaceTick() {
       if (f.textContent !== txt) { f.textContent = txt; f.classList.toggle('on', !!txt); }
     });
   }
+  const sh = $('race-shout');
+  if (sh && !sh.hidden && performance.now() > V.shoutTo) sh.hidden = true;
   const c = $('tv-tie-clock');
   if (c && V.tieRun) { const x = tieText(performance.now() - V.tieRun.t0); if (c.textContent !== x) c.textContent = x; }
+}
+// The chancla flies from whoever threw it to whoever it hits, and the TV says who did it.
+function tvChancla(r, el) {
+  const by = pl(r.hit_by), who = pl(r.player_id), sh = $('race-shout'), track = document.querySelector('.race-track');
+  if (by && who && sh) {
+    setHtml(sh, bi(`¡${esc(by.name)} le tiró la chancla a ${esc(who.name)}!`, `${esc(by.name)} threw a chancla at ${esc(who.name)}!`));
+    sh.hidden = false; V.shoutTo = performance.now() + 3200;
+  }
+  const from = document.querySelector(`[data-run="${r.hit_by}"]`);
+  if (!from || !track || !track.animate || reduceMotion()) return;
+  const o = track.getBoundingClientRect(), a = from.getBoundingClientRect(), b = el.getBoundingClientRect(), z = b.width * 0.8;
+  const shot = document.createElement('i');
+  shot.className = 'shot'; shot.style.width = shot.style.height = z + 'px';
+  track.appendChild(shot);
+  const at = (q, lift) => [q.left - o.left + q.width / 2 - z / 2, q.top - o.top + q.height / 2 - z / 2 - lift];
+  const p0 = at(a, 0), p2 = at(b, z * 0.35), p1 = [(p0[0] + p2[0]) / 2, Math.max(z * 0.1, Math.min(p0[1], p2[1]) - z * 0.9)], f = (p, deg, s) => ({ transform: `translate(${p[0]}px, ${p[1]}px) rotate(${deg}deg) scale(${s})` });
+  shot.animate([f(p0, 0, 0.8), f(p1, 420, 1.5), f(p2, 900, 1)], { duration: RACE_FLY, easing: 'linear' }).onfinish = () => shot.remove();
 }
 // ---------- ¡Párale en 10! on the TV ----------
 function tvTie(st, game) {
@@ -2883,7 +2939,7 @@ function hostRaceHtml() {
       ${extra}
       ${st.phase === 'open' ? `<div class="h-players">${rows.map(r => { const p = H.players.find(x => x.id === r.player_id); return p ? `<span class="h-player">${av(p)}${esc(p.name)}</span>` : ''; }).join('')}</div>` : ''}
       <div class="h-row" style="margin-top:14px">${primary}</div>
-      <p class="h-note">${small && st.phase === 'lobby' ? 'With 9 players or fewer, everyone runs in one race.' : 'Players are split into heats, and the fastest from each heat reach the final.'} Kids need ${RACE_KID} taps and everyone else needs ${RACE_ADULT}. In the heats, the flying chancla slows down two runners. Keep this page open: it ends each race.</p>
+      <p class="h-note">${small && st.phase === 'lobby' ? 'With 9 players or fewer, everyone runs in one race.' : 'Players are split into heats, and the fastest from each heat reach the final.'} Kids need ${RACE_KID} taps and everyone else needs ${RACE_ADULT}. When the leader reaches halfway, the last 3 runners (last 2 in the final) can each throw one chancla at whoever is in front. Keep this page open: it ends each race.</p>
       <div class="h-row" style="margin-top:14px">
         <button class="h-btn warn" type="button" data-act="reset" data-game="race" data-confirm>Restart ¡La Gran Carrera!</button>
       </div>
