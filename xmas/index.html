@@ -168,6 +168,95 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 4px solid 
 .tag[disabled] { cursor: default; }
 .tag .ic { width: 0.9em; height: 0.9em; }
 
+/* ---------- Avatars ---------- */
+.av { position: relative; display: inline-block; flex: none; width: 1.7em; height: 1.7em; margin-right: 0.35em; vertical-align: -0.5em; border-radius: 50%; background: var(--k); box-shadow: 0 0 0 max(1px, 0.07em) var(--ink); }
+.av-c { position: absolute; left: 2%; top: 2%; width: 96%; height: 96%; background-image: var(--av-chars); background-size: 400% 400%; }
+.av-h { position: absolute; background-image: var(--av-hats); background-size: 400% 200%; }
+.av-c.none { background: none; font-style: normal; display: grid; place-items: center; font-size: 5vh; }
+.av.big { display: block; width: 150px; height: 150px; margin: 14px auto 12px; }
+.av.huge { width: min(118px, 17vh); height: min(118px, 17vh); margin: 0; }
+.av.plain, .av.run { background: none; box-shadow: none; margin: 0; }
+.av.pod { display: block; width: 13vh; height: 13vh; margin: 2.4vh auto 1.4vh; box-shadow: 0 0 0 0.4vh var(--ink); }
+#p-hello { display: flex; align-items: center; min-width: 0; }
+.av-edit { flex: none; padding: 4px 8px 0 0; border: 0; background: none; font-size: 24px; cursor: pointer; }
+.av-edit .av { margin: 0; }
+.avp-title { margin: 0 0 6px; font-family: var(--display); font-weight: 700; font-size: 30px; text-align: center; color: var(--red); }
+.avp-top { display: flex; align-items: center; justify-content: center; gap: 22px; margin: 14px 0 12px; }
+.avp-top .btn { width: auto; min-height: 60px; padding: 8px 18px; font-size: 21px; margin: 0; }
+.avp-grid { display: grid; gap: 8px; margin-bottom: 10px; }
+.avp-grid.chars { grid-template-columns: repeat(6, 1fr); gap: 5px; }
+.avp-grid.hats { grid-template-columns: repeat(4, 1fr); gap: 5px; }
+.chars .avp-b { padding: 2px; }
+.hats .avp-b { min-height: 50px; padding: 3px; }
+.avp-grid.colors { grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 0; }
+.avp-b { display: grid; place-items: center; min-height: 44px; padding: 5px; border: 3px solid var(--line); border-radius: 14px; background: var(--paper); cursor: pointer; touch-action: manipulation; }
+.avp-b.on { border-color: var(--ink); box-shadow: 0 0 0 3px var(--turq); }
+.avp-b:disabled { opacity: 0.25; filter: grayscale(1); cursor: default; }
+.avp-b .av { width: 100%; max-width: 84px; height: auto; aspect-ratio: 1; }
+.avp-hat { display: block; width: 46px; aspect-ratio: 1; background-image: var(--av-hats); background-size: 400% 200%; }
+.colors .avp-b { padding: 0; border: 0; background: none; border-radius: 50%; }
+.colors .avp-b.on { box-shadow: none; }
+.colors .avp-b.on .avp-dot { box-shadow: 0 0 0 3px var(--cream), 0 0 0 6px var(--ink); }
+.avp-dot { display: block; width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--ink); }
+.avp-save { position: sticky; bottom: 0; padding: 8px 0 calc(10px + env(safe-area-inset-bottom)); background: linear-gradient(transparent, var(--cream, #FFF7E6) 22%); }
+.avp-save .btn { margin: 0; }
+/* ---------- ¡La Gran Carrera! and ¡Párale en 10! on phones ---------- */
+.race-phone { display: flex; flex-direction: column; gap: 16px; align-items: center; user-select: none; -webkit-user-select: none; }
+.race-bar { width: 100%; height: 26px; border: 3px solid var(--ink); border-radius: 999px; background: var(--paper); overflow: hidden; }
+.race-bar span { display: block; height: 100%; width: 0; background: var(--mari); }
+.race-tap { width: 100%; height: min(58vh, 460px); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; border: 5px solid var(--ink); border-radius: 34px; background: var(--green); color: var(--paper); font-family: var(--display); font-weight: 700; font-size: 54px; box-shadow: 0 9px 0 var(--ink); cursor: pointer; touch-action: none; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; }
+.race-tap:active { transform: translateY(6px); box-shadow: 0 3px 0 var(--ink); }
+.race-tap * { pointer-events: none; }
+.race-tap.wait { background: var(--gold); color: var(--ink); }
+.race-tap.trip { background: var(--mari); color: var(--ink); }
+.race-tap.done { background: var(--turq); }
+.race-tap.stop { background: var(--red); height: min(44vh, 340px); }
+.race-tap:disabled { opacity: 0.4; }
+.tie-clock { font-family: var(--display); font-weight: 700; font-size: 96px; line-height: 1.1; font-variant-numeric: tabular-nums; }
+/* ---------- on the TV ---------- */
+.chip .av { margin-left: -0.4em; }
+.tv-line .guess b .av { width: 1.35em; height: 1.35em; margin: 0 0.3em 0 0; vertical-align: -0.3em; }
+.tv-line .guess b { overflow: visible; }
+.everyone li b .av { width: 1.45em; height: 1.45em; vertical-align: -0.35em; }
+.pod-row { display: flex; justify-content: center; gap: 2vw; }
+.tv-race { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 1.4vh; }
+.race-head { display: flex; align-items: baseline; gap: 2vw; }
+.race-head .tv-title { font-size: clamp(30px, 3.6vw, 88px); }
+.race-head .tv-sub { margin: 0; padding: 0; font-size: clamp(18px, 2vw, 46px); }
+.race-msg { margin: 0 0 0 auto; text-align: right; font-weight: 700; font-size: clamp(15px, 1.4vw, 34px); }
+.race-track { position: relative; flex: 1; min-height: 0; display: grid; grid-template-rows: repeat(var(--n), 1fr); border: 0.5vh solid var(--ink); border-radius: 2vh; background: #C98A4B; overflow: hidden; padding-top: calc(16vh / var(--n)); }
+.lane { display: flex; min-height: 0; border-bottom: 0.3vh dashed rgba(255, 247, 230, 0.75); }
+.lane .who { width: 15vw; position: relative; z-index: 1; flex: none; display: flex; align-items: center; padding: 0 1vw; background: var(--paper); border-left: 1.4vw solid var(--k); border-right: 0.4vh solid var(--ink); font-family: var(--display); font-weight: 600; font-size: clamp(14px, 1.5vw, 36px); line-height: 1.05; overflow: hidden; }
+.lane .road { position: relative; flex: 1; margin-right: 4vw; --h: calc(94vh / var(--n)); }
+.runner { --p: 0; position: absolute; left: 0; bottom: 4%; width: calc(var(--h) * 0.98); height: calc(var(--h) * 0.98); transform: translateX(calc(var(--p) * (81vw - 100vw * 0.05 - var(--h)))); transition: transform 0.45s linear; }
+.av.run { width: 100%; height: 100%; transform-origin: 50% 90%; }
+.runner.go .av.run { animation: raceRun 0.32s ease-in-out infinite alternate; }
+@keyframes raceRun { from { transform: rotate(-5deg) translateY(0); } to { transform: rotate(4deg) translateY(-9%); } }
+.runner.trip .av.run { transform: rotate(82deg) translateY(10%); transition: transform 0.18s; }
+.runner .fly { display: none; position: absolute; width: 62%; height: 62%; left: 30%; top: -14%; background-image: var(--av-hats); background-size: 400% 200%; background-position: 100% 100%; }
+.runner.trip .fly { display: block; animation: chanclaFly 1.2s ease-out both; }
+@keyframes chanclaFly { from { transform: translate(260%, -160%) rotate(540deg); } 35% { transform: translate(0, 0) rotate(0); } to { transform: translate(-90%, 60%) rotate(-240deg); opacity: 0; } }
+.finish { position: absolute; top: 0; bottom: 0; right: 4vw; width: 1.6vw; background: repeating-conic-gradient(var(--ink) 0 25%, #fffaf0 0 50%) 0 0 / 1.6vw 1.6vw; }
+.flag { position: absolute; right: -3.7vw; top: 50%; transform: translateY(-50%) scale(0); width: min(3.2vw, 7vh); height: min(3.2vw, 7vh); display: grid; place-items: center; border-radius: 50%; border: 0.3vh solid var(--ink); background: var(--mari); font-family: var(--display); font-weight: 700; font-size: min(2vw, 4.4vh); transition: transform 0.25s; z-index: 2; }
+.flag.on { transform: translateY(-50%) scale(1); }
+.race-count { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--display); font-weight: 700; font-size: 38vh; color: var(--paper); -webkit-text-stroke: 1.2vh var(--ink); paint-order: stroke fill; }
+.race-count[hidden] { display: none; }
+.race-results { list-style: none; margin: 3vh 0 0; padding: 0; display: grid; gap: 1.1vh; font-size: clamp(18px, 2.1vw, 50px); }
+.race-results li { display: flex; align-items: center; gap: 1vw; padding: 0.7vh 1.4vw; border-radius: 1.6vh; }
+.race-results li.in { background: var(--green); color: var(--paper); }
+.race-results .n { width: 1.6em; font-family: var(--display); font-weight: 700; }
+.race-results .s { font-variant-numeric: tabular-nums; }
+.race-results b { font-family: var(--display); font-weight: 600; }
+.race-results .go { margin-left: auto; font-weight: 700; font-size: 0.7em; }
+.tv-tie { margin: auto; text-align: center; }
+.tie-big { margin: 2vh 0; font-family: var(--display); font-weight: 700; font-size: 26vh; line-height: 1; font-variant-numeric: tabular-nums; }
+.tie-who { display: flex; flex-wrap: wrap; justify-content: center; gap: 2vh 2.4vw; margin-top: 4vh; }
+.tie-p { padding: 1vh 1.6vw; border-radius: 2vh; font-size: clamp(18px, 1.9vw, 46px); }
+.tie-p b { display: block; font-family: var(--display); font-weight: 600; }
+.tie-p span:last-child { font-weight: 700; font-variant-numeric: tabular-nums; }
+.tie-p.win { background: var(--green); color: var(--paper); }
+@media (prefers-reduced-motion: reduce) { .runner.go .av.run, .runner.trip .fly { animation: none; } }
+
 /* ¿Cuánto Cuesta? slider */
 .q-art.cc-art { width: min(100%, 22vh, 260px); margin-bottom: 6px; }
 @media (max-height: 700px) { .q-art.cc-art { width: 13vh; } .cur-pick { margin-bottom: 2px; } }
@@ -519,6 +608,7 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 4px solid 
       <button class="btn btn-turq" type="button" data-age="kid" id="p-age-kid"></button>
       <button class="btn btn-mari" type="button" data-age="adult" id="p-age-adult" style="margin-top:16px"></button>
     </section>
+    <section id="p-av" class="join" hidden></section>
     <section id="p-stage" aria-live="polite" hidden></section>
   </main>
   <div id="p-mission-modal" class="mission-modal" role="dialog" aria-modal="true" hidden></div>
@@ -542,6 +632,7 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 4px solid 
       <h2>On every screen</h2>
       <div class="h-screens" id="h-screens"></div>
       <div id="h-game"></div>
+      <div id="h-tie"></div>
       <h2>Players</h2>
       <div class="h-card" id="h-players"></div>
       <div id="h-test" hidden>
@@ -603,7 +694,7 @@ const SUPABASE_KEY = 'sb_publishable_rd536yZBzcnnatxXhJYt5w_8Vf0IuWQ';
 // Pictures live in the img folder next to this file.
 // If you replace a picture later, raise IMG_VERSION by one so phones fetch the new one.
 const IMG_VERSION = 12;
-const IMG_NAMES = ["eoe_cover", "eoe_1", "eoe_2", "eoe_3", "eoe_4", "eoe_5", "eoe_6", "eoe_7", "eoe_8", "eoe_9", "eoe_10", "eoe_11", "eoe_12", "cc_cover", "rof_cover", "qee_cover", "qee_1", "qee_2", "qee_3", "qee_4", "qee_5", "qee_6", "qee_7", "qee_8", "qee_9", "qee_10", "qee_11", "qee_12", "qee_13", "qee_14", "qee_15", "qee_16", "spot_cover", "mission_cover", "draw_cover", "spot_0", "spot_1", "spot_2", "spot_3", "spot_4", "spot_5", "spot_6", "spot_7", "spot_8", "spot_9", "spot_10", "spot_11", "spot_12", "spot_13", "spot_14", "spot_15", "spot_16", "spot_17", "spot_18", "spot_19", "spot_20", "spot_21", "spot_22", "spot_23", "spot_24", "spot_25", "pinata", "tree", "partridge", "mariachi", "donkey", "santa", "rings", "reindeer", "japan", "switzerland", "mexico", "peru", "puerto_rico", "venezuela", "denmark", "guatemala", "canada", "france", "italy"];
+const IMG_NAMES = ["eoe_cover", "eoe_1", "eoe_2", "eoe_3", "eoe_4", "eoe_5", "eoe_6", "eoe_7", "eoe_8", "eoe_9", "eoe_10", "eoe_11", "eoe_12", "cc_cover", "rof_cover", "qee_cover", "qee_1", "qee_2", "qee_3", "qee_4", "qee_5", "qee_6", "qee_7", "qee_8", "qee_9", "qee_10", "qee_11", "qee_12", "qee_13", "qee_14", "qee_15", "qee_16", "spot_cover", "mission_cover", "draw_cover", "spot_0", "spot_1", "spot_2", "spot_3", "spot_4", "spot_5", "spot_6", "spot_7", "spot_8", "spot_9", "spot_10", "spot_11", "spot_12", "spot_13", "spot_14", "spot_15", "spot_16", "spot_17", "spot_18", "spot_19", "spot_20", "spot_21", "spot_22", "spot_23", "spot_24", "spot_25", "av_chars", "av_hats", "race_cover", "pinata", "tree", "partridge", "mariachi", "donkey", "santa", "rings", "reindeer", "japan", "switzerland", "mexico", "peru", "puerto_rico", "venezuela", "denmark", "guatemala", "canada", "france", "italy"];
 const IMG = {};
 IMG_NAMES.forEach(k => { IMG[k] = `img/${k}.webp?v=${IMG_VERSION}`; });
 // Load every picture once at the start, so each question appears instantly.
@@ -863,7 +954,67 @@ const MISSION_KID = 12;
 GAMES.mission = { key: 'mission', items: [], choices: 1, cover: 'mission_cover', mission: true, fun: true,
   title: { es: '¡Misión Secreta!', en: 'Secret Mission' },
   how:   { es: 'Cumple tu misión secreta durante la fiesta sin que nadie se dé cuenta.', en: 'Pull off your secret mission during the party without getting caught.' } };
-const GAME_ORDER = ['eoe', 'cc', 'rof', 'qee', 'spot', 'mission', 'draw'].filter(g => g !== 'draw').concat('draw');
+// ---------- Avatars ----------
+// x, y, w, r: where a hat sits on each character (parts of its square) and its tilt. s, b: hat size and where its base is.
+const AV_CHARS = [
+  {"es": "Burro", "en": "Donkey", "x": 0.702, "y": 0.205, "w": 0.246, "r": 8},
+  {"es": "Gallina", "en": "Chicken", "x": 0.643, "y": 0.146, "w": 0.247, "r": 4},
+  {"es": "Cabra", "en": "Goat", "x": 0.701, "y": 0.157, "w": 0.231, "r": 8},
+  {"es": "Guajolote", "en": "Turkey", "x": 0.7, "y": 0.137, "w": 0.24, "r": 4},
+  {"es": "Llama", "en": "Llama", "x": 0.679, "y": 0.155, "w": 0.25, "r": 2},
+  {"es": "Chihuahua", "en": "Chihuahua", "x": 0.676, "y": 0.202, "w": 0.245, "r": 8},
+  {"es": "Cerdito", "en": "Pig", "x": 0.611, "y": 0.093, "w": 0.282, "r": 3},
+  {"es": "Perezoso", "en": "Sloth", "x": 0.681, "y": 0.114, "w": 0.281, "r": 14},
+  {"es": "Armadillo", "en": "Armadillo", "x": 0.729, "y": 0.208, "w": 0.226, "r": 14},
+  {"es": "Ajolote", "en": "Axolotl", "x": 0.708, "y": 0.198, "w": 0.29, "r": 4},
+  {"es": "Tamal", "en": "Tamal", "x": 0.526, "y": 0.055, "w": 0.338, "r": 0},
+  {"es": "Pupusa", "en": "Pupusa", "x": 0.494, "y": 0.159, "w": 0.334, "r": 0},
+  {"es": "Concha", "en": "Concha", "x": 0.514, "y": 0.172, "w": 0.325, "r": 0},
+  {"es": "Piñata", "en": "Piñata", "x": 0.502, "y": 0.116, "w": 0.222, "r": 0},
+  {"es": "Elote", "en": "Corn", "x": 0.587, "y": 0.084, "w": 0.252, "r": 3},
+  {"es": "Aguacate", "en": "Avocado", "x": 0.521, "y": 0.064, "w": 0.286, "r": 0}
+];
+const AV_HATS = [
+  {"es": "Sombrero", "en": "Sombrero", "s": 1.914, "b": 0.858},
+  {"es": "Corona", "en": "Crown", "s": 1.086, "b": 0.934},
+  {"es": "Gorrito de fiesta", "en": "Party hat", "s": 1.119, "b": 0.916},
+  {"es": "Gorro de invierno", "en": "Winter hat", "s": 1.282, "b": 0.867},
+  {"es": "Gorro de chef", "en": "Chef hat", "s": 1.138, "b": 0.921},
+  {"es": "Moño", "en": "Bow", "s": 1.19, "b": 0.735},
+  {"es": "Corona de flores", "en": "Flower crown", "s": 1.397, "b": 0.83},
+  {"es": "Chancla", "en": "Flip-flop", "s": 1.552, "b": 0.953}
+];
+const AV_COLORS = ['#1C8A8D', '#E48A2A', '#9F1A24', '#1F5A3A', '#C9A961', '#6B4A8A', '#F3C9B8', '#3B6EA8'];
+document.documentElement.style.setProperty('--av-chars', `url("${new URL(IMG.av_chars, location.href).href}")`);
+document.documentElement.style.setProperty('--av-hats', `url("${new URL(IMG.av_hats, location.href).href}")`);
+const hasAv = p => !!p && p.av_char != null && !!AV_CHARS[p.av_char];
+function avBody(c, h) {
+  const ch = AV_CHARS[c], ht = AV_HATS[h], n = v => (v * 100).toFixed(1) + '%';
+  const w = ch.w * (ht ? ht.s : 1);
+  return `<i class="av-c" style="background-position:${(c % 4) / 3 * 100}% ${Math.floor(c / 4) / 3 * 100}%">${ht ? `<i class="av-h" style="left:${n(ch.x - w / 2)};top:${n(ch.y - ht.b * w)};width:${n(w)};height:${n(w)};transform-origin:50% ${n(ht.b)};transform:rotate(${ch.r}deg);background-position:${(h % 4) / 3 * 100}% ${Math.floor(h / 4) * 100}%"></i>` : ''}</i>`;
+}
+// A player's avatar in its colored circle, or nothing if they don't have one yet.
+function av(p, cls) { return hasAv(p) ? `<span class="av ${cls || ''}" style="--k:${AV_COLORS[p.av_color] || AV_COLORS[0]}" aria-hidden="true">${avBody(p.av_char, p.av_hat)}</span>` : ''; }
+
+// ---------- ¡La Gran Carrera! ----------
+const RACE_KID = 55, RACE_ADULT = 80;     // taps to finish
+const RACE_FINAL = 4;                     // heats 1 to 3, then heat 4 is the final
+const RACE_COUNT = 3000, RACE_TRIP = 1200, RACE_MAX = 45000;
+GAMES.race = { key: 'race', items: [1, 2, 3, 4], choices: 1, cover: 'race_cover', race: true, fun: true,
+  title: { es: '¡La Gran Carrera!', en: 'The Great Race!' },
+  how:   { es: 'Toca tu teléfono lo más rápido que puedas para correr. ¡Cuidado con la chancla voladora!', en: 'Tap your phone as fast as you can to run. Watch out for the flying chancla!' } };
+function raceRank(rows) { return rows.slice().sort((a, b) => (a.ms == null) - (b.ms == null) || (a.ms || 0) - (b.ms || 0) || b.taps / b.goal - a.taps / a.goal || a.lane - b.lane); }
+function raceHeats(rows) { return [...new Set(rows.filter(r => r.heat < RACE_FINAL).map(r => r.heat))].length; }
+function racePass(rows) { return raceHeats(rows) === 2 ? 3 : 2; }   // how many from each heat reach the final
+
+// ---------- ¡Párale en 10! ----------
+const TIE_TARGET = 10000, TIE_SHOW = 3000, TIE_MAX = 25000;
+function tieWinner(rows) {
+  const done = rows.filter(r => r.ms != null).sort((a, b) => Math.abs(a.ms - TIE_TARGET) - Math.abs(b.ms - TIE_TARGET));
+  return done.length ? done[0].player_id : null;
+}
+const secs = ms => (ms / 1000).toFixed(2);
+const GAME_ORDER = ['eoe', 'cc', 'race', 'rof', 'qee', 'spot', 'mission', 'draw'].filter(g => g !== 'draw').concat('draw');
 
 // Words on the phones, in each player's language.
 const TX = {
@@ -886,6 +1037,9 @@ const TX = {
     mission_mark_done: '¡Lo logré!', mission_completed: '¡Misión cumplida!', mission_undo: 'Aún no la termino',
     mission_close: 'Cerrar', mission_secret_note: '¡Shhh! No le muestres tu pantalla a nadie.',
     mission_tv_reveal: '¡Mira la tele! Estamos revelando las misiones secretas.', mission_open_btn: 'Ver mi misión',
+    av_title: 'Elige tu personaje', av_who: 'Personaje', av_hat: 'Sombrero', av_color: 'Color', av_random: '¡Sorpréndeme!', av_ok: '¡Listo!', av_taken: 'Alguien acaba de elegir ese. Prueba otro.', av_edit: 'Cambiar mi personaje',
+    race_you: '¡Te toca correr!', race_how: 'Toca el botón grande lo más rápido que puedas.', race_cheer: '¡Mira la tele y échales porras!', race_later: 'Tú corres en la carrera {n}.', race_run: '¡CORRE!', race_trip: '¡Chanclazo!', race_done: '¡Llegaste!', race_place: 'Lugar {n}', race_final: '¡Pasas a la gran final!', race_out: '¡Bien corrido!', race_time: '{s} segundos',
+    tie_title: '¡Empate!', tie_how: 'Cuenta 10 segundos en tu mente y toca el botón. ¡El más cercano gana!', tie_stop: '¡PÁRALE!', tie_sent: '¡Listo! Mira la tele.', tie_you: 'Paraste en {s}', tie_watch: '¡Hay empate! Mira la tele.', tie_miss: 'No paraste a tiempo.',
     mission_intro_title: '¡Tienes una misión secreta!',
     mission_step1: 'Cúmplela durante la fiesta sin que nadie se dé cuenta.',
     mission_step2: 'Cuando la termines, toca “¡Lo logré!”',
@@ -912,6 +1066,9 @@ const TX = {
     mission_mark_done: 'I did it!', mission_completed: 'Mission complete!', mission_undo: 'Not done yet',
     mission_close: 'Close', mission_secret_note: 'Shhh! Don\u2019t show your screen to anyone.',
     mission_tv_reveal: 'Look at the TV! Secret missions are being revealed.', mission_open_btn: 'See my mission',
+    av_title: 'Pick your character', av_who: 'Character', av_hat: 'Hat', av_color: 'Color', av_random: 'Surprise me!', av_ok: 'Done!', av_taken: 'Someone just took that one. Try another.', av_edit: 'Change my character',
+    race_you: 'It\u2019s your turn to run!', race_how: 'Tap the big button as fast as you can.', race_cheer: 'Watch the TV and cheer them on!', race_later: 'You run in race {n}.', race_run: 'RUN!', race_trip: 'Chancla!', race_done: 'You made it!', race_place: 'Place: {n}', race_final: 'You\u2019re in the final!', race_out: 'Great running!', race_time: '{s} seconds',
+    tie_title: 'It\u2019s a tie!', tie_how: 'Count 10 seconds in your head, then tap the button. The closest wins!', tie_stop: 'STOP!', tie_sent: 'Got it! Look at the TV.', tie_you: 'You stopped at {s}', tie_watch: 'There\u2019s a tie! Look at the TV.', tie_miss: 'You didn\u2019t stop in time.',
     mission_intro_title: 'You have a secret mission!',
     mission_step1: 'Pull it off during the party without anyone noticing.',
     mission_step2: 'When you finish, tap “I did it!”',
@@ -1034,6 +1191,16 @@ function playerBoot() {
   document.querySelectorAll('[data-age]').forEach(b => b.addEventListener('click', () => chooseAge(b.dataset.age)));
   $('p-name').addEventListener('keydown', e => { if (e.key === 'Enter') joinGame(me && me.lang ? me.lang : 'es'); });
   $('p-change').addEventListener('click', () => showJoin(''));
+  $('p-hello').addEventListener('click', e => { if (e.target.closest('#p-av-edit') && !(P.race && P.race.t0)) showAvatar(); });
+  $('p-av').addEventListener('click', avatarClick);
+  $('p-stage').addEventListener('pointerdown', e => {
+    if (e.target.closest('#race-tap')) { e.preventDefault(); raceTap(); }
+    else if (e.target.closest('#tie-stop')) { e.preventDefault(); tieStop(); }
+  });
+  $('p-stage').addEventListener('contextmenu', e => { if (e.target.closest('#race-tap')) e.preventDefault(); });
+  // Keyboard and screen reader taps arrive as clicks without a pointer
+  $('p-stage').addEventListener('click', e => { if (e.detail === 0) { if (e.target.closest('#race-tap')) raceTap(); else if (e.target.closest('#tie-stop')) tieStop(); } });
+  setInterval(phoneTick, 100);
   $('p-mission-btn').addEventListener('click', () => openMissionModal());
   $('p-mission-modal').addEventListener('click', e => {
     if (e.target === $('p-mission-modal')) { if (!P.missionIntro) closeMissionModal(); return; }
@@ -1060,10 +1227,12 @@ function playerBoot() {
   $('p-stage').addEventListener('input', e => { if (e.target.id === 'cc-slider') movePrice(Number(e.target.value)); });
   if (!me || !me.name) { showJoin(''); return; }
   if (!me.age) { showAge(); return; }
+  if (!me.av) { showAvatar(); return; }
   startPlayer();
 }
 
 function showJoin(msg) {
+  closeAvatar();
   $('p-age').hidden = true;
   $('p-join').hidden = false;
   $('p-stage').hidden = true;
@@ -1076,7 +1245,7 @@ function showJoin(msg) {
 function joinGame(lang) {
   const name = $('p-name').value.trim().replace(/\s+/g, ' ').slice(0, 30);
   if (!name) { $('p-name-err').textContent = 'Escribe tu nombre. / Type your name.'; $('p-name').focus(); return; }
-  me = { id: (me && me.id) || makeId(), name, lang: lang === 'en' ? 'en' : 'es', age: me && me.age, missionSeen: me ? me.missionSeen : undefined, cur: me ? me.cur : undefined };
+  me = { id: (me && me.id) || makeId(), name, lang: lang === 'en' ? 'en' : 'es', age: me && me.age, missionSeen: me ? me.missionSeen : undefined, av: me ? me.av : undefined, cur: me ? me.cur : undefined };
   save(PLAYER_KEY, me);
   P.synced = false;
   P.gone = false;
@@ -1087,6 +1256,7 @@ function joinGame(lang) {
 // One tap: kid or grown-up. Asked once after the name (and again if someone changes their name).
 function showAge() {
   const en = me && me.lang === 'en';
+  closeAvatar();
   $('p-join').hidden = true; $('p-stage').hidden = true; $('p-head').hidden = true;
   $('p-age').hidden = false;
   $('p-age-hello').textContent = en ? `Hi, ${me.name}!` : `¡Hola, ${me.name}!`;
@@ -1100,7 +1270,77 @@ function chooseAge(age) {
   P.synced = false;
   P.spot = null; P.mission = null;   // redraw the ¡Encuéntralo! card for the new choice
   $('p-age').hidden = true;
-  startPlayer();
+  if (me.av) startPlayer(); else showAvatar();
+}
+
+// ---------- Avatar picker ----------
+const AVP = { open: false, c: 0, h: 0, k: 0, others: [], msg: '', timer: null, busy: false };
+function avFree(c, h) { const same = AVP.others.filter(o => o.av_char === c); return same.length < 2 && (h == null || !same.some(o => o.av_hat === h)); }
+function avRandom() {
+  const pick = a => a[Math.floor(Math.random() * a.length)], n = c => AVP.others.filter(o => o.av_char === c).length;
+  let cs = AV_CHARS.map((_, i) => i).filter(c => avFree(c));
+  const least = Math.min(...cs.map(n)); cs = cs.filter(c => n(c) === least);
+  if (!cs.length) return;
+  AVP.c = pick(cs);
+  AVP.h = pick(AV_HATS.map((_, i) => i).filter(x => avFree(AVP.c, x)));
+  AVP.k = Math.floor(Math.random() * AV_COLORS.length);
+}
+async function avLoad() {
+  const r = await sb.from('fam_players').select('*');
+  if (r.error) return false;
+  AVP.others = (r.data || []).filter(p => p.id !== me.id && p.av_char != null);
+  return !(r.data || []).length || 'av_char' in r.data[0];
+}
+async function showAvatar() {
+  if (!sb) { startPlayer(); return; }
+  AVP.open = true; AVP.msg = ''; AVP.edit = !!me.av;
+  $('p-join').hidden = true; $('p-age').hidden = true; $('p-stage').hidden = true; $('p-head').hidden = true;
+  $('p-av').hidden = false;
+  document.documentElement.lang = L();
+  if (!P.synced) await syncMe();
+  const ok = await avLoad();
+  if (!AVP.open) return;
+  if (!ok) { closeAvatar(); startPlayer(); return; }   // no avatars in the database yet: just play
+  if (me.av) { AVP.c = me.av.c; AVP.h = me.av.h; AVP.k = me.av.k; } else avRandom();
+  renderAvatar();
+  clearInterval(AVP.timer);
+  AVP.timer = setInterval(async () => { if (!document.hidden && !AVP.busy && await avLoad() && AVP.open) renderAvatar(); }, 4000);
+}
+function closeAvatar() { AVP.open = false; clearInterval(AVP.timer); $('p-av').hidden = true; }
+function renderAvatar() {
+  const lang = L(), cur = { av_char: AVP.c, av_hat: AVP.h, av_color: AVP.k };
+  const btn = (kind, i, on, off, label, inner) => `<button type="button" class="avp-b${on ? ' on' : ''}" data-av="${kind}" data-i="${i}" aria-pressed="${on}" aria-label="${esc(label)}"${off ? ' disabled' : ''}>${inner}</button>`;
+  setHtml($('p-av'), `<h1 class="avp-title">${esc(t('av_title'))}</h1>
+    <div class="avp-top">${av(cur, 'huge')}
+      <button type="button" class="btn btn-mari" data-av="random">${esc(t('av_random'))}</button></div>
+    <div class="avp-grid chars" role="group" aria-label="${esc(t('av_who'))}">${AV_CHARS.map((c, i) => btn('c', i, AVP.c === i, !avFree(i), c[lang], `<span class="av plain">${avBody(i, null)}</span>`)).join('')}</div>
+    <div class="avp-grid hats" role="group" aria-label="${esc(t('av_hat'))}">${AV_HATS.map((x, i) => btn('h', i, AVP.h === i, !avFree(AVP.c, i), x[lang], `<i class="avp-hat" style="background-position:${(i % 4) / 3 * 100}% ${Math.floor(i / 4) * 100}%"></i>`)).join('')}</div>
+    <div class="avp-grid colors" role="group" aria-label="${esc(t('av_color'))}">${AV_COLORS.map((k, i) => btn('k', i, AVP.k === i, false, `${t('av_color')} ${i + 1}`, `<i class="avp-dot" style="background:${k}"></i>`)).join('')}</div>
+    <div class="avp-save">${AVP.msg ? `<p class="q-status err" role="alert">${esc(t(AVP.msg))}</p>` : ''}
+      <button type="button" class="btn btn-green" data-av="ok">${ICON.check}<span>${esc(t('av_ok'))}</span></button></div>`);
+}
+async function avatarClick(e) {
+  const b = e.target.closest('[data-av]');
+  if (!b || b.disabled || AVP.busy) return;
+  const kind = b.dataset.av, i = Number(b.dataset.i);
+  AVP.msg = '';
+  if (kind === 'random') avRandom();
+  else if (kind === 'c') { AVP.c = i; if (!avFree(i, AVP.h)) AVP.h = AV_HATS.findIndex((_, x) => avFree(i, x)); }
+  else if (kind === 'h') AVP.h = i;
+  else if (kind === 'k') AVP.k = i;
+  else {
+    AVP.busy = true;
+    let res;
+    try {
+      if (!P.synced) await syncMe();
+      res = await sb.rpc('fam_avatar_set', { p_player: me.id, p_char: AVP.c, p_hat: AVP.h, p_color: AVP.k });
+    } catch (x) { res = { error: x }; }
+    AVP.busy = false;
+    if (!res.error && res.data === true) { me.av = { c: AVP.c, h: AVP.h, k: AVP.k }; save(PLAYER_KEY, me); closeAvatar(); startPlayer(); return; }
+    if (res.error) { console.error(res.error); AVP.msg = 'save_fail'; }
+    else { AVP.msg = 'av_taken'; await avLoad(); if (!avFree(AVP.c, AVP.h)) avRandom(); }
+  }
+  renderAvatar();
 }
 
 function startPlayer() {
@@ -1109,7 +1349,7 @@ function startPlayer() {
   $('p-stage').hidden = false;
   $('p-head').hidden = false;
   document.documentElement.lang = L();
-  $('p-hello').textContent = t('hello', { name: me.name });
+  setHtml($('p-hello'), (me.av ? `<button type="button" class="av-edit" id="p-av-edit" aria-label="${esc(t('av_edit'))}">${av({ av_char: me.av.c, av_hat: me.av.h, av_color: me.av.k })}</button>` : '') + `<span>${esc(t('hello', { name: me.name }))}</span>`);
   $('p-change').textContent = t('change');
   if (!sb) { P.offline = 'setup'; renderPlayer(); return; }
   renderPlayer();
@@ -1182,7 +1422,7 @@ function maybeMissionIntro() {
   }
   if (!P.mission || P.mission.done || P.missionOpen || P.missionIntro || !me || !P.party) return;
   if ($('p-stage').hidden || me.missionSeen === P.mission.idx) return;
-  if (GAMES[P.party.game] && (!P.game || P.game.phase === 'open')) return;
+  if (GAMES[P.party.game] && (!P.game || P.game.phase === 'open' || P.tie)) return;
   if (P.party.game === 'mission' && P.game.phase !== 'lobby') return;
   P.missionIntro = true;
   const step = (pic, k) => `<li><span class="pic" aria-hidden="true">${pic}</span><span>${esc(t(k))}</span></li>`;
@@ -1287,7 +1527,8 @@ async function pRefresh(checkMe) {
   }
   if (checkMe && P.synced && !P.mission) loadMyMission();
   const g = P.party.game;
-  if (!GAMES[g]) { P.game = null; renderPlayer(); maybeMissionIntro(); return; }
+  if (g !== 'race') P.race = null;   // the host left the race
+  if (!GAMES[g]) { P.game = null; P.tieRun = null; renderPlayer(); maybeMissionIntro(); return; }
   const gs = await sb.from('fam_games').select('*').eq('game', g).maybeSingle();
   if (seq !== P.seq) return;
   if (gs.error || !gs.data) { if (gs.error) console.error(gs.error); P.game = null; renderPlayer(); return; }
@@ -1311,6 +1552,21 @@ async function pRefresh(checkMe) {
     const right = (mine.data || []).filter(p => key[p.idx] != null && p.choice === key[p.idx]);
     final = { score: right.length, points: (mine.data || []).reduce((n, p) => n + pickPoints(g, p, key[p.idx]), 0), total: GAMES[g].items.length };
   }
+  // ¡La Gran Carrera!: every runner in this heat, and which heat is mine
+  let raceRows = null;
+  if (g === 'race' && st.phase !== 'lobby') {
+    const rr = await sb.from('fam_race').select('*');
+    if (seq !== P.seq) return;
+    raceRows = rr.data || [];
+  }
+  P.raceRows = raceRows;
+  let tie = null;
+  if (st.phase === 'final' && st.tie >= 1 && st.tie <= 3) {
+    const tr = await sb.from('fam_ties').select('*').eq('game', g);
+    if (seq !== P.seq) return;
+    tie = tr.data || [];
+  }
+  P.tie = tie;
   // ¡Dibújalo!: who's drawing, and the word once the turn is over (the drawing itself is only on the TV)
   let drawTurn = null;
   if (g === 'draw' && (st.phase === 'open' || st.phase === 'revealed')) {
@@ -1368,6 +1624,92 @@ async function playerPick(choice) {
     return;
   }
   renderPlayer();
+}
+
+// ---------- ¡La Gran Carrera! on the phone ----------
+// The phone counts its own taps and times itself, so slow Wi-Fi never decides who wins.
+function racePhoneHtml(st, lang) {
+  const rows = P.raceRows || [], mine = rows.find(r => r.heat === st.idx && r.player_id === me.id);
+  const big = me.av ? av({ av_char: me.av.c, av_hat: me.av.h, av_color: me.av.k }, 'big') : '';
+  const card = (title, msg, extra) => `<div class="card center">${big}<p class="big-msg">${esc(title)}</p>${msg ? `<p class="mid-msg">${esc(msg)}</p>` : ''}${extra || ''}</div>`;
+  if (st.phase !== 'open' || st.step < 2 || !mine) P.race = null;
+  if (st.phase !== 'final' && !mine) {
+    const later = rows.find(r => r.player_id === me.id && r.heat > st.idx);
+    return card(GAMES.race.title[lang], t('race_cheer'), later ? `<p class="big-msg" style="color:var(--green)">${esc(t('race_later', { n: later.heat }))}</p>` : '');
+  }
+  if (st.phase === 'open' && st.step < 2) return card(t('race_you'), t('race_how'), `<p class="big-msg" style="color:var(--green)">${esc(t('get_ready'))}</p>`);
+  if (st.phase === 'open') {
+    if (!P.race) P.race = { heat: st.idx, t0: performance.now() + (mine.taps ? 0 : RACE_COUNT), taps: mine.taps, sent: mine.taps, ms: mine.ms, goal: mine.goal, trip: mine.taps ? null : mine.trip, lastSend: 0 };
+    return `<div class="race-phone"><div class="race-bar"><span id="race-fill"></span></div>
+      <button type="button" class="race-tap" id="race-tap">${big}<span id="race-word"></span></button></div>`;
+  }
+  const inHeat = raceRank(rows.filter(r => r.heat === st.idx)), place = inHeat.findIndex(r => r.player_id === me.id) + 1;
+  if (!place) return card(t('race_out'), t('see_tv'));
+  const time = inHeat[place - 1].ms ? `<p class="mid-msg">${esc(t('race_time', { s: secs(inHeat[place - 1].ms) }))}</p>` : '';
+  const on = st.phase === 'revealed' && inHeat[place - 1].taps > 0 && place <= racePass(rows);
+  return card(t('race_place', { n: place }), '', `${time}<p class="big-msg" style="color:var(--green)">${esc(t(on ? 'race_final' : 'race_out'))}</p>`);
+}
+function raceTap() {
+  const r = P.race; if (!r || r.ms) return;
+  const at = performance.now() - r.t0;
+  if (at < 0 || (r.trip && at >= r.trip && at < r.trip + RACE_TRIP)) return;
+  r.taps++;
+  if (r.taps >= r.goal) { r.taps = r.goal; r.ms = Math.max(1000, Math.round(at)); raceSend(); }
+  syncRace();
+}
+async function raceSend() {
+  const r = P.race; if (!r || r.sending) return;
+  r.sending = true; r.lastSend = performance.now();
+  const taps = r.taps, ms = r.ms || null;
+  let res; try { res = await sb.rpc('fam_race_tap', { p_player: me.id, p_heat: r.heat, p_taps: taps, p_ms: ms }); } catch (e) { res = { error: e }; }
+  r.sending = false;
+  if (!res.error) { r.sent = Math.max(r.sent, taps); if (ms) r.finSent = true; }
+}
+function syncRace() {
+  const r = P.race, w = $('race-word'), b = $('race-tap');
+  if (!r || !w) return;
+  const at = performance.now() - r.t0, trip = r.trip && at >= r.trip && at < r.trip + RACE_TRIP && !r.ms;
+  const word = r.ms ? t('race_done') : at < 0 ? String(Math.ceil(-at / 1000)) : trip ? t('race_trip') : t('race_run');
+  if (w.textContent !== word) w.textContent = word;
+  b.classList.toggle('wait', at < 0); b.classList.toggle('trip', !!trip); b.classList.toggle('done', !!r.ms);
+  $('race-fill').style.width = (r.taps / r.goal * 100) + '%';
+}
+// ---------- ¡Párale en 10! on the phone ----------
+function tiePhoneHtml(st) {
+  const mine = P.tie.find(r => r.player_id === me.id);
+  const card = (a, b) => `<div class="card center">${me.av ? av({ av_char: me.av.c, av_hat: me.av.h, av_color: me.av.k }, 'big') : ''}<p class="big-msg">${esc(a)}</p>${b ? `<p class="mid-msg">${esc(b)}</p>` : ''}</div>`;
+  if (st.tie !== 2) P.tieRun = null;
+  if (!mine) return card(t('tie_watch'), '');
+  if (st.tie === 1) return card(t('tie_title'), t('tie_how'));
+  if (st.tie === 3) return card(mine.ms ? t('tie_you', { s: secs(mine.ms) }) : t('tie_miss'), t('see_tv'));
+  if (mine.ms || (P.tieRun && P.tieRun.ms)) return card(t('tie_sent'), '');
+  if (!P.tieRun) P.tieRun = { game: st.game, t0: performance.now() + RACE_COUNT, ms: null };
+  return `<div class="race-phone"><div class="tie-clock" id="tie-clock"></div>
+    <button type="button" class="race-tap stop" id="tie-stop" disabled><span>${esc(t('tie_stop'))}</span></button></div>`;
+}
+function tieText(at) { return at < 0 ? String(Math.ceil(-at / 1000)) : at < TIE_SHOW ? (at / 1000).toFixed(1) : '???'; }
+function syncTie() {
+  const r = P.tieRun, c = $('tie-clock'), b = $('tie-stop');
+  if (!r || !c) return;
+  const at = performance.now() - r.t0, txt = tieText(at);
+  if (c.textContent !== txt) c.textContent = txt;
+  b.disabled = at < TIE_SHOW;
+}
+async function tieStop() {
+  const r = P.tieRun; if (!r || r.ms) return;
+  const at = Math.round(performance.now() - r.t0);
+  if (at < TIE_SHOW) return;
+  r.ms = at;
+  renderPlayer();
+  for (let i = 0; i < 3; i++) {
+    let res; try { res = await sb.rpc('fam_tie_stop', { p_player: me.id, p_game: r.game, p_ms: at }); } catch (e) { res = { error: e }; }
+    if (!res.error) return;
+    await new Promise(ok => setTimeout(ok, 600));
+  }
+}
+function phoneTick() {
+  if (P.race) { const r = P.race; syncRace(); if ((r.taps > r.sent || (r.ms && !r.finSent)) && performance.now() - r.lastSend > 350) raceSend(); }
+  if (P.tieRun) syncTie();
 }
 
 // ---------- ¿Cuánto Cuesta? slider ----------
@@ -1474,6 +1816,9 @@ function renderPlayer() {
       <p class="big-msg" style="color:var(--green)">${esc(t('get_ready'))}</p></div>`;
     return;
   }
+  if (st.game === 'race') { el.innerHTML = racePhoneHtml(st, lang); syncRace(); return; }
+  if (st.phase === 'final' && P.tie) { el.innerHTML = tiePhoneHtml(st); syncTie(); return; }
+  P.tieRun = null;
   if (st.phase === 'final' && game.fun) {
     el.innerHTML = `<div class="card center">
       <div class="badge-circle ok">${ICON.check}</div>
@@ -1679,6 +2024,8 @@ function tvBoot() {
     .on('postgres_changes', { event: '*', schema: 'public', table: 'fam_reveals' }, () => vSoon(150))
     .on('postgres_changes', { event: '*', schema: 'public', table: 'fam_spot_rounds' }, () => vSoon(150))
     .on('postgres_changes', { event: '*', schema: 'public', table: 'fam_draw_turns' }, p => tvDrawRow(p))
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'fam_race' }, p => tvRaceRow(p))
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'fam_ties' }, () => vSoon(150))
     .on('postgres_changes', { event: '*', schema: 'public', table: 'fam_players' }, () => vSoon(800))
     .on('postgres_changes', { event: '*', schema: 'public', table: 'fam_picks' }, p => {
       const g = (p.new && p.new.game) || (p.old && p.old.game);
@@ -1692,6 +2039,7 @@ function tvBoot() {
     .subscribe();
   setInterval(() => { const el = $('tv-draw-timer'); if (el && V.drawTurn && V.drawTurn.deadline) el.textContent = secondsLeft(V.drawTurn.deadline); }, 250);
   setInterval(() => tickTimer('tv-timer', V.spotRound && V.games.spot && V.games.spot.phase === 'open' ? V.spotRound.deadline : null), 250);
+  setInterval(tvRaceTick, 100);
   vRefresh();
 }
 
@@ -1719,17 +2067,25 @@ async function fetchRoom(o, withReveals) {
   const [party, games, players] = await Promise.all([
     sb.from('fam_party').select('game').eq('id', 1).maybeSingle(),
     sb.from('fam_games').select('*'),
-    sb.from('fam_players').select('id, name, is_test, age, created_at').order('created_at')
+    sb.from('fam_players').select('*').order('created_at')
   ]);
   if (party.error || games.error || players.error) { console.error(party.error || games.error || players.error); return false; }
   o.party = party.data || { game: 'lobby' };
   o.games = {}; (games.data || []).forEach(g => { o.games[g.game] = g; });
   o.players = players.data || [];
-  o.picks = []; o.reveals = []; o.spotRound = null; o.drawTurn = null; o.drawTurns = []; o.missionList = [];
+  o.picks = []; o.reveals = []; o.spotRound = null; o.drawTurn = null; o.drawTurns = []; o.missionList = []; o.race = []; o.ties = [];
   const g = o.party.game, st = o.games[g];
   if (g === 'spot' && st && st.idx > 0 && st.phase !== 'final') {
     const rr = await sb.from('fam_spot_rounds').select('*').eq('round', st.idx).maybeSingle();
     o.spotRound = rr.data || null;
+  }
+  if (g === 'race' && st && st.phase !== 'lobby') {
+    const rr = await sb.from('fam_race').select('*').order('lane');
+    o.race = rr.data || [];
+  }
+  if (st && st.phase === 'final' && st.tie) {
+    const tr = await sb.from('fam_ties').select('*').eq('game', g);
+    o.ties = tr.data || [];
   }
   if (g === 'mission' && st && st.phase !== 'lobby') {
     const ml = await sb.rpc('fam_mission_reveal_list');
@@ -1751,7 +2107,7 @@ async function fetchRoom(o, withReveals) {
       const res = await Promise.all(jobs);
       o.picks = res[0].data || [];
       o.reveals = res[1] ? (res[1].data || []) : [];
-    } else if (st.phase === 'final' && withReveals) {
+    } else if (st.phase === 'final') {
       const [picks, reveals] = await Promise.all([
         sb.from('fam_picks').select('player_id, choice, idx, step').eq('game', g),
         sb.from('fam_reveals').select('idx, correct').eq('game', g)
@@ -1783,6 +2139,9 @@ function renderTv() {
   const g = V.party.game, st = V.games[g], game = GAMES[g];
   if (!game || !st) { el.innerHTML = tvLobby(); return; }
   if (st.phase === 'lobby' || st.idx < 1) { el.innerHTML = tvGameLobby(game); return; }
+  if (g === 'race') { tvRace(st, el); return; }
+  if (st.phase === 'final' && st.tie >= 1 && st.tie <= 3) { el.innerHTML = tvTie(st, game); tvRaceTick(); return; }
+  V.tieRun = null;
   if (g === 'mission') { el.innerHTML = tvMission(st); return; }
   if (g === 'draw' && st.phase !== 'lobby' && st.idx >= 1) { tvDraw(st, game); return; }
   if (st.phase === 'final') { el.innerHTML = game.fun ? tvEoeFinal(game) : tvFinal(game); return; }
@@ -1850,7 +2209,7 @@ function tvMission(st) {
   if (st.phase === 'final') {
     const cards = list.map(d => {
       const m = MISSIONS[d.mission];
-      return `<div class="tv-mission-item"><div class="who">${m && m.icon ? m.icon + ' ' : ''}${esc(d.name)}</div>${m ? `<div class="txt">${esc(m.es)}</div><div class="txt en">${esc(m.en)}</div>` : ''}</div>`;
+      return `<div class="tv-mission-item"><div class="who">${av(V.players.find(p => p.name === d.name))}${m && m.icon ? m.icon + ' ' : ''}${esc(d.name)}</div>${m ? `<div class="txt">${esc(m.es)}</div><div class="txt en">${esc(m.en)}</div>` : ''}</div>`;
     }).join('');
     return `<div class="tv-final">
       <div class="tv-final-head"><h1 class="tv-title" style="font-size:clamp(34px,4.6vw,112px)">¡Agentes Secretos!</h1><p class="tv-sub" style="margin:0">Secret Agents (${list.length})</p></div>
@@ -1866,7 +2225,7 @@ function tvMission(st) {
   return `<div class="tv-mission">
     <div class="tv-mission-badge">Misión ${at + 1} de ${list.length} / Mission ${at + 1} of ${list.length}</div>
     ${named
-      ? `<h1 class="tv-title${anim}">¡Fue ${esc(d.name)}!</h1><p class="tv-sub" style="margin:0">It was ${esc(d.name)}!</p>`
+      ? `${av(V.players.find(p => p.name === d.name), 'pod')}<h1 class="tv-title${anim}">¡Fue ${esc(d.name)}!</h1><p class="tv-sub" style="margin:0">It was ${esc(d.name)}!</p>`
       : `<h1 class="tv-title">¿Quién fue?</h1><p class="tv-sub" style="margin:0">Who was it?</p>`}
     <div class="tv-mission-card${named ? '' : anim}">
       <div class="icon">${m && m.icon ? m.icon : '🕵️'}</div>
@@ -1877,7 +2236,7 @@ function tvMission(st) {
 
 function tvLobby() {
   const n = V.players.length;
-  const chips = V.players.slice(0, 60).map(p => `<span class="chip">${esc(p.name)}</span>`).join('');
+  const chips = V.players.slice(0, 60).map(p => `<span class="chip">${av(p)}${esc(p.name)}</span>`).join('');
   return `<div class="tv-lobby">
     <div>
       <h1 class="tv-title">Noche de Juegos</h1>
@@ -1917,7 +2276,7 @@ function tvPrice(game, st, it, rv, anim) {
     .sort((a, b) => a.v - b.v || a.who.name.localeCompare(b.who.name));
   const real = rv ? rv.correct : null;
   const best = rv && rows.length ? Math.min(...rows.map(x => Math.abs(x.v - real))) : null;
-  const tags = rows.map(x => `<div class="guess${best != null && Math.abs(x.v - real) === best ? ' win' : ''}" data-x="${pct(x.v).toFixed(2)}"><b>${esc(x.who.name)}</b><span>${cash(x.v)}<i> \u00b7 ${cash(x.v, 'MXN')}</i></span></div>`).join('');
+  const tags = rows.map(x => `<div class="guess${best != null && Math.abs(x.v - real) === best ? ' win' : ''}" data-x="${pct(x.v).toFixed(2)}"><b>${av(x.who)}${esc(x.who.name)}</b><span>${cash(x.v)}<i> \u00b7 ${cash(x.v, 'MXN')}</i></span></div>`).join('');
   const ticks = rows.map(x => `<span class="tick" style="left:${pct(x.v).toFixed(2)}%"></span>`).join('');
   let mid = '', side = '';
   if (rv) {
@@ -2191,29 +2550,115 @@ function tvRof(game, st, it, rv, anim) {
   </div>`;
 }
 
-function tvFinal(game) {
-  const rows = scoreRows(V.players, V.picks, V.reveals, V.party.game);
-  const distinct = [...new Set(rows.map(r => r.score))].filter(s => s > 0).sort((a, b) => b - a).slice(0, 3);
-  const onPodium = new Set();
-  const place = (rank) => {
-    const s = distinct[rank - 1];
-    if (s == null) return `<div class="place p${rank}"></div>`;
-    const names = rows.filter(r => r.score === s).sort((a, b) => a.name.localeCompare(b.name));
-    names.forEach(r => onPodium.add(r.id));
+const pl = id => V.players.find(p => p.id === id);
+// Groups of players for 1st, 2nd, and 3rd. If there was a tiebreaker, its winner stands alone in 1st.
+function podiumHtml(groups) {
+  const place = rank => {
+    const g = groups[rank - 1];
+    if (!g) return `<div class="place p${rank}"></div>`;
+    const big = g.names.length <= 2;
+    const names = big ? `<div class="pod-row">${g.names.map(r => `<div>${av(pl(r.id), 'pod')}<div>${esc(r.name)}</div></div>`).join('')}</div>` : g.names.map(r => `${av(pl(r.id))}${esc(r.name)}`).join('<br>');
     return `<div class="place p${rank}">
-      <div class="names">${names.map(r => esc(r.name)).join('<br>')}</div>
-      <div class="block"><span class="num">${rank}</span><span class="pts">${s} ${plural(s, 'punto', 'puntos')} / ${s} ${plural(s, 'point', 'points')}</span></div>
+      <div class="names">${names}</div>
+      <div class="block"><span class="num">${rank}</span><span class="pts">${g.text}</span></div>
     </div>`;
   };
-  // Podium order on screen: 2nd, 1st, 3rd
-  const podium = `<div class="podium">${place(2)}${place(1)}${place(3)}</div>`;
+  return `<div class="podium">${place(2)}${place(1)}${place(3)}</div>`;   // 2nd, 1st, 3rd on screen
+}
+function tvFinal(game) {
+  const rows = scoreRows(V.players, V.picks, V.reveals, V.party.game), st = V.games[V.party.game] || {};
+  const byName = (a, b) => a.name.localeCompare(b.name);
+  let groups = [...new Set(rows.map(r => r.score))].filter(s => s > 0).sort((a, b) => b - a)
+    .map(s => ({ names: rows.filter(r => r.score === s).sort(byName), text: `${s} ${plural(s, 'punto', 'puntos')} / ${s} ${plural(s, 'point', 'points')}` }));
+  const win = st.tie === 4 ? tieWinner(V.ties || []) : null;
+  if (win && groups.length && groups[0].names.length > 1 && groups[0].names.some(r => r.id === win)) {
+    const top = groups[0];
+    groups = [{ names: top.names.filter(r => r.id === win), text: top.text }, { names: top.names.filter(r => r.id !== win), text: top.text }].concat(groups.slice(1));
+  }
+  groups = groups.slice(0, 3);
+  const onPodium = new Set(groups.flatMap(g => g.names.map(r => r.id)));
+  const podium = podiumHtml(groups);
   const rest = rows.filter(r => !onPodium.has(r.id)).sort((a, b) => b.score - a.score || a.name.localeCompare(b.name));   // most points first
   const restHtml = rest.length ? `<div class="everyone"><h3>${onPodium.size ? 'Y todos los demás' : 'Todos'} <span class="en">/ ${onPodium.size ? 'And everyone else' : 'Everyone'}</span></h3>
-      <ul>${rest.map(r => `<li><b>${esc(r.name)}</b><span>${r.score}</span></li>`).join('')}</ul></div>` : '';
+      <ul>${rest.map(r => `<li><b>${av(pl(r.id))}${esc(r.name)}</b><span>${r.score}</span></li>`).join('')}</ul></div>` : '';
   return `<div class="tv-final">
     <div class="tv-final-head"><h1 class="tv-title" style="font-size:clamp(36px,5vw,120px)">¡Resultados!</h1><p class="tv-sub" style="margin:0">${esc(game.title.es)} / Final scores</p></div>
     ${podium}${restHtml}
   </div>`;
+}
+
+// ---------- ¡La Gran Carrera! on the TV ----------
+function heatName(i) { return i === RACE_FINAL ? ['¡La gran final!', 'The big final!'] : [`Carrera ${i}`, `Race ${i}`]; }
+function tvRace(st, el) {
+  const rows = V.race.filter(r => r.heat === st.idx && pl(r.player_id)), nm = heatName(st.idx);
+  if (st.phase === 'final') {
+    const rank = raceRank(rows), medal = r => ({ names: [pl(r.player_id)], text: r.ms ? `${secs(r.ms)} segundos / seconds` : '' });
+    const rest = rank.slice(3);
+    el.innerHTML = `<div class="tv-final"><div class="tv-final-head"><h1 class="tv-title" style="font-size:clamp(36px,5vw,120px)">¡Tenemos ganador!</h1><p class="tv-sub" style="margin:0">We have a winner!</p></div>
+      ${podiumHtml(rank.slice(0, 3).map(medal))}
+      ${rest.length ? `<div class="everyone"><h3>También en la final <span class="en">/ Also in the final</span></h3><ul>${rest.map(r => `<li><b>${av(pl(r.player_id))}${esc(pl(r.player_id).name)}</b><span>${r.ms ? secs(r.ms) : ''}</span></li>`).join('')}</ul></div>` : ''}</div>`;
+    return;
+  }
+  if (st.phase === 'revealed') {
+    const pass = racePass(V.race);
+    el.innerHTML = `<div class="tv-final"><div class="tv-final-head"><h1 class="tv-title" style="font-size:clamp(34px,4.6vw,110px)">${nm[0]}: resultados</h1><p class="tv-sub" style="margin:0">${nm[1]}: results</p></div>
+      <ol class="race-results">${raceRank(rows).map((r, i) => `<li class="${i < pass && r.taps > 0 ? 'in' : ''}"><span class="n">${i + 1}</span>${av(pl(r.player_id))}<b>${esc(pl(r.player_id).name)}</b><span class="s">${r.ms ? secs(r.ms) : ''}</span>${i < pass && r.taps > 0 ? '<span class="go">¡A la final! / To the final!</span>' : ''}</li>`).join('')}</ol></div>`;
+    return;
+  }
+  const key = 'race' + st.idx + rows.map(r => r.player_id).join('');
+  const stage = $('tv-stage');
+  if (V.raceKey !== key || !$('tv-race')) {
+    V.raceKey = key; V.raceT0 = null;
+    stage.innerHTML = `<div class="tv-race" id="tv-race" style="--n:${Math.max(rows.length, 5)}">
+      <div class="race-head"><h1 class="tv-title">${nm[0]}</h1><p class="tv-sub">${nm[1]}</p><p class="race-msg" id="race-msg"></p></div>
+      <div class="race-track">${rows.map(r => { const p = pl(r.player_id); return `<div class="lane" style="--k:${hasAv(p) ? AV_COLORS[p.av_color] : '#C9A961'}"><div class="who">${esc(p.name)}</div><div class="road"><div class="runner" data-run="${p.id}"><span class="av run">${hasAv(p) ? avBody(p.av_char, p.av_hat) : '<i class="av-c none">🏃</i>'}</span><i class="fly"></i></div><span class="flag" data-flag="${p.id}"></span></div></div>`; }).join('')}<div class="finish"></div></div>
+      <div class="race-count" id="race-count" hidden></div></div>`;
+    stage._html = null;
+  }
+  if (st.step < 2) V.raceT0 = null;
+  else if (V.raceT0 == null) V.raceT0 = performance.now() + (rows.some(r => r.taps) ? 0 : RACE_COUNT);
+  setHtml($('race-msg'), st.step < 2 ? bi('Corredores, ¡tomen sus teléfonos!', 'Runners, grab your phones!') : bi('¡Toquen, toquen, toquen!', 'Tap, tap, tap!'));
+  tvRaceTick();
+}
+function tvRaceRow(p) {
+  const n = p.new || {};
+  const st = V.games && V.games.race;
+  if (!V.party || V.party.game !== 'race' || !st || st.phase !== 'open' || st.step < 2 || n.heat !== st.idx) return;
+  const row = V.race.find(r => r.heat === n.heat && r.player_id === n.player_id);
+  if (row) { row.taps = Math.max(row.taps, n.taps); row.ms = n.ms || row.ms; }
+}
+function tvRaceTick() {
+  const st = V.party && V.games[V.party.game];
+  if (st && V.party.game === 'race' && st.phase === 'open' && $('tv-race')) {
+    const at = V.raceT0 == null ? null : performance.now() - V.raceT0, c = $('race-count');
+    c.hidden = at == null || at > 900;
+    if (at != null) { const x = at < 0 ? String(Math.ceil(-at / 1000)) : '¡Ya!'; if (c.textContent !== x) c.textContent = x; }
+    const rows = V.race.filter(r => r.heat === st.idx), rank = raceRank(rows);
+    rows.forEach(r => {
+      const el = document.querySelector(`[data-run="${r.player_id}"]`); if (!el) return;
+      const trip = at != null && r.trip && at >= r.trip && at < r.trip + RACE_TRIP && !r.ms;
+      el._p = at == null ? 0 : Math.max(el._p || 0, r.taps / r.goal);   // never slides backward
+      el.style.setProperty('--p', el._p);
+      el.classList.toggle('go', at != null && at > 0 && !r.ms && r.taps > 0 && !trip);
+      el.classList.toggle('trip', !!trip); el.classList.toggle('done', !!r.ms);
+      const f = document.querySelector(`[data-flag="${r.player_id}"]`), txt = r.ms ? String(rank.indexOf(r) + 1) : '';
+      if (f.textContent !== txt) { f.textContent = txt; f.classList.toggle('on', !!txt); }
+    });
+  }
+  const c = $('tv-tie-clock');
+  if (c && V.tieRun) { const x = tieText(performance.now() - V.tieRun.t0); if (c.textContent !== x) c.textContent = x; }
+}
+// ---------- ¡Párale en 10! on the TV ----------
+function tvTie(st, game) {
+  const rows = (V.ties || []).filter(r => pl(r.player_id));
+  if (st.tie !== 2) V.tieRun = null; else if (!V.tieRun) V.tieRun = { t0: performance.now() + RACE_COUNT };
+  const win = tieWinner(rows);
+  const order = st.tie === 3 ? rows.slice().sort((a, b) => (a.ms == null) - (b.ms == null) || Math.abs(a.ms - TIE_TARGET) - Math.abs(b.ms - TIE_TARGET)) : rows;
+  const who = `<div class="tie-who">${order.map(r => { const p = pl(r.player_id); return `<div class="tie-p${st.tie === 3 && r.player_id === win ? ' win' : ''}">${av(p, 'pod')}<b>${esc(p.name)}</b><span>${st.tie === 3 ? (r.ms ? secs(r.ms) : '—') : st.tie === 2 && r.ms ? '¡Listo!' : '&nbsp;'}</span></div>`; }).join('')}</div>`;
+  const mid = st.tie === 1 ? `<div class="tv-how">${bi('Cuenten 10 segundos en su mente y toquen el botón. ¡El más cercano gana!', 'Count 10 seconds in your head, then tap the button. The closest wins!')}</div>`
+    : st.tie === 2 ? '<div class="tie-big" id="tv-tie-clock"></div>'
+    : `<div class="tv-how">${win ? bi(`¡Gana ${esc(pl(win).name)}!`, `${esc(pl(win).name)} wins!`) : bi('Nadie paró el reloj.', 'Nobody stopped the clock.')}</div>`;
+  return `<div class="tv-tie"><h1 class="tv-title">${st.tie === 1 ? '¡Empate!' : '¡Párale en 10!'}</h1><p class="tv-sub">${st.tie === 1 ? `${esc(game.title.es)}: ¡Párale en 10! / Tiebreaker: Stop at 10!` : 'Stop at 10!'}</p>${mid}${who}</div>`;
 }
 
 // =====================================================================
@@ -2262,11 +2707,14 @@ async function hostStart() {
     .on('postgres_changes', { event: '*', schema: 'public', table: 'fam_games' }, () => hSoon(100))
     .on('postgres_changes', { event: '*', schema: 'public', table: 'fam_spot_rounds' }, () => hSoon(100))
     .on('postgres_changes', { event: '*', schema: 'public', table: 'fam_draw_turns' }, p => { if (!p.new || p.new.ready !== undefined) hSoon(400); })
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'fam_race' }, () => hSoon(700))
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'fam_ties' }, () => hSoon(200))
     .on('postgres_changes', { event: '*', schema: 'public', table: 'fam_players' }, () => hSoon(600))
     .on('postgres_changes', { event: '*', schema: 'public', table: 'fam_picks' }, () => hSoon(700))
     .subscribe(status => { liveStatus(H, status); if (status === 'SUBSCRIBED') hRefresh(); });
   setInterval(() => { if (!document.hidden && backupDue(H)) hRefresh(); }, 2500);
   setInterval(spotTick, 500);
+  setInterval(raceTick, 500);
   // Shows whether the iPad drawing pad is connected (and warns if two are open).
   const live = sb.channel('fam-draw-live', { config: { broadcast: { self: false } } });
   live.on('presence', { event: 'sync' }, () => {
@@ -2310,6 +2758,7 @@ function statusText(game, st) {
   if (!st || st.phase === 'lobby' || st.idx < 1) return 'Not started';
   if (st.phase === 'final') return game.fun ? 'Showing the summary' : 'Showing final scores';
   if (game.mission) return 'Reveal in progress';
+  if (game.race) return st.idx === RACE_FINAL ? 'Final' : `Heat ${st.idx}`;
   return `Question ${st.idx} of ${game.items.length}: ${st.phase === 'open' ? 'answering' : 'revealed'}`;
 }
 
@@ -2337,6 +2786,8 @@ function renderHost() {
     setHtml(box, hostSpotHtml());
   } else if (on === 'qee') {
     setHtml(box, hostQeeHtml());
+  } else if (on === 'race') {
+    setHtml(box, hostRaceHtml());
   } else if (on === 'mission') {
     setHtml(box, hostMissionHtml());
   } else if (on === 'draw') {
@@ -2378,8 +2829,10 @@ function renderHost() {
       </div>`);
   }
 
+  setHtml($('h-tie'), hostTieHtml(on));
+
   // Players
-  const list = H.players.map(p => `<span class="h-player${p.is_test ? ' test' : ''}">${esc(p.name)}${p.age === 'kid' ? ' <small style="color:var(--turq)">kid</small>' : ''}<button type="button" data-act="remove" data-id="${p.id}" data-confirm aria-label="Remove ${esc(p.name)}">\u2715</button></span>`).join('');
+  const list = H.players.map(p => `<span class="h-player${p.is_test ? ' test' : ''}">${av(p)}${esc(p.name)}${p.age === 'kid' ? ' <small style="color:var(--turq)">kid</small>' : ''}<button type="button" data-act="remove" data-id="${p.id}" data-confirm aria-label="Remove ${esc(p.name)}">\u2715</button></span>`).join('');
   setHtml($('h-players'), `<b>${H.players.length} ${plural(H.players.length, 'player', 'players')}</b>
     <p class="h-note" style="margin-top:4px">Tap \u2715 twice to remove a name. Their phone will ask for a new one.</p>
     <div class="h-players">${list}</div>`);
@@ -2397,6 +2850,95 @@ function hostItem(g, idx, label) {
 }
 
 // ¡Dibújalo! controls. The iPad runs each turn; these are for starting, skipping, and the ending.
+function hostRaceHtml() {
+  const st = H.games.race || { phase: 'lobby', idx: 0, step: 1 }, all = H.race || [], n = H.players.length;
+  const rows = all.filter(r => r.heat === st.idx), heats = raceHeats(all), small = n <= 9;
+  const name = i => i === RACE_FINAL ? 'the final' : `heat ${i}`;
+  const open = (i, txt, cls) => `<button class="h-btn${cls === 0 ? '' : ' primary'}" type="button" data-act="race-open" data-idx="${i}">${txt}</button>`;
+  let status, primary, extra = '';
+  if (st.phase === 'lobby' || st.idx < 1) {
+    status = 'Not started';
+    primary = n < 2 ? '<button class="h-btn primary" type="button" disabled>Waiting for at least 2 players</button>' : small ? open(RACE_FINAL, 'Line everyone up') : open(1, 'Line up heat 1');
+  } else if (st.phase === 'open' && st.step < 2) {
+    status = `${st.idx === RACE_FINAL ? 'Final' : `Heat ${st.idx} of ${heats}`}: ${rows.length} runners lined up`;
+    primary = `<button class="h-btn primary" type="button" data-act="race-go">Start the race!</button>`;
+  } else if (st.phase === 'open') {
+    const f = rows.filter(r => r.ms).length;
+    status = `${st.idx === RACE_FINAL ? 'Final' : `Heat ${st.idx} of ${heats}`}: running`;
+    primary = `<button class="h-btn primary" type="button" data-act="race-end">End this race now</button>`;
+    extra = `<div class="h-answered">${f} of ${rows.length} finished. The race ends on its own.</div>`;
+  } else if (st.phase === 'revealed') {
+    status = `Heat ${st.idx} of ${heats}: results are on the TV`;
+    primary = st.idx < heats ? open(st.idx + 1, `Line up heat ${st.idx + 1}`) : open(RACE_FINAL, 'Line up the final');
+    primary += open(st.idx, `Run heat ${st.idx} again`, 0);
+  } else {
+    status = 'The winners are on the TV';
+    primary = `<button class="h-btn primary" type="button" data-act="screen" data-game="lobby">Back to the lobby</button>${open(RACE_FINAL, 'Run the final again', 0)}`;
+  }
+  return `<h2>¡La Gran Carrera! controls</h2>
+    <div class="h-card">
+      <span class="h-status">${esc(status)}</span>
+      ${extra}
+      ${st.phase === 'open' ? `<div class="h-players">${rows.map(r => { const p = H.players.find(x => x.id === r.player_id); return p ? `<span class="h-player">${av(p)}${esc(p.name)}</span>` : ''; }).join('')}</div>` : ''}
+      <div class="h-row" style="margin-top:14px">${primary}</div>
+      <p class="h-note">${small && st.phase === 'lobby' ? 'With 9 players or fewer, everyone runs in one race.' : 'Players are split into heats, and the fastest from each heat reach the final.'} Kids need ${RACE_KID} taps and everyone else needs ${RACE_ADULT}. In the heats, the flying chancla slows down two runners. Keep this page open: it ends each race.</p>
+      <div class="h-row" style="margin-top:14px">
+        <button class="h-btn warn" type="button" data-act="reset" data-game="race" data-confirm>Restart ¡La Gran Carrera!</button>
+      </div>
+    </div>`;
+}
+// Who is tied for first place in the game on screen.
+function hostTied(g) {
+  const st = H.games[g];
+  if (!GAMES[g] || GAMES[g].fun || !st || st.phase !== 'final') return [];
+  const rows = scoreRows(H.players, H.picks, H.reveals, g), top = Math.max(0, ...rows.map(r => r.score));
+  const tied = top > 0 ? rows.filter(r => r.score === top) : [];
+  return tied.length > 1 ? tied : [];
+}
+function hostTieHtml(g) {
+  const tied = hostTied(g), st = H.games[g];
+  if (!tied.length) return '';
+  const btn = (s, txt, cls) => `<button class="h-btn${cls || ''}" type="button" data-act="tie" data-state="${s}">${txt}</button>`;
+  const ties = H.ties || [], done = ties.filter(r => r.ms).length, w = tieWinner(ties), wp = H.players.find(p => p.id === w);
+  const body = [
+    ['There\u2019s a tie for 1st place', btn(1, 'Break the tie', ' primary')],
+    ['The rules are on the TV. Tied players, grab your phones!', btn(2, 'Start the clock', ' primary') + btn(0, 'Cancel')],
+    [`Counting: ${done} of ${ties.length} stopped. The times show on their own.`, btn(3, 'Show the times now', ' primary')],
+    [wp ? `${wp.name} wins with ${secs(ties.find(r => r.player_id === w).ms)} seconds` : 'Nobody stopped the clock', (wp ? btn(4, 'Show the podium', ' primary') : '') + btn(1, 'Do it again')],
+    [wp ? `Tie broken: ${wp.name} won` : 'Tie broken', btn(1, 'Do it again')]
+  ][st.tie || 0];
+  return `<h2>¡Párale en 10! tiebreaker</h2><div class="h-card"><span class="h-status">${esc(body[0])}</span>
+    <div class="h-players">${tied.map(r => `<span class="h-player">${av(H.players.find(p => p.id === r.id))}${esc(r.name)}</span>`).join('')}</div>
+    <div class="h-row" style="margin-top:14px">${body[1]}</div></div>`;
+}
+// Ends races and tiebreakers on their own, and moves the test players.
+function raceTick() {
+  if (!H.pass || !H.party || H.busy) return;
+  const g = H.party.game, st = H.games[g];
+  if (!st) return;
+  const now = Date.now(), test = TEST && H.players.some(p => p.is_test);
+  if (g === 'race' && st.phase === 'open' && st.step >= 2) {
+    const tag = 'r' + st.idx + st.updated_at, rows = H.race.filter(r => r.heat === st.idx), fin = rows.filter(r => r.ms).length;
+    if (H.runTag !== tag) { H.runTag = tag; H.runAt = now; H.topAt = null; H.runEnded = false; }
+    if (H.runEnded) return;
+    if (test) sb.rpc('fam_host_race_test', { pass: H.pass }).then(() => {});
+    if (fin >= Math.min(3, rows.length) && !H.topAt) H.topAt = now;
+    if (fin === rows.length || (H.topAt && now - H.topAt > 12000) || now - H.runAt > RACE_MAX + RACE_COUNT) {
+      H.runEnded = true;
+      setTimeout(() => hostRpc('fam_host_race_end', { pass: H.pass }), 1500);
+    }
+  } else if (st.phase === 'final' && st.tie === 2) {
+    const tag = 't' + g + st.updated_at, left = (H.ties || []).filter(r => !r.ms).length;
+    if (H.runTag !== tag) { H.runTag = tag; H.runAt = now; H.runEnded = false; }
+    if (H.runEnded) return;
+    if (test && now - H.runAt > 14000) sb.rpc('fam_host_tie_test', { pass: H.pass, p_game: g }).then(() => {});
+    if ((H.ties.length && !left && now - H.runAt > 3000) || now - H.runAt > TIE_MAX + RACE_COUNT) {
+      H.runEnded = true;
+      setTimeout(() => hostRpc('fam_host_tie', { pass: H.pass, p_game: g, p_state: 3 }), 1200);
+    }
+  }
+}
+
 function hostMissionHtml() {
   const st = H.games.mission || { phase: 'lobby', idx: 0 };
   const all = H.missions || [];
@@ -2653,6 +3195,10 @@ async function hostClick(e) {
   try {
     if (act === 'screen') { res = await sb.rpc('fam_host_party', { pass: H.pass, p_game: b.dataset.game }); done = b.dataset.game === 'lobby' ? 'The lobby is on every screen.' : 'Now on every screen.'; }
     else if (act === 'set') { res = await sb.rpc('fam_host_set', { pass: H.pass, p_game: H.party.game, p_phase: b.dataset.phase, p_idx: Number(b.dataset.idx) }); }
+    else if (act === 'race-open') { res = await sb.rpc('fam_host_race_open', { pass: H.pass, p_heat: Number(b.dataset.idx), p_kid: RACE_KID, p_adult: RACE_ADULT }); }
+    else if (act === 'race-go') { res = await sb.rpc('fam_host_race_go', { pass: H.pass }); }
+    else if (act === 'race-end') { res = await sb.rpc('fam_host_race_end', { pass: H.pass }); }
+    else if (act === 'tie') { res = await sb.rpc('fam_host_tie', { pass: H.pass, p_game: H.party.game, p_state: Number(b.dataset.state), p_players: b.dataset.state === '1' ? hostTied(H.party.game).map(r => r.id) : null }); }
     else if (act === 'mission-name') { res = await sb.rpc('fam_host_mission_name', { pass: H.pass }); }
     else if (act === 'mission-test') { res = await sb.rpc('fam_host_mission_test', { pass: H.pass, p_kid: MISSION_KID, p_adult: MISSIONS.length - MISSION_KID }); if (!res.error) done = `${res.data} test players finished their missions.`; }
     else if (act === 'draw-next') { res = await sb.rpc('fam_host_draw_next', { pass: H.pass, p_turn: Number(b.dataset.idx), p_kid: DRAW_KID, p_adult: DRAW_WORDS.length - DRAW_KID }); }
