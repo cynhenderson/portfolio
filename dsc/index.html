@@ -1,0 +1,964 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#463854">
+<title>Dallas Sumo Club — Anime & Sumo Panel</title>
+<link rel="icon" type="image/x-icon" href="https://images.squarespace-cdn.com/content/v1/62ce08f459dafa4c0a65b395/5a9537f2-e6c3-4d49-9c53-965168888192/favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2/dist/umd/supabase.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+:root {
+  --plum: #463854;
+  --plum-deep: #2E2339;
+  --plum-card: #382C45;
+  --pink: #F59BE2;
+  --pink-soft: #FAD0F2;
+  --mauve: #9A6D9A;
+  --white: #FFFFFF;
+  --ink: #1A1421;
+  --muted: #D3C5E0;
+  --cyan: #5CE1E6;
+  --green: #22C55E;
+  --red: #F43F5E;
+  --gold: #FACC15;
+  --display: 'Archivo Black', Impact, system-ui, sans-serif;
+  --text: 'Space Grotesk', system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; background: var(--plum); color: var(--white); font-family: var(--text); -webkit-text-size-adjust: 100%; }
+img { max-width: 100%; display: block; }
+button { font: inherit; color: inherit; }
+button:focus-visible, input:focus-visible, a:focus-visible { outline: 3px solid var(--pink); outline-offset: 3px; }
+[hidden] { display: none !important; }
+.view { display: none; min-height: 100vh; }
+.view.on { display: block; }
+
+/* Signature scrolling marquee */
+.ticker { background: var(--pink); color: var(--ink); overflow: hidden; white-space: nowrap; border-bottom: 3px solid var(--plum-deep); flex: none; }
+.ticker.dark { background: var(--plum-deep); color: var(--pink); border-top: 3px solid var(--pink); border-bottom: 0; }
+.ticker-track { display: inline-flex; gap: 2rem; padding: 0.45rem 0; font-family: var(--display); font-size: clamp(14px, 1.8vh, 22px); letter-spacing: 0.04em; animation: scroll 22s linear infinite; }
+@keyframes scroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) { .ticker-track { animation: none; } }
+
+/* Buttons */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.5em;
+  width: 100%; min-height: 64px; padding: 14px 22px;
+  border: 3px solid var(--plum-deep); border-radius: 14px;
+  font-family: var(--display); font-size: 22px; letter-spacing: 0.02em; text-transform: uppercase;
+  cursor: pointer; transition: transform 0.08s ease, opacity 0.15s ease;
+  box-shadow: 0 5px 0 var(--plum-deep); text-decoration: none;
+}
+.btn:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--plum-deep); }
+.btn[disabled] { cursor: default; }
+.btn-pink { background: var(--pink); color: var(--ink); }
+.btn-cyan { background: var(--cyan); color: var(--ink); }
+.btn-mauve { background: var(--mauve); color: var(--white); }
+.btn-green { background: var(--green); color: var(--ink); }
+.btn-red { background: var(--red); color: var(--white); }
+.btn-dark { background: var(--plum-deep); color: var(--white); border-color: var(--mauve); }
+.btn.picked { box-shadow: 0 5px 0 var(--plum-deep), 0 0 0 4px var(--white); }
+.btn.dim { opacity: 0.35; }
+
+/* =========================================================
+   AUDIENCE PHONE VIEW
+   ========================================================= */
+#view-player { display: none; flex-direction: column; min-height: 100dvh; }
+#view-player.on { display: flex; }
+.p-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 18px; background: var(--pink); color: var(--ink); }
+.p-bar img { height: 34px; width: auto; }
+.p-bar-name { font-weight: 700; font-size: 16px; display: flex; align-items: center; gap: 10px; }
+.p-edit { background: var(--plum-deep); color: var(--white); border: 0; border-radius: 999px; padding: 6px 12px; font-size: 13px; font-weight: 700; cursor: pointer; }
+.p-main { flex: 1; width: min(100%, 520px); margin: 0 auto; padding: 20px 18px 36px; display: flex; flex-direction: column; justify-content: center; }
+.p-card { background: var(--plum-card); border: 2px solid var(--mauve); border-radius: 20px; padding: 24px 20px; text-align: center; box-shadow: 0 8px 24px rgba(0,0,0,0.25); }
+.p-logo { width: 110px; margin: 0 auto 14px; }
+.p-title { font-family: var(--display); font-size: 32px; line-height: 1.05; color: var(--pink); margin: 0 0 8px; text-transform: uppercase; }
+.p-sub { color: var(--muted); font-size: 17px; margin: 0 0 20px; line-height: 1.4; }
+.p-input { width: 100%; min-height: 60px; padding: 12px 16px; border: 3px solid var(--pink); border-radius: 14px; background: var(--plum-deep); color: var(--white); font-size: 22px; font-weight: 700; text-align: center; margin-bottom: 14px; }
+.p-tag { display: inline-block; background: var(--mauve); color: var(--white); font-weight: 700; font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; padding: 5px 12px; border-radius: 999px; margin-bottom: 12px; }
+.p-q { font-family: var(--display); font-size: 24px; line-height: 1.2; margin: 0 0 20px; }
+.p-stack { display: grid; gap: 14px; }
+.p-status { margin: 14px 0 0; font-size: 15px; color: var(--pink-soft); font-weight: 600; min-height: 1.4em; }
+.p-verdict { padding: 14px; border-radius: 14px; font-family: var(--display); font-size: 26px; text-transform: uppercase; margin-bottom: 16px; }
+.p-verdict.ok { background: var(--green); color: var(--ink); }
+.p-verdict.no { background: var(--red); color: var(--white); }
+.p-verdict.none { background: var(--plum-deep); color: var(--muted); }
+.p-fact { background: var(--plum-deep); border-left: 4px solid var(--pink); border-radius: 10px; padding: 14px 16px; text-align: left; font-size: 16px; line-height: 1.45; color: var(--white); margin-top: 14px; }
+
+/* =========================================================
+   PROJECTOR / TV VIEW (?tv)
+   ========================================================= */
+#view-tv { display: none; flex-direction: column; height: 100vh; overflow: hidden; }
+#view-tv.on { display: flex; }
+.tv-stage { flex: 1; min-height: 0; padding: 3.5vh 4.5vw; display: flex; flex-direction: column; justify-content: center; position: relative; overflow: hidden; }
+.tv-kicker { font-weight: 700; font-size: clamp(14px, 1.7vw, 26px); letter-spacing: 0.12em; text-transform: uppercase; color: var(--pink); margin: 0 0 1vh; }
+.tv-h1 { font-family: var(--display); font-size: clamp(36px, 5.2vw, 96px); line-height: 1.02; text-transform: uppercase; margin: 0 0 1.8vh; }
+.tv-h2 { font-family: var(--display); font-size: clamp(28px, 3.8vw, 68px); line-height: 1.08; text-transform: uppercase; margin: 0 0 2vh; }
+.tv-lead { font-size: clamp(18px, 2vw, 34px); color: var(--muted); line-height: 1.35; margin: 0; }
+.tv-kanji { font-family: var(--display); font-size: clamp(64px, 11vw, 190px); line-height: 0.9; color: var(--mauve); opacity: 0.85; letter-spacing: 0.08em; margin: 0; }
+
+/* Lobby */
+.tv-lobby { display: grid; grid-template-columns: 1.3fr 0.9fr; gap: 4vw; align-items: center; height: 100%; }
+.tv-qr-card { background: var(--white); color: var(--ink); border-radius: 2.4vh; padding: 3vh 2.5vw; text-align: center; box-shadow: 0 1.2vh 0 var(--plum-deep); }
+.tv-qr-card img { width: min(36vh, 100%); height: auto; margin: 0 auto 1.6vh; image-rendering: pixelated; }
+.tv-qr-card .lbl { font-family: var(--display); font-size: clamp(18px, 2vw, 34px); text-transform: uppercase; }
+.tv-qr-card .url { font-weight: 700; font-size: clamp(14px, 1.3vw, 22px); color: var(--plum); margin-top: 0.6vh; word-break: break-all; }
+.tv-chips { display: flex; flex-wrap: wrap; gap: 1vh 0.8vw; margin-top: 2.2vh; max-height: 30vh; overflow: hidden; }
+.tv-chip { background: var(--plum-deep); border: 2px solid var(--pink); border-radius: 999px; padding: 0.5vh 1.2vw; font-weight: 700; font-size: clamp(14px, 1.3vw, 22px); }
+
+/* Slide Layouts */
+.tv-split { display: grid; grid-template-columns: 1.15fr 1fr; gap: 4vw; align-items: center; }
+.tv-bullets { list-style: none; padding: 0; margin: 2vh 0 0; display: grid; gap: 1.8vh; }
+.tv-bullets li { background: var(--plum-card); border-left: 0.6vw solid var(--pink); border-radius: 1.2vh; padding: 1.6vh 1.8vw; font-size: clamp(16px, 1.75vw, 30px); line-height: 1.35; }
+.tv-bullets li b { color: var(--pink); }
+.para-img { width: 100%; max-height: 62vh; object-fit: cover; clip-path: polygon(14% 0%, 100% 0%, 86% 100%, 0% 100%); }
+
+/* Anime Grid */
+.anime-grid { display: grid; grid-template-columns: repeat(var(--cols, 3), 1fr); gap: 2vw; margin-top: 2.5vh; }
+.anime-card { background: var(--plum-deep); border: 2px solid var(--mauve); border-radius: 1.8vh; overflow: hidden; display: flex; flex-direction: column; }
+.anime-thumb { position: relative; aspect-ratio: 16 / 10; background: linear-gradient(135deg, var(--plum-card), var(--plum-deep)); overflow: hidden; }
+.anime-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.anime-fallback { display: none; position: absolute; inset: 0; place-items: center; padding: 1rem; text-align: center; font-family: var(--display); font-size: clamp(18px, 2vw, 32px); color: var(--pink); text-transform: uppercase; background: radial-gradient(circle at top right, rgba(245,155,226,0.22), transparent 65%); }
+.anime-body { padding: 1.6vh 1.4vw; }
+.anime-body h3 { font-family: var(--display); font-size: clamp(16px, 1.6vw, 28px); color: var(--pink); margin: 0 0 0.6vh; text-transform: uppercase; }
+.anime-body p { margin: 0; font-size: clamp(13px, 1.25vw, 21px); color: var(--muted); line-height: 1.3; }
+
+/* Comparison & Pyramid */
+.compare-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 3vw; margin-top: 2vh; }
+.compare-col { background: var(--plum-card); border: 3px solid var(--mauve); border-radius: 2vh; padding: 2.8vh 2.4vw; }
+.compare-col.hi { border-color: var(--pink); background: var(--plum-deep); }
+.compare-col h3 { font-family: var(--display); font-size: clamp(22px, 2.4vw, 42px); color: var(--pink); margin: 0 0 1.8vh; text-transform: uppercase; }
+.compare-col ul { margin: 0; padding-left: 1.2em; display: grid; gap: 1.2vh; font-size: clamp(15px, 1.55vw, 26px); line-height: 1.35; }
+
+.pyramid { display: flex; flex-direction: column; align-items: center; gap: 1.1vh; margin-top: 1.5vh; }
+.tier { width: var(--w); background: var(--plum-card); border: 2px solid var(--mauve); border-radius: 1.2vh; padding: 1.2vh 1.6vw; display: flex; justify-content: space-between; align-items: center; gap: 1vw; }
+.tier.top { background: var(--pink); color: var(--ink); border-color: var(--white); }
+.tier b { font-family: var(--display); font-size: clamp(15px, 1.6vw, 28px); text-transform: uppercase; }
+.tier span { font-size: clamp(13px, 1.25vw, 22px); font-weight: 600; opacity: 0.92; }
+
+/* Game Screens on TV */
+.tv-game-box { max-width: 84vw; margin: 0 auto; width: 100%; text-align: center; }
+.tv-pill-row { display: grid; grid-template-columns: 1fr 1fr; gap: 2.4vw; margin: 3.5vh 0; }
+.tv-opt { padding: 3vh 2vw; border-radius: 2vh; font-family: var(--display); font-size: clamp(22px, 2.6vw, 48px); text-transform: uppercase; border: 4px solid var(--plum-deep); }
+.tv-opt.a { background: var(--pink); color: var(--ink); }
+.tv-opt.b { background: var(--cyan); color: var(--ink); }
+.tv-opt.real { background: var(--green); color: var(--ink); }
+.tv-opt.fake { background: var(--red); color: var(--white); }
+.tv-meter { height: 2vh; background: var(--plum-deep); border-radius: 999px; overflow: hidden; border: 2px solid var(--mauve); max-width: 50vw; margin: 1.5vh auto 0; }
+.tv-meter span { display: block; height: 100%; background: var(--pink); transition: width 0.35s ease; }
+
+/* Poll Bars */
+.bars { display: grid; gap: 2.2vh; margin: 3vh 0; text-align: left; }
+.bar-row { display: grid; grid-template-columns: minmax(0, 22vw) 1fr 7vw; align-items: center; gap: 1.5vw; }
+.bar-lbl { font-family: var(--display); font-size: clamp(16px, 1.8vw, 32px); text-transform: uppercase; }
+.bar-track { height: 6.5vh; background: var(--plum-deep); border: 2px solid var(--mauve); border-radius: 1.4vh; overflow: hidden; }
+.bar-fill { height: 100%; transition: width 0.6s ease; }
+.bar-fill.a { background: var(--pink); }
+.bar-fill.b { background: var(--cyan); }
+.bar-pct { font-family: var(--display); font-size: clamp(20px, 2.4vw, 44px); text-align: right; }
+
+/* Trivia Verdict */
+.tv-stamp { display: inline-block; padding: 1.2vh 3vw; border-radius: 1.8vh; font-family: var(--display); font-size: clamp(32px, 4.4vw, 80px); text-transform: uppercase; transform: rotate(-2deg); margin-bottom: 2.2vh; }
+.tv-stamp.real { background: var(--green); color: var(--ink); }
+.tv-stamp.fake { background: var(--red); color: var(--white); }
+.tv-fact-box { background: var(--plum-deep); border: 3px solid var(--pink); border-radius: 2vh; padding: 2.6vh 2.8vw; font-size: clamp(18px, 2vw, 34px); line-height: 1.38; margin: 2vh auto 0; max-width: 72vw; }
+.tv-vote-strip { display: flex; height: 5.5vh; border-radius: 1.2vh; overflow: hidden; max-width: 56vw; margin: 2.4vh auto 0; font-family: var(--display); font-size: clamp(14px, 1.5vw, 24px); }
+.tv-vote-strip .r { background: var(--green); color: var(--ink); display: flex; align-items: center; padding: 0 1.2vw; }
+.tv-vote-strip .f { background: var(--red); color: var(--white); display: flex; align-items: center; justify-content: flex-end; padding: 0 1.2vw; }
+
+/* Podium */
+.podium { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.2vw; align-items: end; max-width: 76vw; margin: 4vh auto 0; width: 100%; }
+.pod { text-align: center; }
+.pod-name { font-family: var(--display); font-size: clamp(18px, 2.2vw, 38px); margin-bottom: 1vh; color: var(--white); }
+.pod-block { border-radius: 1.8vh 1.8vh 0 0; padding: 2vh 1vw; font-family: var(--display); border: 3px solid var(--plum-deep); }
+.pod.p1 .pod-block { background: var(--pink); color: var(--ink); padding-bottom: 14vh; }
+.pod.p2 .pod-block { background: var(--cyan); color: var(--ink); padding-bottom: 8vh; }
+.pod.p3 .pod-block { background: var(--mauve); color: var(--white); padding-bottom: 4vh; }
+.pod-rank { font-size: clamp(28px, 3.8vw, 68px); display: block; }
+.pod-pts { font-size: clamp(14px, 1.4vw, 24px); }
+
+/* Badges row */
+.fed-logos { display: flex; gap: 2vw; align-items: center; margin-top: 2.5vh; }
+.fed-logos img { height: 11vh; width: auto; object-fit: contain; }
+.tv-local-badge { position: fixed; right: 1.5vw; bottom: 5.5vh; background: rgba(26,20,33,0.85); color: var(--pink); border: 1px solid var(--pink); padding: 6px 12px; border-radius: 8px; font-size: 13px; font-weight: 700; }
+
+/* =========================================================
+   HOST VIEW (?host)
+   ========================================================= */
+.h-wrap { max-width: 960px; margin: 0 auto; padding: 20px 18px 60px; }
+.h-card { background: var(--plum-card); border: 2px solid var(--mauve); border-radius: 16px; padding: 18px; margin-bottom: 16px; }
+.h-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.h-btn { min-height: 48px; padding: 10px 18px; border-radius: 12px; border: 2px solid var(--plum-deep); background: var(--plum-deep); color: var(--white); font-family: var(--display); font-size: 16px; text-transform: uppercase; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; }
+.h-btn.pri { background: var(--pink); color: var(--ink); font-size: 20px; min-height: 60px; padding: 12px 24px; }
+.h-btn.warn { border-color: var(--red); color: var(--red); }
+.h-btn.armed { background: var(--red); color: var(--white); }
+.h-notes { background: var(--plum-deep); border-left: 4px solid var(--cyan); padding: 12px 14px; border-radius: 10px; margin: 12px 0; font-size: 15px; color: var(--muted); line-height: 1.45; }
+.h-notes b { color: var(--cyan); }
+.h-list { display: grid; gap: 6px; max-height: 360px; overflow: auto; }
+.h-step { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 14px; border-radius: 10px; border: 1px solid var(--mauve); background: var(--plum-deep); cursor: pointer; text-align: left; }
+.h-step.on { border-color: var(--pink); background: rgba(245,155,226,0.16); }
+.h-badge { font-size: 11px; font-weight: 700; text-transform: uppercase; padding: 3px 8px; border-radius: 999px; background: var(--mauve); color: var(--white); }
+.h-badge.tot { background: var(--cyan); color: var(--ink); }
+.h-badge.rof { background: var(--pink); color: var(--ink); }
+</style>
+</head>
+<body>
+
+<!-- =================== AUDIENCE PHONE =================== -->
+<div id="view-player" class="view">
+  <div class="p-bar">
+    <img src="https://images.squarespace-cdn.com/content/v1/62ce08f459dafa4c0a65b395/047df1fa-d295-459d-9b29-51a53626f4b3/Tenma+Logo+Fill.png?format=500w" alt="Dallas Sumo Club">
+    <div class="p-bar-name" id="p-bar-name" hidden>
+      <span id="p-who"></span>
+      <button class="p-edit" id="p-edit" type="button">Edit</button>
+    </div>
+  </div>
+  <main class="p-main">
+    <section id="p-join" class="p-card" hidden>
+      <img class="p-logo" src="https://images.squarespace-cdn.com/content/v1/62ce08f459dafa4c0a65b395/d6232595-7d6f-4ed2-a08f-6146e16af1a8/Cowboyzuna+White+%281%29.png?format=500w" alt="Cowboyzuna">
+      <h1 class="p-title">Dosukoi Dallas!</h1>
+      <p class="p-sub">Enter your name or handle to play along with live polls & sumo trivia.</p>
+      <input class="p-input" id="p-name" maxlength="24" placeholder="Your name or handle" autocomplete="off">
+      <button class="btn btn-pink" id="p-go" type="button">Join Panel</button>
+      <p class="p-status" id="p-join-err"></p>
+    </section>
+    <section id="p-stage" hidden></section>
+  </main>
+</div>
+
+<!-- =================== PROJECTOR / TV =================== -->
+<div id="view-tv" class="view">
+  <div class="ticker"><div class="ticker-track">
+    <span>どすこいダラス ⇨ DOSUKOI DALLAS ⇨ 天馬部屋 ⇨ ANIME &amp; SUMO ⇨</span>
+    <span>どすこいダラス ⇨ DOSUKOI DALLAS ⇨ 天馬部屋 ⇨ ANIME &amp; SUMO ⇨</span>
+  </div></div>
+  <main class="tv-stage" id="tv-stage"></main>
+  <div class="ticker dark"><div class="ticker-track">
+    <span>ALL AGES • ALL GENDERS • ALL SKILL LEVELS WELCOME • DALLASSUMOCLUB.ORG •</span>
+    <span>ALL AGES • ALL GENDERS • ALL SKILL LEVELS WELCOME • DALLASSUMOCLUB.ORG •</span>
+  </div></div>
+  <div class="tv-local-badge" id="tv-local-badge" hidden>OFFLINE MODE • ← / → / SPACE</div>
+</div>
+
+<!-- =================== HOST CONTROLLER =================== -->
+<div id="view-host" class="view">
+  <div class="h-wrap">
+    <h1 style="font-family:var(--display);color:var(--pink);text-transform:uppercase;margin:0 0 14px">Dallas Sumo Club — Panel Host</h1>
+    <section id="h-login" class="h-card" hidden>
+      <p style="margin-top:0">Enter your host passcode (set in <code>supabase-setup.sql</code>).</p>
+      <div class="h-row">
+        <input class="p-input" id="h-pass" type="password" style="max-width:260px;margin:0;min-height:48px;font-size:18px" placeholder="Passcode">
+        <button class="h-btn pri" id="h-login-btn" type="button" style="min-height:48px">Open Controls</button>
+      </div>
+      <p class="p-status" id="h-login-err"></p>
+    </section>
+    <section id="h-app" hidden>
+      <div class="h-card" id="h-current"></div>
+      <div class="h-card">
+        <h3 style="font-family:var(--display);color:var(--pink);margin:0 0 10px;text-transform:uppercase">Deck Outline (Jump to Any Step)</h3>
+        <div class="h-list" id="h-list"></div>
+      </div>
+      <div class="h-card" id="h-links"></div>
+      <div class="h-card">
+        <div class="h-row" style="justify-content:space-between">
+          <div><b>Clean Start</b><div style="color:var(--muted);font-size:14px">Clears all players &amp; votes and returns to Lobby.</div></div>
+          <button class="h-btn warn" id="h-reset" type="button">Reset Panel</button>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<script>
+// =========================================================
+//  SUPABASE SETTINGS (your existing project, isolated dsc_ tables)
+// =========================================================
+const SUPABASE_URL = 'https://pnymbstjrbfnalajvqef.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_rd536yZBzcnnatxXhJYt5w_8Vf0IuWQ';
+const TRAINING_URL = 'https://www.dallassumoclub.org/training';
+
+// Official Dallas Sumo Club image URLs from dallassumoclub.org
+const CLUB = {
+  tenma: 'https://images.squarespace-cdn.com/content/v1/62ce08f459dafa4c0a65b395/047df1fa-d295-459d-9b29-51a53626f4b3/Tenma+Logo+Fill.png?format=1000w',
+  cowboyzuna: 'https://images.squarespace-cdn.com/content/v1/62ce08f459dafa4c0a65b395/d6232595-7d6f-4ed2-a08f-6146e16af1a8/Cowboyzuna+White+%281%29.png?format=1000w',
+  wordmark: 'https://images.squarespace-cdn.com/content/v1/62ce08f459dafa4c0a65b395/b1a18529-3f76-4f29-a847-7307495ec58f/horizontal+logo+v2+master.png?format=1500w',
+  bout: 'https://images.squarespace-cdn.com/content/v1/62ce08f459dafa4c0a65b395/dd4a2b5d-736a-4ac1-a14c-38149a02e28d/CHRISTIAN+VS+BUBBA.jpg?format=1500w',
+  team: 'https://images.squarespace-cdn.com/content/v1/62ce08f459dafa4c0a65b395/0405051e-cfbc-4a3f-94a2-c9c30433dcc4/our+team.jpg?format=1500w',
+  koenkai: 'https://images.squarespace-cdn.com/content/v1/62ce08f459dafa4c0a65b395/4ff23ada-1186-445d-b0c1-73d5db54f019/kohenkai.jpg?format=1500w',
+  ussf: 'https://images.squarespace-cdn.com/content/v1/62ce08f459dafa4c0a65b395/462c63eb-184f-4a1a-ae60-5b57e4792c5b/USSFTeamLogo.png?format=750w',
+  isf: 'https://images.squarespace-cdn.com/content/v1/62ce08f459dafa4c0a65b395/47be6d67-c27e-402d-83c8-943fbde9fa70/International_Sumo_Federation_logo.svg.png?format=750w'
+};
+
+// =========================================================
+//  PANEL DECK — Edit slides, polls, and trivia right here!
+//  Types: 'lobby', 'tot' (This or That), 'slide', 'rof' (Real or Fake), 'podium', 'cta'
+//  For 'rof': answer: 1 = REAL, 2 = FAKE
+// =========================================================
+const DECK = [
+  {
+    type: 'lobby',
+    label: 'Lobby & QR Scan-In',
+    notes: 'Leave this up while people file in. Watch names pop onto the screen and welcome the crowd.'
+  },
+
+  // --- WARM-UP: THIS OR THAT (5 quick polls) ---
+  {
+    type: 'tot', label: 'Warm-Up 1: Luffy vs. Dandadan',
+    q: 'Who wins in a real dohyo?',
+    a: 'Luffytaro (No Devil Fruit)', b: 'Momo & Okarun (Dandadan)',
+    notes: 'No wrong answers! Use this to warm up the crowd and test phone voting.'
+  },
+  {
+    type: 'tot', label: 'Warm-Up 2: Sumo Anime Vibe',
+    q: 'Pick your favorite sumo anime vibe:',
+    a: 'Pure Sports Grit (Hinomaru)', b: 'Unhinged Chaos (Baki / Dandadan)',
+    notes: 'Great segue into our anime lineup.'
+  },
+  {
+    type: 'tot', label: 'Warm-Up 3: Stable Survival',
+    q: 'Survive one day at a sumo stable:',
+    a: '5:00 AM Shiko Stomps', b: 'Cook Chanko for 30 Wrestlers',
+    notes: 'Foreshadows our Beya Life section later.'
+  },
+  {
+    type: 'tot', label: 'Warm-Up 4: Your Fighting Style',
+    q: 'If you stepped into the ring today:',
+    a: 'Raw Power (Push Out)', b: 'Speed & Tricks (Dodge/Throw)',
+    notes: 'Point out that both styles are real sumo (Oshi-zumo vs. Yotsu-zumo)!'
+  },
+  {
+    type: 'tot', label: 'Warm-Up 5: First Try',
+    q: 'Which would you try first?',
+    a: 'Giant Pot of Chanko-Nabe', b: 'Try a Mawashi at DSC Practice',
+    notes: 'Tease the live demo & training QR at the end.'
+  },
+
+  // --- BLOCK 1: SUMO IN ANIME ---
+  {
+    type: 'slide', layout: 'anime', label: 'Anime: The Pure Sumo Classics',
+    kicker: 'Sumo in Anime • Part 1',
+    title: 'Pure Sports & Grit',
+    cards: [
+      { img: 'img/anime_harimanada.jpg', title: 'Aa! Harimanada', desc: '1992 classic following a brash rule-breaker challenging traditional Ozumo.' },
+      { img: 'img/anime_matsutaro.jpg', title: 'Matsutarou', desc: 'Raw, unfiltered look at an unruly giant learning discipline inside a sumo heya.' },
+      { img: 'img/anime_hinomaru.jpg', title: 'Hinomaru Sumo', desc: 'Modern shonen hype—proves technique & heart can overcome size.' }
+    ],
+    notes: 'Ask for a show of hands on who has seen Hinomaru Sumo. Highlight how accurately it depicts real sumo drills and throws.'
+  },
+  {
+    type: 'slide', layout: 'anime', label: 'Anime: Action & Supernatural Cameos',
+    kicker: 'Sumo in Anime • Part 2',
+    title: 'Shonen & Supernatural',
+    cols: 4,
+    cards: [
+      { img: 'img/anime_baki.jpg', title: 'Baki', desc: 'Nomi no Sukune II brings ancient sumo power into underground martial arts.' },
+      { img: 'img/anime_onepiece.jpg', title: 'One Piece', desc: 'Wano arc Luffytaro vs. Urashima—classic ring-out rules with pirate chaos.' },
+      { img: 'img/anime_tensura.jpg', title: 'Tensura Slime', desc: 'Even in an isekai nation, sumo tournaments show up as festival sport.' },
+      { img: 'img/anime_dandadan.jpg', title: 'Dandadan', desc: 'Flatwoods Monster traps Momo & Okarun in a literal glowing dohyo.' }
+    ],
+    notes: 'Dandadan always gets a huge reaction! Bridge from Baki (Nomi no Sukune) straight into Sumo Origins.'
+  },
+
+  // --- BLOCK 2: ORIGINS & TYPES OF SUMO ---
+  {
+    type: 'slide', layout: 'split', label: 'How Sumo Started',
+    kicker: '1,500+ Years of History',
+    title: 'From Shinto Ritual to National Sport',
+    img: CLUB.bout,
+    bullets: [
+      '<b>Shinto Roots:</b> Began as a sacred ritual to entertain the <em>kami</em> (spirits) and pray for good harvests.',
+      '<b>Why the Salt & Stomping?</b> Purifying the ring (<em>shio</em>) and stomping away evil spirits (<em>shiko</em>).',
+      '<b>Samurai to Edo Period:</b> Evolved from battlefield grappling into ticketed public tournaments in the 1600s.'
+    ],
+    notes: 'OPTIONAL 60-SEC MICRO-DEMO: Have a club member step out and show a real Shiko stomp and explain why wrestlers clap and show empty hands.'
+  },
+  {
+    type: 'rof', label: 'Trivia 1: Baki & 23 BCE Origins',
+    kicker: 'Real or Fake • Origins',
+    statement: 'The legendary founder of sumo, Nomi no Sukune (ancestor of Baki’s Sukune II), is recorded in Japan’s oldest chronicles as winning the first bout in 23 BCE.',
+    answer: 1,
+    fact: 'REAL! The Nihon Shoki (720 CE) records Nomi no Sukune defeating Taima no Kehaya in 23 BCE—making sumo one of the oldest continuously practiced sports on Earth.',
+    notes: 'Remind everyone: Trivia points count toward the final Podium!'
+  },
+  {
+    type: 'slide', layout: 'compare', label: 'Types of Sumo: Pro vs. Amateur',
+    kicker: 'Two Worlds of Sumo',
+    title: 'Ozumo vs. Amateur Sumo',
+    leftTitle: 'Ozumo (Japanese Pro)',
+    left: [
+      'Men only; wrestlers live full-time in stables (heya)',
+      'No weight classes—everyone fights everyone',
+      'Six 15-day Grand Tournaments (basho) per year',
+      'Clay dohyo, topknots (chonmage), strict traditional dress'
+    ],
+    rightTitle: 'Amateur / International (DSC!)',
+    right: [
+      'All genders, all ages, all body types welcome',
+      'Weight divisions (Lightweight to Heavyweight + Open)',
+      'Fast-paced tournaments around the US & World Championships',
+      'Same core rules: touch the ground or step out and you lose'
+    ],
+    notes: 'This is the #1 misconception at conventions—most people only know Ozumo and don’t realize amateur sumo has weight classes and women’s divisions.'
+  },
+  {
+    type: 'rof', label: 'Trivia 2: Women in Sumo',
+    kicker: 'Real or Fake • Types of Sumo',
+    statement: 'Women are banned from competing in all forms of sumo wrestling worldwide.',
+    answer: 2,
+    fact: 'FAKE! While women are barred from Japan’s pro Ozumo ring, women compete at the highest levels in Amateur & International Sumo—including World Championships and Dallas Sumo Club.',
+    notes: 'Shout out the women on the Dallas Sumo Club roster!'
+  },
+  {
+    type: 'rof', label: 'Trivia 3: Weight Classes',
+    kicker: 'Real or Fake • Anime vs. Reality',
+    statement: 'In Japanese pro sumo (Ozumo), there are weight classes so smaller wrestlers like Hinomaru only fight people their own size.',
+    answer: 2,
+    fact: 'FAKE! Pro Ozumo has NO weight classes—a 220 lb wrestler can face a 450 lb opponent. Amateur/International sumo DOES have weight divisions so every body type competes fairly.',
+    notes: 'That’s why Hinomaru’s underdog journey is so intense.'
+  },
+
+  // --- BLOCK 3: RANKINGS & LIFE AT THE BEYA ---
+  {
+    type: 'slide', layout: 'pyramid', label: 'Sumo Rankings (The Banzuke)',
+    kicker: 'Climb the Ladder',
+    title: 'The Pro Sumo Hierarchy',
+    tiers: [
+      { w: '42%', top: true, name: 'Yokozuna', desc: 'Grand Champion • Cannot be demoted' },
+      { w: '56%', name: 'Ozeki • Sekiwake • Komusubi', desc: 'Sanyaku — The elite titleholders' },
+      { w: '70%', name: 'Maegashira (Makuuchi)', desc: 'Top division • Paid salary & TV fame' },
+      { w: '84%', name: 'Juryo', desc: 'Second division • First paid salaried rank (Sekitori)' },
+      { w: '98%', name: 'Makushita → Jonokuchi', desc: 'Unsalaried apprentices • Chores, cooking & dawn training' }
+    ],
+    notes: 'Winning record (8-7 or better = Kachi-koshi) moves you up. Losing record (Make-koshi) drops you down.'
+  },
+  {
+    type: 'rof', label: 'Trivia 4: Yokozuna Demotion',
+    kicker: 'Real or Fake • Rankings',
+    statement: 'If a Yokozuna (Grand Champion) has a bad losing streak, they get demoted back down to the second rank (Ozeki).',
+    answer: 2,
+    fact: 'FAKE! A Yokozuna can never be demoted. If they can no longer perform at a championship standard, they are expected to retire.',
+    notes: 'Heavy is the rope (tsuna)!'
+  },
+  {
+    type: 'slide', layout: 'split', label: 'Life at the Beya (Sumo Stable)',
+    kicker: 'Inside the Heya',
+    title: 'A Day in the Life',
+    img: CLUB.koenkai,
+    bullets: [
+      '<b>5:00 AM Keiko:</b> Junior wrestlers train first on an empty stomach—hours of <em>shiko</em>, <em>teppo</em>, and live bouts.',
+      '<b>11:00 AM Chanko-Nabe:</b> Nutrient-packed hotpot cooked by juniors. Senior wrestlers eat and bathe first.',
+      '<b>Afternoon Nap & Chores:</b> Sleep right after eating to build mass, then laundry, cleaning, and attending seniors (<em>tsukebito</em>).'
+    ],
+    notes: 'OPTIONAL 60-SEC MICRO-DEMO: Hold up or pass around a practice mawashi while explaining how junior wrestlers live and train.'
+  },
+  {
+    type: 'rof', label: 'Trivia 5: Driving Ban',
+    kicker: 'Real or Fake • Beya Life',
+    statement: 'Active Japanese pro sumo wrestlers are not allowed to drive cars.',
+    answer: 1,
+    fact: 'REAL! The Japan Sumo Association banned active wrestlers from driving after a serious accident in 1985. They travel by train, taxi, bus, or on foot.',
+    notes: 'Always surprises people!'
+  },
+  {
+    type: 'rof', label: 'Trivia 6: Who Eats First?',
+    kicker: 'Real or Fake • Beya Life',
+    statement: 'Junior wrestlers at a sumo stable eat first so they can bulk up faster than the senior wrestlers.',
+    answer: 2,
+    fact: 'FAKE! Stable life follows strict seniority: top-ranked wrestlers eat and bathe first, while lower-ranked apprentices cook the chanko-nabe, serve, and eat last.',
+    notes: 'Hinomaru Sumo and Matsutaro both show this hierarchy.'
+  },
+  {
+    type: 'rof', label: 'Trivia 7: Hair Touching the Clay',
+    kicker: 'Real or Fake • Ring Rules',
+    statement: 'In pro sumo, if your topknot (chonmage) or hair accidentally brushes the clay floor, you lose the match.',
+    answer: 1,
+    fact: 'REAL! Anything other than the soles of your feet touching the ground—even a stray strand of hair or a fingertip—counts as a loss.',
+    notes: 'Great bridge into talking about how razor-thin sumo matches are.'
+  },
+
+  // --- BLOCK 4: SUMO AROUND THE WORLD & DSC ---
+  {
+    type: 'slide', layout: 'world', label: 'Sumo Around the World & Dallas',
+    kicker: 'Global Sport • Local Community',
+    title: 'From Mongolia to Dallas, TX',
+    img: CLUB.team,
+    bullets: [
+      '<b>Global Powerhouses:</b> Mongolia, Ukraine, Poland, Egypt, Brazil, and the USA all field world-class sumo athletes.',
+      '<b>US Sumo & ISF:</b> Over 80+ countries compete under the International Sumo Federation.',
+      '<b>Dallas Sumo Club (天馬部屋):</b> America’s fastest-growing 501(c)(3) nonprofit sumo club—training beginners to International Gold Medalists!'
+    ],
+    notes: 'Point out the USSF and ISF badges—and mention how easy it is to try a free/beginner keiko right here in DFW.'
+  },
+  {
+    type: 'rof', label: 'Trivia 8: Foreign-Born Yokozuna',
+    kicker: 'Real or Fake • Global Sumo',
+    statement: 'The majority of Yokozuna promoted since the year 2000 were born outside of Japan.',
+    answer: 1,
+    fact: 'REAL! Mongolian legends like Asashoryu, Hakuho, Harumafuji, Kakuryu, and Terunofuji dominated modern Ozumo—following Hawaii-born icons Akebono and Musashimaru.',
+    notes: 'Shows how international sumo has become.'
+  },
+  {
+    type: 'rof', label: 'Trivia 9: Dallas Sumo Club Weight',
+    kicker: 'Real or Fake • Dallas Sumo Club',
+    statement: 'You have to weigh at least 250 lbs to train with the Dallas Sumo Club.',
+    answer: 2,
+    fact: 'FAKE! All ages, all genders, all sizes, and all skill levels are welcome. Amateur lightweight divisions start under 187 lbs (men) and 143 lbs (women)!',
+    notes: 'Last trivia question! Next click shows the final Podium.'
+  },
+
+  // --- CLOSING: PODIUM & TRAINING QR ---
+  {
+    type: 'podium',
+    label: 'Final Trivia Podium',
+    notes: 'Celebrate the top 3 trivia winners! Hand out stickers/merch if you have them, then move to the closing QR slide for Live Demo & Q&A.'
+  },
+  {
+    type: 'cta',
+    label: 'Train With Us + Live Demo & Q&A',
+    notes: 'Leave this slide up during the final 20-minute Live Demo & Q&A so attendees can scan the QR code to sign up for keiko.'
+  }
+];
+
+// =========================================================
+//  ENGINE (Phone, TV, Host, and Offline ?tv&local Backup)
+// =========================================================
+const params = new URLSearchParams(location.search);
+const IS_HOST = params.has('host');
+const IS_TV = params.has('tv');
+const IS_LOCAL = params.has('local');
+const PLAYER_URL = location.origin + location.pathname.replace(/index\.html?$/i, '');
+const SHORT_URL = PLAYER_URL.replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/\/$/, '');
+const sb = (!IS_LOCAL && window.supabase) ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+const load = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
+const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+const makeId = () => (crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => { const r = Math.random()*16|0; return (c==='x'?r:(r&3|8)).toString(16); }));
+const setHtml = (el, html) => { if (el._h === html) return false; el.innerHTML = html; el._h = html; return true; };
+
+function makeQrData(url) {
+  try {
+    const box = document.createElement('div');
+    new QRCode(box, { text: url, width: 512, height: 512, colorDark: '#1A1421', colorLight: '#FFFFFF', correctLevel: QRCode.CorrectLevel.M });
+    return box.querySelector('canvas')?.toDataURL('image/png') || '';
+  } catch { return ''; }
+}
+
+const isInteractive = s => s && (s.type === 'tot' || s.type === 'rof');
+
+// =========================================================
+//  PLAYER VIEW
+// =========================================================
+const P_KEY = 'dsc_panel_player';
+let me = load(P_KEY);
+const P = { state: { step: 0, phase: 'open' }, pick: null, myScore: 0, totalRof: DECK.filter(d => d.type === 'rof').length };
+
+function bootPlayer() {
+  $('view-player').classList.add('on');
+  $('p-go').addEventListener('click', joinPanel);
+  $('p-name').addEventListener('keydown', e => { if (e.key === 'Enter') joinPanel(); });
+  $('p-edit').addEventListener('click', () => { $('p-join').hidden = false; $('p-stage').hidden = true; $('p-bar-name').hidden = true; $('p-name').value = me?.name || ''; });
+  $('p-stage').addEventListener('click', e => {
+    const b = e.target.closest('[data-choice]');
+    if (b && !b.disabled) sendPick(Number(b.dataset.choice));
+  });
+  if (!me?.name) { $('p-join').hidden = false; return; }
+  startPlayer();
+}
+
+async function joinPanel() {
+  const name = $('p-name').value.trim().replace(/\s+/g, ' ').slice(0, 24);
+  if (!name) { $('p-join-err').textContent = 'Type a name or handle to join!'; return; }
+  me = { id: me?.id || makeId(), name };
+  save(P_KEY, me);
+  $('p-join-err').textContent = '';
+  startPlayer();
+}
+
+async function startPlayer() {
+  $('p-join').hidden = true; $('p-stage').hidden = false; $('p-bar-name').hidden = false;
+  $('p-who').textContent = me.name;
+  if (!sb) return;
+  await sb.from('dsc_players').upsert({ id: me.id, name: me.name });
+  await pRefresh();
+  if (P.subbed) return;
+  P.subbed = true;
+  sb.channel('dsc-p')
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'dsc_state' }, () => pRefresh())
+    .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'dsc_players' }, payload => {
+      if (payload.old?.id === me.id) { me = null; save(P_KEY, null); location.reload(); }
+    })
+    .subscribe();
+  setInterval(() => { if (!document.hidden) pRefresh(); }, 10000);
+}
+
+async function pRefresh() {
+  if (!sb || !me) return;
+  const stRes = await sb.from('dsc_state').select('*').eq('id', 1).maybeSingle();
+  if (stRes.data) P.state = stRes.data;
+  const cur = DECK[P.state.step] || DECK[0];
+  if (isInteractive(cur)) {
+    const pk = await sb.from('dsc_picks').select('choice').eq('step', P.state.step).eq('player_id', me.id).maybeSingle();
+    P.pick = pk.data ? pk.data.choice : null;
+  } else if (cur.type === 'podium') {
+    const all = await sb.from('dsc_picks').select('step, choice').eq('player_id', me.id);
+    P.myScore = (all.data || []).filter(r => DECK[r.step]?.type === 'rof' && DECK[r.step].answer === r.choice).length;
+  } else {
+    P.pick = null;
+  }
+  renderPlayer();
+}
+
+async function sendPick(choice) {
+  if (P.state.phase !== 'open') return;
+  P.pick = choice;
+  renderPlayer();
+  await sb.from('dsc_players').upsert({ id: me.id, name: me.name });
+  await sb.from('dsc_picks').upsert({ step: P.state.step, player_id: me.id, choice }, { onConflict: 'step,player_id' });
+}
+
+function renderPlayer() {
+  const cur = DECK[P.state.step] || DECK[0];
+  const open = P.state.phase === 'open';
+  let html = '';
+
+  if (cur.type === 'lobby') {
+    html = `<div class="p-card">
+      <span class="p-tag">You're In!</span>
+      <h2 class="p-title">Eyes on the Screen</h2>
+      <p class="p-sub">When a poll or trivia question starts, the buttons will pop up right here automatically.</p>
+    </div>`;
+  } else if (cur.type === 'slide') {
+    html = `<div class="p-card">
+      <span class="p-tag">${esc(cur.kicker || 'Panel Slide')}</span>
+      <h2 class="p-title">${esc(cur.title)}</h2>
+      <p class="p-sub">Eyes on the big screen—next interactive round coming up!</p>
+      <a class="btn btn-dark" href="${TRAINING_URL}" target="_blank" rel="noopener" style="min-height:50px;font-size:15px">DallasSumoClub.org</a>
+    </div>`;
+  } else if (cur.type === 'tot') {
+    const b = (c, cls, txt) => `<button type="button" class="btn ${cls}${P.pick===c?' picked':''}${P.pick&&P.pick!==c?' dim':''}" data-choice="${c}" ${open?'':'disabled'}>${esc(txt)}</button>`;
+    html = `<div class="p-card">
+      <span class="p-tag">This or That</span>
+      <h2 class="p-q">${esc(cur.q)}</h2>
+      <div class="p-stack">${b(1, 'btn-pink', cur.a)}${b(2, 'btn-cyan', cur.b)}</div>
+      <p class="p-status">${open ? (P.pick ? 'Vote locked! You can change it until reveal.' : 'Tap your pick!') : 'Check the big screen for the crowd split!'}</p>
+    </div>`;
+  } else if (cur.type === 'rof') {
+    if (open) {
+      const b = (c, cls, txt) => `<button type="button" class="btn ${cls}${P.pick===c?' picked':''}${P.pick&&P.pick!==c?' dim':''}" data-choice="${c}">${txt}</button>`;
+      html = `<div class="p-card">
+        <span class="p-tag">${esc(cur.kicker)}</span>
+        <h2 class="p-q" style="font-family:var(--text);font-size:21px;font-weight:700">${esc(cur.statement)}</h2>
+        <div class="p-stack">${b(1, 'btn-green', 'REAL')}${b(2, 'btn-red', 'FAKE')}</div>
+        <p class="p-status">${P.pick ? 'Answer saved! Waiting for reveal…' : 'Tap REAL or FAKE!'}</p>
+      </div>`;
+    } else {
+      const right = P.pick === cur.answer;
+      const cls = P.pick == null ? 'none' : (right ? 'ok' : 'no');
+      const msg = P.pick == null ? (cur.answer===1 ? 'It’s REAL!' : 'It’s FAKE!') : (right ? 'You Got It! +1' : 'Not Quite!');
+      html = `<div class="p-card">
+        <div class="p-verdict ${cls}">${msg}</div>
+        <div class="p-fact">${esc(cur.fact)}</div>
+      </div>`;
+    }
+  } else if (cur.type === 'podium') {
+    html = `<div class="p-card">
+      <span class="p-tag">Final Score</span>
+      <h2 class="p-title">${P.myScore} / ${P.totalRof}</h2>
+      <p class="p-sub">Check the big screen to see the Top 3 Podium!</p>
+    </div>`;
+  } else if (cur.type === 'cta') {
+    html = `<div class="p-card">
+      <img class="p-logo" src="${CLUB.cowboyzuna}" alt="Cowboyzuna">
+      <h2 class="p-title">Train With Us!</h2>
+      <p class="p-sub">All ages, all genders, all skill levels welcome. Come try a beginner keiko in Dallas!</p>
+      <a class="btn btn-pink" href="${TRAINING_URL}" target="_blank" rel="noopener">Sign-Up For Keiko</a>
+    </div>`;
+  }
+  setHtml($('p-stage'), html);
+}
+
+// =========================================================
+//  TV / PROJECTOR VIEW
+// =========================================================
+const V = { state: { step: 0, phase: 'open' }, players: [], picks: [], qrJoin: '', qrTrain: '' };
+
+function bootTv() {
+  $('view-tv').classList.add('on');
+  V.qrJoin = makeQrData(PLAYER_URL);
+  V.qrTrain = makeQrData(TRAINING_URL);
+  if (IS_LOCAL) {
+    $('tv-local-badge').hidden = false;
+    window.addEventListener('keydown', e => {
+      if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); localAdvance(1); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); localAdvance(-1); }
+    });
+    renderTv();
+    return;
+  }
+  vRefresh();
+  sb.channel('dsc-tv')
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'dsc_state' }, () => vRefresh())
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'dsc_players' }, () => vRefresh())
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'dsc_picks' }, () => vRefresh())
+    .subscribe();
+  setInterval(vRefresh, 10000);
+}
+
+function localAdvance(dir) {
+  const cur = DECK[V.state.step];
+  if (dir > 0) {
+    if (isInteractive(cur) && V.state.phase === 'open') V.state.phase = 'revealed';
+    else if (V.state.step < DECK.length - 1) { V.state.step++; V.state.phase = 'open'; }
+  } else {
+    if (isInteractive(cur) && V.state.phase === 'revealed') V.state.phase = 'open';
+    else if (V.state.step > 0) { V.state.step--; V.state.phase = 'open'; }
+  }
+  renderTv();
+}
+
+async function vRefresh() {
+  if (!sb) return;
+  const [st, pl, pk] = await Promise.all([
+    sb.from('dsc_state').select('*').eq('id', 1).maybeSingle(),
+    sb.from('dsc_players').select('id, name').order('created_at'),
+    sb.from('dsc_picks').select('step, player_id, choice')
+  ]);
+  if (st.data) V.state = st.data;
+  V.players = pl.data || [];
+  V.picks = pk.data || [];
+  renderTv();
+}
+
+function renderTv() {
+  const cur = DECK[V.state.step] || DECK[0];
+  const open = V.state.phase === 'open';
+  const stepPicks = V.picks.filter(p => p.step === V.state.step);
+  let html = '';
+
+  if (cur.type === 'lobby') {
+    const chips = V.players.slice(-36).map(p => `<span class="tv-chip">${esc(p.name)}</span>`).join('');
+    html = `<div class="tv-lobby">
+      <div>
+        <p class="tv-kicker">Dallas Sumo Club Presents</p>
+        <h1 class="tv-h1">Sumo in Anime<br><span style="color:var(--pink)">&amp; Real Life</span></h1>
+        <p class="tv-kanji">天馬部屋</p>
+        <p class="tv-lead" style="margin-top:1.5vh"><b style="color:var(--pink)">${V.players.length}</b> ${V.players.length===1?'player':'players'} in the room</p>
+        <div class="tv-chips">${chips}</div>
+      </div>
+      <div class="tv-qr-card">
+        ${V.qrJoin ? `<img src="${V.qrJoin}" alt="Join QR">` : ''}
+        <div class="lbl">Scan to Play Along</div>
+        <div class="url">${esc(SHORT_URL)}</div>
+      </div>
+    </div>`;
+  } else if (cur.type === 'slide') {
+    if (cur.layout === 'anime') {
+      const cards = cur.cards.map(c => `<div class="anime-card">
+        <div class="anime-thumb">
+          <img src="${c.img}" alt="${esc(c.title)}" onerror="this.style.display='none';this.nextElementSibling.style.display='grid'">
+          <div class="anime-fallback">${esc(c.title)}</div>
+        </div>
+        <div class="anime-body"><h3>${esc(c.title)}</h3><p>${esc(c.desc)}</p></div>
+      </div>`).join('');
+      html = `<div><p class="tv-kicker">${esc(cur.kicker)}</p><h2 class="tv-h2">${esc(cur.title)}</h2><div class="anime-grid" style="--cols:${cur.cols||3}">${cards}</div></div>`;
+    } else if (cur.layout === 'compare') {
+      html = `<div><p class="tv-kicker">${esc(cur.kicker)}</p><h2 class="tv-h2">${esc(cur.title)}</h2>
+        <div class="compare-grid">
+          <div class="compare-col"><h3>${esc(cur.leftTitle)}</h3><ul>${cur.left.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+          <div class="compare-col hi"><h3>${esc(cur.rightTitle)}</h3><ul>${cur.right.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+        </div></div>`;
+    } else if (cur.layout === 'pyramid') {
+      html = `<div style="text-align:center"><p class="tv-kicker">${esc(cur.kicker)}</p><h2 class="tv-h2">${esc(cur.title)}</h2>
+        <div class="pyramid">${cur.tiers.map(t=>`<div class="tier${t.top?' top':''}" style="--w:${t.w}"><b>${esc(t.name)}</b><span>${esc(t.desc)}</span></div>`).join('')}</div></div>`;
+    } else {
+      const badges = cur.layout === 'world' ? `<div class="fed-logos"><img src="${CLUB.ussf}" alt="USSF"><img src="${CLUB.isf}" alt="ISF"><img src="${CLUB.wordmark}" alt="Dallas Sumo Club" style="height:8vh"></div>` : '';
+      html = `<div class="tv-split">
+        <div>
+          <p class="tv-kicker">${esc(cur.kicker)}</p>
+          <h2 class="tv-h2">${esc(cur.title)}</h2>
+          <ul class="tv-bullets">${cur.bullets.map(b=>`<li>${b}</li>`).join('')}</ul>
+          ${badges}
+        </div>
+        <div><img class="para-img" src="${cur.img}" alt=""></div>
+      </div>`;
+    }
+  } else if (cur.type === 'tot') {
+    const a = stepPicks.filter(p => p.choice === 1).length;
+    const b = stepPicks.filter(p => p.choice === 2).length;
+    const tot = a + b, pa = tot ? Math.round(a / tot * 100) : 50, pb = tot ? 100 - pa : 50;
+    const pctDone = V.players.length ? Math.min(100, Math.round(tot / V.players.length * 100)) : 0;
+    html = `<div class="tv-game-box">
+      <p class="tv-kicker">This or That • Warm-Up Poll</p>
+      <h2 class="tv-h2">${esc(cur.q)}</h2>
+      ${open ? `<div class="tv-pill-row"><div class="tv-opt a">${esc(cur.a)}</div><div class="tv-opt b">${esc(cur.b)}</div></div>
+        <p class="tv-lead">${tot} of ${V.players.length} voted</p><div class="tv-meter"><span style="width:${pctDone}%"></span></div>`
+      : `<div class="bars">
+          <div class="bar-row"><div class="bar-lbl" style="color:var(--pink)">${esc(cur.a)}</div><div class="bar-track"><div class="bar-fill a" style="width:${pa}%"></div></div><div class="bar-pct">${pa}%</div></div>
+          <div class="bar-row"><div class="bar-lbl" style="color:var(--cyan)">${esc(cur.b)}</div><div class="bar-track"><div class="bar-fill b" style="width:${pb}%"></div></div><div class="bar-pct">${pb}%</div></div>
+        </div>`}
+    </div>`;
+  } else if (cur.type === 'rof') {
+    const r = stepPicks.filter(p => p.choice === 1).length;
+    const f = stepPicks.filter(p => p.choice === 2).length;
+    const tot = r + f, pctDone = V.players.length ? Math.min(100, Math.round(tot / V.players.length * 100)) : 0;
+    html = `<div class="tv-game-box">
+      <p class="tv-kicker">${esc(cur.kicker)}</p>
+      ${open ? `<h2 class="tv-h2" style="font-family:var(--text);font-weight:700;text-transform:none;font-size:clamp(26px,3.2vw,54px)">${esc(cur.statement)}</h2>
+        <div class="tv-pill-row" style="max-width:52vw;margin-left:auto;margin-right:auto"><div class="tv-opt real">REAL</div><div class="tv-opt fake">FAKE</div></div>
+        <p class="tv-lead">${tot} of ${V.players.length} answered</p><div class="tv-meter"><span style="width:${pctDone}%"></span></div>`
+      : `<div class="tv-stamp ${cur.answer===1?'real':'fake'}">${cur.answer===1?'IT’S REAL!':'IT’S FAKE!'}</div>
+        <p class="tv-lead" style="max-width:74vw;margin:0 auto">${esc(cur.statement)}</p>
+        <div class="tv-fact-box">${esc(cur.fact)}</div>
+        ${tot ? `<div class="tv-vote-strip"><div class="r" style="flex:${r||0.2}">REAL: ${r}</div><div class="f" style="flex:${f||0.2}">FAKE: ${f}</div></div>` : ''}`}
+    </div>`;
+  } else if (cur.type === 'podium') {
+    const scores = {};
+    V.picks.forEach(p => { if (DECK[p.step]?.type === 'rof' && DECK[p.step].answer === p.choice) scores[p.player_id] = (scores[p.player_id] || 0) + 1; });
+    const ranked = V.players.map(p => ({ name: p.name, pts: scores[p.id] || 0 })).sort((a, b) => b.pts - a.pts || a.name.localeCompare(b.name));
+    const pod = (i, cls) => ranked[i] ? `<div class="pod ${cls}"><div class="pod-name">${esc(ranked[i].name)}</div><div class="pod-block"><span class="pod-rank">#${i+1}</span><span class="pod-pts">${ranked[i].pts} pts</span></div></div>` : `<div></div>`;
+    html = `<div class="tv-game-box">
+      <p class="tv-kicker">Sumo Trivia Champions</p>
+      <h2 class="tv-h1" style="margin-bottom:0">Final Podium</h2>
+      <div class="podium">${pod(1,'p2')}${pod(0,'p1')}${pod(2,'p3')}</div>
+    </div>`;
+  } else if (cur.type === 'cta') {
+    html = `<div class="tv-lobby">
+      <div>
+        <img src="${CLUB.wordmark}" alt="Dallas Sumo Club" style="height:12vh;margin-bottom:2vh">
+        <h1 class="tv-h1">Train <span style="color:var(--pink)">With Us!</span></h1>
+        <p class="tv-lead" style="margin-bottom:2vh">Japan’s oldest sport is Texas’ newest sport. All ages, all genders, all skill levels welcome.</p>
+        <ul class="tv-bullets">
+          <li><b>Location:</b> Malicious Grounds — 2112 S Cockrell Hill Rd, Dallas</li>
+          <li><b>Keiko Hours:</b> Wed 10–11:30 AM • Fri 6–9 PM • Sun 11 AM–2 PM</li>
+          <li><b>Follow Us:</b> @dallassumoclub on Instagram, YouTube &amp; Facebook</li>
+        </ul>
+      </div>
+      <div class="tv-qr-card">
+        ${V.qrTrain ? `<img src="${V.qrTrain}" alt="Training QR">` : ''}
+        <div class="lbl">Sign-Up For Keiko</div>
+        <div class="url">dallassumoclub.org/training</div>
+      </div>
+    </div>`;
+  }
+  setHtml($('tv-stage'), html);
+}
+
+// =========================================================
+//  HOST VIEW
+// =========================================================
+const H_KEY = 'dsc_host_pass';
+const H = { pass: '', state: { step: 0, phase: 'open' }, players: [], picks: [], resetArmed: 0 };
+
+function bootHost() {
+  $('view-host').classList.add('on');
+  $('h-login-btn').addEventListener('click', hostLogin);
+  $('h-pass').addEventListener('keydown', e => { if (e.key === 'Enter') hostLogin(); });
+  $('h-reset').addEventListener('click', hostReset);
+  $('h-current').addEventListener('click', e => {
+    const b = e.target.closest('[data-go]');
+    if (b) hostSet(Number(b.dataset.step), b.dataset.phase);
+  });
+  $('h-list').addEventListener('click', e => {
+    const b = e.target.closest('[data-jump]');
+    if (b) hostSet(Number(b.dataset.jump), 'open');
+  });
+  const saved = load(H_KEY);
+  if (saved) { $('h-pass').value = saved; hostLogin(); } else $('h-login').hidden = false;
+}
+
+async function hostLogin() {
+  const pass = $('h-pass').value.trim();
+  const { data, error } = await sb.rpc('dsc_host_check', { pass });
+  if (error || !data) { $('h-login').hidden = false; $('h-login-err').textContent = error ? 'Supabase error—did you run supabase-setup.sql?' : 'Wrong passcode.'; save(H_KEY, null); return; }
+  H.pass = pass; save(H_KEY, pass);
+  $('h-login').hidden = true; $('h-app').hidden = false;
+  renderHostLinks();
+  hRefresh();
+  sb.channel('dsc-h')
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'dsc_state' }, () => hRefresh())
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'dsc_players' }, () => hRefresh())
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'dsc_picks' }, () => hRefresh())
+    .subscribe();
+}
+
+async function hRefresh() {
+  const [st, pl, pk] = await Promise.all([
+    sb.from('dsc_state').select('*').eq('id', 1).maybeSingle(),
+    sb.from('dsc_players').select('id').order('created_at'),
+    sb.from('dsc_picks').select('step, player_id')
+  ]);
+  if (st.data) H.state = st.data;
+  H.players = pl.data || [];
+  H.picks = pk.data || [];
+  renderHost();
+}
+
+async function hostSet(step, phase) {
+  await sb.rpc('dsc_host_set', { pass: H.pass, p_step: step, p_phase: phase });
+  hRefresh();
+}
+
+async function hostReset() {
+  const btn = $('h-reset');
+  if (Date.now() > H.resetArmed) {
+    H.resetArmed = Date.now() + 4000;
+    btn.classList.add('armed'); btn.textContent = 'Tap Again to Reset';
+    setTimeout(() => { btn.classList.remove('armed'); btn.textContent = 'Reset Panel'; }, 4100);
+    return;
+  }
+  H.resetArmed = 0;
+  await sb.rpc('dsc_host_reset', { pass: H.pass });
+  btn.classList.remove('armed'); btn.textContent = 'Reset Panel';
+  hRefresh();
+}
+
+function renderHostLinks() {
+  const tv = PLAYER_URL + '?tv', offline = PLAYER_URL + '?tv&local';
+  $('h-links').innerHTML = `<h3 style="font-family:var(--display);color:var(--pink);margin:0 0 10px;text-transform:uppercase">Panel Links</h3>
+    <div style="display:grid;gap:8px;font-size:14px">
+      <div><b>Audience:</b> <code>${esc(PLAYER_URL)}</code></div>
+      <div><b>Projector:</b> <a href="${esc(tv)}" target="_blank" style="color:var(--cyan)">${esc(tv)}</a></div>
+      <div><b>Wi-Fi Backup (Arrow Keys):</b> <a href="${esc(offline)}" target="_blank" style="color:var(--pink)">${esc(offline)}</a></div>
+    </div>`;
+}
+
+function renderHost() {
+  const idx = H.state.step, cur = DECK[idx] || DECK[0], next = DECK[idx + 1];
+  const count = H.picks.filter(p => p.step === idx).length;
+  const needReveal = isInteractive(cur) && H.state.phase === 'open';
+  const primaryBtn = needReveal
+    ? `<button class="h-btn pri" type="button" data-go data-step="${idx}" data-phase="revealed">${cur.type==='tot'?'Show Poll Split':'Reveal Answer'}</button>`
+    : (next ? `<button class="h-btn pri" type="button" data-go data-step="${idx+1}" data-phase="open">Next: ${esc(next.label)}</button>` : `<span style="color:var(--pink);font-weight:700">End of Deck!</span>`);
+  const backBtn = idx > 0 ? `<button class="h-btn" type="button" data-go data-step="${idx-1}" data-phase="open">← Back</button>` : '';
+  const ansLine = cur.type === 'rof' ? `<div style="color:var(--green);font-weight:700;margin-top:6px">Key: ${cur.answer===1?'REAL':'FAKE'}</div>` : '';
+
+  setHtml($('h-current'), `
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+      <span class="h-badge ${cur.type}">Step ${idx+1} of ${DECK.length} • ${cur.type.toUpperCase()}</span>
+      <b>${H.players.length} Players${isInteractive(cur) ? ` • ${count} Voted` : ''}</b>
+    </div>
+    <h2 style="font-family:var(--display);margin:10px 0 4px;font-size:24px">${esc(cur.label)}</h2>
+    ${ansLine}
+    <div class="h-notes"><b>Host Cue:</b> ${esc(cur.notes || '')}</div>
+    <div class="h-row">${backBtn}${primaryBtn}</div>`);
+
+  setHtml($('h-list'), DECK.map((d, i) => `
+    <button type="button" class="h-step${i===idx?' on':''}" data-jump="${i}">
+      <span><b>${i+1}.</b> ${esc(d.label)}</span>
+      <span class="h-badge ${d.type}">${d.type}</span>
+    </button>`).join(''));
+}
+
+// Start
+if (IS_HOST) bootHost();
+else if (IS_TV) bootTv();
+else bootPlayer();
+</script>
+</body>
+</html>
