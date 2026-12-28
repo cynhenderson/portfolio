@@ -1,0 +1,338 @@
+/*
+  Everything the audience reads is in this file.
+
+  type:   lobby | tot (poll) | rof (real or fake) | slide | clip | podium | cta
+  answer: 1 = real, 2 = fake
+  skip:   add  skip: true,  to any step to drop it from the show
+  notes:  only the host sees these
+  src:    link shown to the host in case somebody argues
+
+  Pictures: put the file in img/ with the name listed here. If it isn't there
+  the slide tries the next address in the list, then falls back to a big kanji.
+*/
+
+const SITE = 'https://www.dallassumoclub.org';
+const TRAINING_URL = SITE + '/training';
+const CDN = 'https://images.squarespace-cdn.com/content/v1/62ce08f459dafa4c0a65b395/';
+
+const CLUB = {
+  cowboyzuna: CDN + 'd6232595-7d6f-4ed2-a08f-6146e16af1a8/Cowboyzuna+White+%281%29.png?format=1000w',
+  wordmark: CDN + 'b1a18529-3f76-4f29-a847-7307495ec58f/horizontal+logo+v2+master.png?format=1500w',
+  bout: CDN + 'dd4a2b5d-736a-4ac1-a14c-38149a02e28d/CHRISTIAN+VS+BUBBA.jpg?format=1500w',
+  team: CDN + '0405051e-cfbc-4a3f-94a2-c9c30433dcc4/our+team.jpg?format=1500w',
+  ussf: CDN + '462c63eb-184f-4a1a-ae60-5b57e4792c5b/USSFTeamLogo.png?format=750w',
+  ifs: CDN + '47be6d67-c27e-402d-83c8-943fbde9fa70/International_Sumo_Federation_logo.svg.png?format=750w'
+};
+
+// Check these against the website the week of the con.
+const PRACTICE = {
+  where: 'Ridgewood/Belcher Recreation Center, 6818 Fisher Rd, Dallas',
+  when: 'Saturdays, 10:30 am to 1:30 pm',
+  cost: 'First practice is free. We have loaner mawashi.'
+};
+
+const yt = id => ['https://i.ytimg.com/vi/' + id + '/maxresdefault.jpg', 'https://i.ytimg.com/vi/' + id + '/hqdefault.jpg'];
+
+// Shows up on phones at the end.
+const WATCH = [
+  ['Hinomaru Sumo', 'High school club, tiny lead, real throws. Start here.'],
+  ['Rowdy Sumo Wrestler Matsutaro', 'A huge guy with zero work ethic joins a stable.'],
+  ['Aah! Harimanada', '1992. A loudmouth yokozuna picks a fight with the whole sport.'],
+  ['Dandadan', 'Episode 2, the sumo alien.'],
+  ['One Piece', 'Episodes 902 and 903. Luffy fights a yokozuna in Wano.'],
+  ['Record of Ragnarok', 'Season 2, starting at episode 7. Raiden vs. Shiva.']
+];
+
+const DECK = [
+  {
+    type: 'lobby', label: 'Lobby',
+    notes: 'Leave this up while people find seats. Read some of the names out loud, especially the generated ring names.'
+  },
+
+  // Warm-up
+  {
+    type: 'tot', label: 'Poll: Luffy or Okarun',
+    q: 'Real sumo rules, no powers. Who wins?',
+    a: 'Luffytaro', b: 'Okarun',
+    notes: 'This one is here to make sure everyone’s phone works. Give it a minute.'
+  },
+  {
+    type: 'tot', label: 'Poll: push or throw',
+    q: 'You’re in the ring. What’s the plan?',
+    a: 'Push them out', b: 'Grab the belt and throw',
+    notes: 'Both are real styles. Pushing is oshi-zumo, belt fighting is yotsu-zumo. Say which one you are.'
+  },
+  {
+    type: 'tot', label: 'Poll: stomps or cooking',
+    q: 'Your first day at a sumo stable. Pick one.',
+    a: 'Leg stomps at 5 am', b: 'Lunch for 30 wrestlers',
+    notes: 'Trick question: a new recruit does both. We come back to this.'
+  },
+
+  // The rules
+  {
+    type: 'slide', layout: 'scene', label: 'The rules, per Dandadan',
+    title: 'Momo already explained the rules',
+    img: ['img/dandadan.jpg', ...yt('0XJxfbN36Uw')], glyph: '負', credit: 'Dandadan',
+    body: [
+      'In episode 2 an alien stomps around the yard like a sumo wrestler. Momo figures it has to lose like one too, so they drag its hand to the ground.',
+      'She’s right. <b>Step out of the ring and you lose. Touch down with anything except the soles of your feet and you lose.</b>',
+      'No rounds, no points. Most matches are over in a few seconds.'
+    ],
+    words: [['Dohyō', 'the ring, about 15 feet across'], ['Rikishi', 'a sumo wrestler'], ['Mawashi', 'the belt'], ['Shiko', 'the big leg stomp the alien does']],
+    src: 'https://www.crunchyroll.com/news/features/2024/10/14/dan-da-dan-episode-2-recap',
+    notes: 'If you have the room for it, have two people from the club show both ways to lose right now. It takes 20 seconds.'
+  },
+  {
+    type: 'rof', label: 'Q1: topknot',
+    statement: 'If your topknot touches the dirt before the other guy goes down, you lose.',
+    answer: 1, img: ['img/onepiece.jpg'], credit: 'One Piece',
+    fact: 'It counts the same as a knee or a fingertip. The topknot is a big deal in general: when a wrestler retires, there’s a ceremony where people take turns snipping at it. So when Kiku lops off Urashima’s in One Piece, she’s ending his career.',
+    src: 'https://www.sumo.or.jp/pdf/en/sumo_introduction.pdf',
+    notes: 'One Piece episode 902. The rule comes from the Japan Sumo Association’s own handbook. There’s an exception if you’re already throwing the other guy, if a sumo nerd brings it up.'
+  },
+  {
+    type: 'tot', label: 'Poll: call the match',
+    q: 'Real match coming up. Who’s winning?',
+    a: 'Mitakeumi, the big one', b: 'Midorifuji, the small one',
+    notes: 'Watch the clip beforehand so you know how it ends. Close the poll, then go straight to the video.'
+  },
+  {
+    type: 'clip', label: 'Clip: Mitakeumi vs. Midorifuji',
+    title: 'Mitakeumi vs. Midorifuji', line: 'Watch how long the staring takes compared to the match.',
+    yt: 'CgtEJfxYwhw', start: 515, end: 584, glyph: '立合', credit: 'Japan Sumo Association',
+    notes: 'From the Japan Sumo Association’s English channel. Point out the salt, and that they start when they both put their hands down. Nobody says go.'
+  },
+
+  // Small guys
+  {
+    type: 'clip', label: 'Clip: Hinomaru Sumo',
+    title: 'Hinomaru Sumo', line: 'Who’s seen this one?',
+    yt: 'wPcE4ZEg3vs', start: 0, end: 60, img: ['img/hinomaru_fire.jpg'], glyph: '小', credit: 'Hinomaru Sumo',
+    notes: 'Crunchyroll’s upload of the first opening. Get a show of hands before you hit play.'
+  },
+  {
+    type: 'slide', layout: 'scene', flip: true, label: 'Too short to go pro',
+    title: 'Hinomaru is too short to go pro',
+    img: ['img/hinomaru.jpg', ...yt('p5uQ87OItqU')], glyph: '小', credit: 'Hinomaru Sumo',
+    body: [
+      'That part is based on a real rule. You used to need to be 5′8″ to get into pro sumo. Later they dropped it to about 5′6″.',
+      'Hinomaru’s plan is to win so much in high school that they have to let him in.',
+      'In 2023 the height check went away. Not enough people were signing up.'
+    ],
+    words: [['Ōzumō', 'pro sumo in Japan'], ['Yokozuna', 'the top rank'], ['Shin-deshi', 'a new recruit']],
+    src: 'https://tachiai.org/2023/09/28/sumo-world-reforms-announced/',
+    notes: 'If your smallest club member has beaten your biggest one, tell that story here.'
+  },
+  {
+    type: 'rof', label: 'Q2: the height check',
+    statement: 'A wrestler once had silicone put in his scalp so he’d be tall enough to pass the height check.',
+    answer: 1, img: ['img/mainoumi.jpg'],
+    fact: 'His name is Mainoumi. He was short by about an inch, so he talked a doctor into it, passed, and went on to beat men twice his size. He made it to komusubi, the fourth-highest rank.',
+    src: 'https://en.wikipedia.org/wiki/Mainoumi_Sh%C5%ABhei',
+    notes: 'He weighed around 215 pounds. The association banned implants after another kid got four of them.'
+  },
+  {
+    type: 'rof', label: 'Q3: weight classes',
+    statement: 'Pro sumo has weight classes, so a guy like Hinomaru would only fight people his own size.',
+    answer: 2,
+    fact: 'There are none. A 220-pound wrestler can get matched with somebody who weighs 400. Amateur sumo, which is what we do, does have weight classes.',
+    src: 'https://www.sumo.or.jp/pdf/en/sumo_introduction.pdf',
+    notes: 'Good place to say what class you compete in.'
+  },
+
+  // Gods and legends
+  {
+    type: 'slide', layout: 'scene', label: 'Squid under the ring',
+    title: 'There’s a dried squid buried under the ring',
+    img: ['img/club_bout.jpg', CLUB.bout], glyph: '神', credit: 'Dallas Sumo Club',
+    body: [
+      'The day before every pro tournament, the referees dress as Shinto priests and bury squid, salt, rice, kelp and chestnuts in the middle of it. It’s an offering to the gods.',
+      'The salt they throw cleans the ring. The stomping scares off evil spirits.',
+      'In Japan’s oldest surviving book, two gods wrestle to decide who gets the country. The winner is Takemikazuchi. DanMachi fans have met him.'
+    ],
+    words: [['Gyōji', 'the referee'], ['Kami', 'gods or spirits'], ['Dohyō-matsuri', 'the ceremony where they bury the squid']],
+    src: 'https://www.sumo.or.jp/EnKyokai/information?id=237',
+    notes: 'Do a real shiko here if somebody’s dressed for it. Let the crowd try one standing up.'
+  },
+  {
+    type: 'rof', label: 'Q4: the referee’s knife',
+    statement: 'The head referee wears a dagger. By tradition, it’s for himself if he gets a call wrong.',
+    answer: 1, img: ['img/gyoji.jpg'],
+    fact: 'Only the top two referees carry one. It means they’d stake their life on the call. If they blow one today, they offer to resign.',
+    src: 'https://www.insidejapantours.com/blog/?p=6780',
+    notes: 'That’s Kimura Shonosuke, the top referee’s name. This is the 36th one. The dagger is stuck in his belt, and only the top two get purple tassels.'
+  },
+  {
+    type: 'slide', layout: 'pair', label: 'Baki and Ragnarok',
+    title: 'Two characters who come from actual sumo history',
+    pair: [
+      { img: ['img/baki_sukune.jpg'], glyph: '宿禰', name: 'Nomi no Sukune, Baki', text: 'Sumo’s founding legend. A chronicle from the year 720 says he won his big match by kicking the other man’s ribs in. That move is no longer allowed.' },
+      { img: ['img/ragnarok_raiden.jpg'], glyph: '雷電', name: 'Raiden, Record of Ragnarok', text: 'Raiden Tameemon, 6′5″, around 1800. He won 254 matches and lost 10. The story goes that they banned his best moves and he kept winning.' }
+    ],
+    words: [['23 BCE', 'when the Sukune match supposedly happened'], ['96.2%', 'Raiden’s win rate, still the best ever'], ['Never', 'how often Raiden made yokozuna. Nobody knows why.']],
+    src: 'https://fivethirtyeight.com/features/the-sumo-matchup-centuries-in-the-making/',
+    notes: 'The Baki sumo arc is only in the manga so far. The Netflix show stopped at Musashi, so don’t spoil it.'
+  },
+
+  // Ranks and stable life
+  {
+    type: 'slide', layout: 'banzuke', label: 'Ranks',
+    title: 'The ranks, in Naruto terms',
+    tiers: [
+      { jp: '横綱', name: 'Yokozuna', text: 'Grand champion. Only 75 people have ever made it.', nar: 'Hokage' },
+      { jp: '大関 関脇 小結', name: 'Ozeki, sekiwake, komusubi', text: 'The titleholders right below.', nar: 'Jonin' },
+      { jp: '前頭 十両', name: 'Maegashira, juryo', text: 'The rest of the top 70. From here up, you get paid.', nar: 'Chunin' },
+      { jp: '幕下 三段目 序二段 序ノ口', name: 'Makushita and below', text: 'Hundreds of guys. No salary, lots of dishes.', nar: 'Genin' }
+    ],
+    words: [['Banzuke', 'the ranking sheet. Higher rank, bigger writing, just like on screen.'], ['Kachi-koshi', 'more wins than losses. You go up.'], ['Make-koshi', 'more losses than wins. You go down.']],
+    src: 'https://the-sumo.com/ranks/yokozuna/',
+    notes: 'The real ranking sheet works like this. The lowest names are so small fans call it reading with a magnifying glass. Don’t mention what happens to a yokozuna who loses. That’s next.'
+  },
+  {
+    type: 'rof', label: 'Q5: demotion',
+    statement: 'If a yokozuna has a bad year, he gets knocked back down to ozeki.',
+    answer: 2,
+    fact: 'It’s the one rank you can’t lose. If you can’t win anymore, you’re expected to retire, and that’s how almost all of them go out.',
+    src: 'https://the-sumo.com/ranks/yokozuna/',
+    notes: 'Every other rank moves up or down after each tournament, six times a year.'
+  },
+  {
+    type: 'slide', layout: 'scene', flip: true, label: 'Life in the stable',
+    title: 'Matsutaro would hate the real schedule',
+    img: ['img/matsutaro.jpg'], glyph: '朝', credit: 'Rowdy Sumo Wrestler Matsutaro',
+    body: [
+      'He’s the laziest wrestler in anime, drawn by the artist behind Ashita no Joe. A real stable would be rough on him.',
+      '<b>Up around 5.</b> Training starts on an empty stomach. The first meal is chanko, late in the morning, and then everybody takes a nap.',
+      'Chicken is the lucky chanko meat. A chicken stands on two legs. Cows and pigs are already on all fours, so they’ve lost.'
+    ],
+    words: [['Heya', 'the stable where wrestlers live and train'], ['Chanko-nabe', 'the hot pot'], ['Keiko', 'practice'], ['Oyakata', 'the retired wrestler who runs the place']],
+    src: 'https://en.wikipedia.org/wiki/Notari_Matsutar%C5%8D',
+    notes: 'Pass a practice mawashi around while you talk. People never expect how stiff it is.'
+  },
+  {
+    type: 'rof', label: 'Q6: who eats first',
+    statement: 'The new guys eat first so they can put on weight faster.',
+    answer: 2,
+    fact: 'Highest rank eats first and bathes first. The new guys cook it, serve it, wait, and get what’s left.',
+    notes: 'Go back to the poll from the start. Whoever picked cooking has regrets.'
+  },
+  {
+    type: 'rof', label: 'Q7: driving',
+    statement: 'Pro sumo wrestlers aren’t allowed to drive a car.',
+    answer: 1, img: ['img/osunaarashi.jpg'],
+    fact: 'It’s been banned since a wrestler caused a crash in 1985. Osunaarashi, the first pro from Egypt, got caught behind the wheel in 2018. His career was over two months later.',
+    src: 'https://www.ksl.com/article/46277084',
+    notes: 'They take trains and taxis, in a robe, with their hair done.'
+  },
+  {
+    type: 'slide', layout: 'names', label: 'Ring names',
+    title: 'Ring names are basically anime names',
+    names: [
+      { kj: '龍', name: '-ryū, dragon', who: 'Hōshōryū' },
+      { kj: '鵬', name: '-hō, giant mythical bird', who: 'Hakuhō' },
+      { kj: '富士', name: '-fuji, the mountain', who: 'Harumafuji' },
+      { kj: '錦', name: '-nishiki, brocade', who: 'Aonishiki' }
+    ],
+    words: [['Shikona', 'a ring name'], ['天馬 Tenma', 'our stable name. It means heavenly horse.']],
+    notes: 'You usually take a piece of it from your coach. Tell them yours and what it means.'
+  },
+
+  // Sumo and anime now
+  {
+    type: 'clip', label: 'Clip: JJK season 4',
+    title: 'Jujutsu Kaisen is about to have a sumo guy', line: 'Manga readers, keep it to yourselves.',
+    yt: 'p8uEJBTwXoc', start: 0, end: 67, img: ['img/jjk.jpg'], glyph: '呪', credit: 'Jujutsu Kaisen',
+    notes: 'Miyo turns up in the Sakurajima fight with Maki, which this season should reach. He’s an old sorcerer who mostly just wants to wrestle. That’s him on the title card, facing Maki. He probably isn’t in the trailer itself. Airs in Japan October 2027.'
+  },
+  {
+    type: 'rof', label: 'Q8: anime in the ring',
+    statement: 'No yokozuna has ever walked into the ring wearing anime characters.',
+    answer: 2, img: ['img/kisenosato_raoh.jpg'], credit: 'Coamix',
+    fact: 'Kisenosato did it in 2017. His ceremonial apron had Raoh from Fist of the North Star on it, and the two wrestlers beside him wore Kenshiro and Toki. He picked the villain himself.',
+    src: 'https://www.animenewsnetwork.com/interest/2017-04-30/sumo-champion-kisenosato-to-wear-fist-of-the-north-star-apron/.115290',
+    notes: 'You want the picture for this one. It’s on the Anime News Network page linked here.'
+  },
+
+  // Everybody else
+  {
+    type: 'rof', label: 'Q9: women',
+    statement: 'Women can’t compete in sumo anywhere in the world.',
+    answer: 2, img: ['img/mell.jpg'], credit: 'Mell Miranda',
+    fact: 'They can’t compete in pro sumo in Japan. Amateur sumo has had women’s world championships since 2001. Our own Mell Miranda came home from the 2025 worlds with a team silver for the US.',
+    src: 'https://oakcliff.advocatemag.com/2026/02/dallas-sumo-club/',
+    notes: 'If Mell or anyone else who competes is in the room, get them to stand up. Her belt says Dallas in katakana. The medal in the photo is from the US Sumo Federation, not the worlds silver, so tell them which one it is.'
+  },
+  {
+    type: 'slide', layout: 'table', label: 'Pro and amateur',
+    title: 'The sumo on TV and the sumo we do',
+    cols: ['', 'Pro, in Japan', 'Amateur, everywhere else'],
+    rows: [
+      ['Who', 'Men only', 'Everybody'],
+      ['Size', 'No weight classes', 'Four classes, plus an open one'],
+      ['Living', 'In the stable, with your coach', 'At home, with your cat'],
+      ['Season', 'Six tournaments, 15 days each', 'Usually one day, a bunch of matches'],
+      ['Rules', 'Step out or touch down, you lose', 'Same']
+    ],
+    words: [['Basho', 'a pro tournament'], ['Under 187 lb', 'men’s lightweight'], ['Under 143 lb', 'women’s lightweight']],
+    src: 'https://www.sumo.hu/wp-content/uploads/2025/06/Sumo-World-Championships-2025.pdf',
+    notes: 'Most people in the room only know the left side.'
+  },
+  {
+    type: 'slide', layout: 'scene', label: 'Aonishiki',
+    title: 'Aonishiki has the most anime backstory in sumo',
+    img: ['img/aonishiki.jpg'], glyph: '新大',
+    body: [
+      'He’s from Ukraine. At 15 he met a Japanese wrestler named Arata at a junior tournament and they stayed in touch.',
+      'Then the war started. He messaged Arata, and Arata’s family took him in.',
+      'He’s 22 now and has won three top-division titles. His full ring name is Aonishiki Arata. He took his friend’s name.'
+    ],
+    words: [['Ozeki', 'his rank, second from the top'], ['14', 'tournaments it took him to get there, a modern record']],
+    src: 'https://en.wikipedia.org/wiki/Aonishiki_Arata',
+    notes: 'Check his results the week before. He went 7-8 in November, so he needs a winning record in January to stay ozeki.'
+  },
+  {
+    type: 'rof', label: 'Q10: foreign yokozuna',
+    statement: 'Most of the yokozuna promoted since 2000 weren’t born in Japan.',
+    answer: 1, img: ['img/hoshoryu.jpg'],
+    fact: 'Six out of eight, and all six are from Mongolia. The latest is Hōshōryū, who was promoted in 2025. His uncle was one too.',
+    src: 'https://en.wikipedia.org/wiki/List_of_yokozuna',
+    notes: 'Mongolia: Asashoryu, Hakuho, Harumafuji, Kakuryu, Terunofuji, Hoshoryu. Japan: Kisenosato and Onosato. Check for a new promotion before the con.'
+  },
+
+  // The club
+  {
+    type: 'slide', layout: 'scene', flip: true, label: 'Dallas Sumo Club', logos: true,
+    title: 'And there’s a club in Dallas',
+    img: ['img/club_team.jpg', CLUB.team], glyph: '天馬', credit: 'Dallas Sumo Club',
+    body: [
+      'We’re a nonprofit. We have international gold medalists and total beginners, and they practice together.',
+      'We’re part of the United States Sumo Federation. More than 80 countries have one.'
+    ],
+    words: [['天馬部屋', 'Tenma-beya, our stable'], ['Dosukoi', 'what you yell']],
+    notes: 'Tell them how you got into it. This is the part only you can do, so don’t read the slide.'
+  },
+  {
+    type: 'clip', label: 'Clip: our practice',
+    title: 'This is what a practice looks like', line: '',
+    file: 'clips/club.mp4', yt: 'HMOuQ4-NqJw', start: 0, end: 45, img: ['img/club_bout.jpg', CLUB.bout], glyph: '稽古', credit: 'Dallas Sumo Club',
+    notes: 'Currently your September 2025 practice video from YouTube. Drop a better 30 to 45 seconds in clips/club.mp4 and it plays that instead.'
+  },
+  {
+    type: 'rof', label: 'Q11: how big',
+    statement: 'You have to weigh at least 250 pounds to train with us.',
+    answer: 2,
+    fact: 'Come as you are. There’s no minimum. The lightest men’s class is under 187 pounds and the lightest women’s class is under 143.',
+    src: 'https://www.sumo.hu/wp-content/uploads/2025/06/Sumo-World-Championships-2025.pdf',
+    notes: 'Last question. Next click shows the winners.'
+  },
+
+  {
+    type: 'podium', label: 'Winners',
+    notes: 'White dot is a win, black dot is a loss, same as the real scoreboards. Ties go to whoever answered faster.'
+  },
+  {
+    type: 'cta', label: 'Come train, Q&A',
+    notes: 'Leave this up through the demo and questions. Phones have the practice info and the anime list.'
+  }
+];
