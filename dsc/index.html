@@ -105,6 +105,10 @@ a { color: inherit; }
 .t-scene { display: grid; grid-template-columns: 1fr 44vw; }
 .t-scene.flip { grid-template-columns: 44vw 1fr; }
 .t-scene.flip .pic { order: -1; }
+.t-scene.whole { grid-template-columns: min(54vw, 83vh) 1fr; }
+.whole .pic:not(.bare) { background: var(--plum); }
+.whole .pic:not(.bare) .glyph { display: none; }
+.whole .pic img { object-fit: contain; object-position: bottom; }
 .t-scene .say { padding: 5vh 3.5vw 5vh 4vw; display: flex; flex-direction: column; justify-content: center; gap: 2.4vh; min-width: 0; }
 .t-scene .say h2 { margin-bottom: 1vh; }
 .t-scene .say p { max-width: 34em; }
@@ -183,6 +187,9 @@ a { color: inherit; }
 
 .t-clip { background: #000; }
 .t-clip iframe, .t-clip video { width: 100%; height: 100%; border: 0; display: block; }
+.t-clip.tall { display: grid; grid-template-columns: 1fr auto; background: var(--plum); }
+.t-clip.tall div { padding: 5vh 4vw; display: flex; flex-direction: column; justify-content: center; gap: 2.4vh; }
+.t-clip.tall video { width: auto; height: 100vh; aspect-ratio: 9 / 16; }
 .t-pre .pic { position: absolute; inset: 0; }
 .t-pre .cap { position: absolute; left: 0; bottom: 0; max-width: 74vw; padding: 3.4vh 3.5vw 3.6vh 4vw; background: var(--pink); color: var(--ink); }
 .t-pre .cap p { margin-top: 1vh; }

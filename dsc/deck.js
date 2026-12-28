@@ -137,6 +137,7 @@ const DECK = [
     statement: 'Pro sumo has weight classes, so a guy like Hinomaru would only fight people his own size.',
     answer: 2,
     fact: 'There are none. A 220-pound wrestler can get matched with somebody who weighs 400. Amateur sumo, which is what we do, does have weight classes.',
+    img: ['img/club_throw.jpg'], credit: 'Photo: Scott Fischer',
     src: 'https://www.sumo.or.jp/pdf/en/sumo_introduction.pdf',
     notes: 'Good place to say what class you compete in.'
   },
@@ -145,7 +146,7 @@ const DECK = [
   {
     type: 'slide', layout: 'scene', label: 'Squid under the ring',
     title: 'There’s a dried squid buried under the ring',
-    img: ['img/club_bout.jpg', CLUB.bout], glyph: '神', credit: 'Dallas Sumo Club',
+    img: ['img/club_bout.jpg', CLUB.bout], glyph: '神', credit: 'Photo: Scott Fischer',
     body: [
       'The day before every pro tournament, the referees dress as Shinto priests and bury squid, salt, rice, kelp and chestnuts in the middle of it. It’s an offering to the gods.',
       'The salt they throw cleans the ring. The stomping scares off evil spirits.',
@@ -248,10 +249,10 @@ const DECK = [
   {
     type: 'rof', label: 'Q8: anime in the ring',
     statement: 'No yokozuna has ever walked into the ring wearing anime characters.',
-    answer: 2, img: ['img/kisenosato_raoh.jpg'], credit: 'Coamix',
+    answer: 2, img: ['img/kisenosato_raoh.jpg'], credit: 'Coamix, NHK',
     fact: 'Kisenosato did it in 2017. His ceremonial apron had Raoh from Fist of the North Star on it, and the two wrestlers beside him wore Kenshiro and Toki. He picked the villain himself.',
     src: 'https://www.animenewsnetwork.com/interest/2017-04-30/sumo-champion-kisenosato-to-wear-fist-of-the-north-star-apron/.115290',
-    notes: 'You want the picture for this one. It’s on the Anime News Network page linked here.'
+    notes: 'He wore it on opening day in May 2017. The funny part is that the paper strips on his rope covered Raoh, so people watching on TV could barely see him. You can see it in the photo. The other two came through fine.'
   },
 
   // Everybody else
@@ -269,14 +270,14 @@ const DECK = [
     cols: ['', 'Pro, in Japan', 'Amateur, everywhere else'],
     rows: [
       ['Who', 'Men only', 'Everybody'],
-      ['Size', 'No weight classes', 'Four classes, plus an open one'],
+      ['Size', 'No weight classes', 'Five classes, plus an open one'],
       ['Living', 'In the stable, with your coach', 'At home, with your cat'],
       ['Season', 'Six tournaments, 15 days each', 'Usually one day, a bunch of matches'],
       ['Rules', 'Step out or touch down, you lose', 'Same']
     ],
-    words: [['Basho', 'a pro tournament'], ['Under 187 lb', 'men’s lightweight'], ['Under 143 lb', 'women’s lightweight']],
-    src: 'https://www.sumo.hu/wp-content/uploads/2025/06/Sumo-World-Championships-2025.pdf',
-    notes: 'Most people in the room only know the left side.'
+    words: [['Basho', 'a pro tournament'], ['Featherweight', 'the new lightest class. Under 165 lb for men, under 132 lb for women.'], ['Openweight', 'anybody can enter, any size']],
+    src: 'https://sumocup.com/international-sumo-federation',
+    notes: 'Most people in the room only know the left side. Featherweight is new. It starts at the 2027 worlds in Tokyo.'
   },
   {
     type: 'slide', layout: 'scene', label: 'Aonishiki',
@@ -302,7 +303,7 @@ const DECK = [
 
   // The club
   {
-    type: 'slide', layout: 'scene', flip: true, label: 'Dallas Sumo Club', logos: true,
+    type: 'slide', layout: 'scene', flip: true, label: 'Dallas Sumo Club', logos: true, whole: true,
     title: 'And there’s a club in Dallas',
     img: ['img/club_team.jpg', CLUB.team], glyph: '天馬', credit: 'Dallas Sumo Club',
     body: [
@@ -310,20 +311,20 @@ const DECK = [
       'We’re part of the United States Sumo Federation. More than 80 countries have one.'
     ],
     words: [['天馬部屋', 'Tenma-beya, our stable'], ['Dosukoi', 'what you yell']],
-    notes: 'Tell them how you got into it. This is the part only you can do, so don’t read the slide.'
+    notes: 'Point out anyone in the photo who’s in the room. Tell them how you got into it. This is the part only you can do, so don’t read the slide.'
   },
   {
     type: 'clip', label: 'Clip: our practice',
-    title: 'This is what a practice looks like', line: '',
-    file: 'clips/club.mp4', yt: 'HMOuQ4-NqJw', start: 0, end: 45, img: ['img/club_bout.jpg', CLUB.bout], glyph: '稽古', credit: 'Dallas Sumo Club',
-    notes: 'Currently your September 2025 practice video from YouTube. Drop a better 30 to 45 seconds in clips/club.mp4 and it plays that instead.'
+    title: 'This is us', line: PRACTICE.when, tall: true,
+    file: 'clips/club.mp4', yt: 'HMOuQ4-NqJw', start: 0, end: 45, img: ['img/club_arena.jpg', CLUB.bout], glyph: '稽古', credit: 'Dallas Sumo Club',
+    notes: 'The club promo, about 20 seconds with sound. If the file won’t load, it plays the September 2025 practice from YouTube.'
   },
   {
     type: 'rof', label: 'Q11: how big',
     statement: 'You have to weigh at least 250 pounds to train with us.',
     answer: 2,
-    fact: 'Come as you are. There’s no minimum. The lightest men’s class is under 187 pounds and the lightest women’s class is under 143.',
-    src: 'https://www.sumo.hu/wp-content/uploads/2025/06/Sumo-World-Championships-2025.pdf',
+    fact: 'Come as you are. There’s no minimum. They just added featherweight, which is under 165 pounds for men and under 132 for women.',
+    src: 'https://sumocup.com/international-sumo-federation',
     notes: 'Last question. Next click shows the winners.'
   },
 

@@ -265,7 +265,7 @@ function pic(s) {
 
 const ytSrc = s => `https://www.youtube.com/embed/${s.yt}?autoplay=1&start=${s.start || 0}${s.end ? '&end=' + s.end : ''}&rel=0&playsinline=1&iv_load_policy=3`;
 const ytFrame = s => `<iframe src="${ytSrc(s)}" title="${esc(s.title)}" allow="autoplay; encrypted-media; fullscreen" referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
-function noFile(v) { v.closest('.t-clip').innerHTML = ytFrame(stepAt(V.state)); }
+function noFile(v) { const box = v.closest('.t-clip'); box.classList.remove('tall'); box.innerHTML = ytFrame(stepAt(V.state)); }
 
 function standings() {
   const by = {}, first = {};
@@ -303,7 +303,7 @@ function drawTv() {
   } else if (s.type === 'clip') {
     h = open
       ? `<div class="t-pre">${pic({ ...s, img: [...(s.img || []), ...yt(s.yt)] })}<div class="cap"><h2>${esc(s.title)}</h2>${s.line ? `<p>${esc(s.line)}</p>` : ''}</div></div>`
-      : `<div class="t-clip">${s.file ? `<video src="${esc(s.file)}" autoplay playsinline onerror="noFile(this)"></video>` : ytFrame(s)}</div>`;
+      : `<div class="t-clip${s.file && s.tall ? ' tall' : ''}">${s.file && s.tall ? `<div><h1>${esc(s.title)}</h1><p>${esc(s.line)}</p></div>` : ''}${s.file ? `<video src="${esc(s.file)}" autoplay playsinline onerror="noFile(this)"></video>` : ytFrame(s)}</div>`;
   } else if (s.type === 'tot') {
     const pa = picks.length ? Math.round(one / picks.length * 100) : 50;
     const side = (kj, dir, txt, n) => `<div class="side" style="--n:${n}"><div class="${open ? 'dir' : 'pct'}">${open ? `<span lang="ja">${kj}</span><small>${dir}</small>` : n + '%'}</div><h3>${esc(txt)}</h3></div>`;
@@ -324,7 +324,7 @@ function drawTv() {
   } else if (s.layout === 'banzuke') {
     h = `<div class="t-ban"><div class="in"><h2>${esc(s.title)}</h2><div class="sheet">${s.tiers.map(t => `<div><span class="jp" lang="ja">${t.jp}</span><span><h3>${esc(t.name)}</h3><p>${esc(t.text)}</p></span><h3 class="nar">${esc(t.nar)}</h3></div>`).join('')}</div></div></div>`;
   } else {
-    h = `<div class="t-scene${s.flip ? ' flip' : ''}"><div class="say"><h2>${esc(s.title)}</h2>${s.body.map(b => `<p>${b}</p>`).join('')}${s.logos ? `<div class="logos"><img src="${CLUB.ussf}" alt="US Sumo Federation" onerror="this.remove()"><img src="${CLUB.ifs}" alt="International Sumo Federation" onerror="this.remove()"></div>` : ''}</div>${pic(s)}</div>`;
+    h = `<div class="t-scene${s.flip ? ' flip' : ''}${s.whole ? ' whole' : ''}"><div class="say"><h2>${esc(s.title)}</h2>${s.body.map(b => `<p>${b}</p>`).join('')}${s.logos ? `<div class="logos"><img src="${CLUB.ussf}" alt="US Sumo Federation" onerror="this.remove()"><img src="${CLUB.ifs}" alt="International Sumo Federation" onerror="this.remove()"></div>` : ''}</div>${pic(s)}</div>`;
   }
   put($('tv-stage'), h);
 }
