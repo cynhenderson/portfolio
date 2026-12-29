@@ -7,6 +7,12 @@ const IS_TV = params.has('tv');
 const IS_LOCAL = params.has('local');
 // without a connection there are no scores, so the podium goes too
 const STEPS = DECK.filter(s => !s.skip && !(IS_LOCAL && s.type === 'podium'));
+// short code for this exact deck, so two windows can be compared at a glance
+const CODE = (() => {
+  let n = 7;
+  for (const c of JSON.stringify(DECK)) n = (n * 31 + c.charCodeAt(0)) >>> 0;
+  return n.toString(36).slice(-4).toUpperCase();
+})();
 const ROF = STEPS.map((s, i) => i).filter(i => STEPS[i].type === 'rof');
 
 const PLAYER_URL = location.origin + location.pathname.replace(/index\.html?$/i, '');
@@ -262,7 +268,7 @@ async function preload(tell) {
   });
   const grab = async u => {
     try {
-      const r = await fetch(u);
+      const r = await fetch(u, { cache: 'no-cache' });
       if (!r.ok) throw 0;
       KEPT[u] = URL.createObjectURL(await r.blob());
       if (!/\.mp4$/.test(u)) await look(KEPT[u]);
@@ -301,7 +307,7 @@ function bootTv() {
     if (pass) await sb.rpc('dsc_host_set', { pass, p_step: to.step, p_phase: to.phase });
   });
   drawTv();
-  preload((n, all) => { $('tv-start').innerHTML = n < all ? `<span>Loading pictures, ${n} of ${all}</span>` : '<span>Ready. Click to go full screen</span>'; });
+  preload((n, all) => { $('tv-start').innerHTML = n < all ? `<span>Loading pictures, ${n} of ${all}</span>` : `<span>Ready. Click to go full screen<br><small>Deck ${CODE}</small></span>`; });
   if (STEPS.some(s => s.type === 'clip' && !s.still)) ytReady(() => {});
   if (!sb) return;
   refreshTv();
@@ -340,7 +346,7 @@ function checkPic(img) { if (img.naturalWidth <= 120 && /ytimg/.test(img.src)) n
 function pic(s) {
   const list = s.img || [];
   const g = s.glyph ? `<div class="glyph${[...s.glyph].length > 1 ? ' two' : ''}" lang="ja" aria-hidden="true">${s.glyph}</div>` : '';
-  const im = list.length ? `<img src="${esc(list[0])}" alt="" data-more="${esc(JSON.stringify(list.slice(1)))}" onload="checkPic(this)" onerror="nextPic(this)">` : '';
+  const im = list.length ? `<img src="${esc(list[0])}" alt="" decoding="sync" data-more="${esc(JSON.stringify(list.slice(1)))}" onload="checkPic(this)" onerror="nextPic(this)">` : '';
   return `<div class="pic${list.length ? '' : ' bare'}">${g}${im}${s.credit ? `<small>${esc(s.credit)}</small>` : ''}</div>`;
 }
 
@@ -743,7 +749,7 @@ async function resetAll() {
 function drawHost() {
   const s = stepAt(H.state), to = next(H.state), open = H.state.phase === 'open';
   const label = !to ? '' : to.step === H.state.step ? (s.twist ? 'Tell them' : s.type === 'intro' ? 'Bring out ' + s.name : s.type === 'stomp' ? 'Start stomping' : s.type === 'match' ? (open ? 'Start the match' : 'End it now') : s.still ? 'Next picture' : s.type === 'clip' ? 'Play the clip' : s.type === 'tot' ? 'Show the split' : 'Show the answer') : 'Next: ' + STEPS[to.step].label;
-  put($('h-now'), `<div class="h-top"><span>${H.state.step + 1} of ${STEPS.length}</span><span>${plural(H.players.length, 'player')}${hasPick(s) ? ', ' + plural(H.votes, s.type === 'match' ? 'picked' : 'vote').replace('pickeds', 'picked') : ''}</span></div>
+  put($('h-now'), `<div class="h-top"><span>${H.state.step + 1} of ${STEPS.length}, deck ${CODE}</span><span>${plural(H.players.length, 'player')}${hasPick(s) ? ', ' + plural(H.votes, s.type === 'match' ? 'picked' : 'vote').replace('pickeds', 'picked') : ''}</span></div>
     <h2>${esc(s.label)}</h2>
     ${s.type === 'rof' ? `<p class="h-ans">Answer: ${s.answer === 1 ? 'real' : 'fake'}</p>` : ''}
     <p>${esc(s.notes)}</p>
