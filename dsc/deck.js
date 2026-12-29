@@ -52,11 +52,12 @@ const DECK = [
 
   // Warm-up
   {
-    type: 'tot', label: 'Poll: alien or Urashima',
-    q: 'Real sumo rules. Who wins?',
-    a: 'Sumo alien, Dandadan', b: 'Urashima, One Piece',
-    imgA: 'img/poll_alien.jpg', imgB: 'img/poll_urashima.jpg',
-    notes: 'This one is here to make sure everyone’s phone works. Give it a minute. Both of these guys come back in the next few slides, so don’t say how their matches end.'
+    type: 'tot', label: 'Poll: Goku or Luffy',
+    q: 'Real sumo rules, no powers. Who wins?',
+    a: 'Goku', b: 'Luffy',
+    imgA: 'img/poll_goku.jpg', imgB: 'img/poll_luffy.jpg',
+    src: 'https://thetvdb.com/series/dragon-ball/episodes/206779',
+    notes: 'Let them argue. This is also the phone test, so give it a minute. After you show the split: Goku has already lost this way. In the original Dragon Ball he was falling out of the ring in the tournament final, got hit by a truck, and touched the ground first. In sumo that’s a loss too. Luffy has actually been in a sumo match. That picture is from it, in Wano.'
   },
   {
     type: 'tot', label: 'Poll: push or throw',
@@ -329,11 +330,20 @@ const DECK = [
     notes: 'The club promo, about 20 seconds with sound. If the file won’t load, it plays the September 2025 practice from YouTube.'
   },
   {
+    type: 'rof', label: 'Q11: crying babies',
+    statement: 'In Japan, sumo wrestlers hold babies in the ring, and the first baby to cry wins.',
+    answer: 1, img: ['img/nakizumo.jpg'], wide: true,
+    fact: 'It’s a festival, and it’s about 400 years old. A good loud cry is supposed to scare off demons and keep the baby healthy. If nobody’s crying, they put on scary masks. If both babies go at once, the louder one wins.',
+    src: 'https://en.wikipedia.org/wiki/Naki_Sumo_Crying_Baby_Festival',
+    notes: 'Last question. It’s called nakizumo, crying sumo. Parents sign up for this. In some towns it’s the other way around and the first one to cry loses. Next click shows the winners.'
+  },
+  {
+    skip: true, // take this line out to bring the shorts question back
     type: 'rof', label: 'Q11: under the belt',
     statement: 'To practice with us, you have to wear the belt with nothing underneath.',
     answer: 2, img: ['img/mell_and_hayden.jpg'], credit: 'Mell Miranda and Hayden Southall',
     fact: 'Shorts are fine. Mell and Hayden both have them on here. In pro sumo there’s nothing under there, so that part of the rumor is true.',
-    notes: 'Last question. Everybody wonders and nobody asks. Say it with a straight face. Next click shows the winners.'
+    notes: 'Everybody wonders and nobody asks. Say it with a straight face.'
   },
 
   {

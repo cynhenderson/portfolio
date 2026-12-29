@@ -397,7 +397,7 @@ function drawTv() {
   } else if (s.type === 'rof') {
     h = open
       ? `<div class="t-rof"><div class="ask"><h2>${esc(s.statement)}</h2></div><p class="votes">${voted}</p><div class="pads"><div>${MARU}Real</div><div>${BATSU}Fake</div></div></div>`
-      : `<div class="t-ans ${s.answer === 1 ? 'real' : 'fake'}${s.img ? ' haspic' : ''}"><div class="say"><p class="was">${esc(s.statement)}</p><div class="res">${s.answer === 1 ? MARU + 'Real' : BATSU + 'Fake'}</div><p class="fact">${esc(s.fact)}</p>${picks.length ? `<p class="was">${one} said real, ${two} said fake</p>` : ''}</div>${s.img ? pic(s) : ''}</div>`;
+      : `<div class="t-ans ${s.answer === 1 ? 'real' : 'fake'}${s.img ? ' haspic' : ''}${s.wide ? ' wide' : ''}"><div class="say"><p class="was">${esc(s.statement)}</p><div class="res">${s.answer === 1 ? MARU + 'Real' : BATSU + 'Fake'}</div><p class="fact">${esc(s.fact)}</p>${picks.length ? `<p class="was">${one} said real, ${two} said fake</p>` : ''}</div>${s.img ? pic(s) : ''}</div>`;
   } else if (s.type === 'podium') {
     h = `<div class="t-pod">${standings().slice(0, 3).map(p => `<div class="place"><h2>${esc(p.name)}</h2><h3 class="rec">${p.wins}-${ROF.length - p.wins}</h3><div class="dots">${p.res.map(x => `<i class="${x}"></i>`).join('')}</div></div>`).join('') || '<h2>Counting the votes</h2>'}</div>`;
   } else if (s.layout === 'pair') {

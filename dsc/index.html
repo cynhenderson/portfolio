@@ -171,6 +171,8 @@ a { color: inherit; }
 .side.has { position: relative; min-width: 27vw; padding: 0; justify-content: flex-start; align-items: stretch; }
 .side.has .pic { flex: 1; min-height: 0; background: var(--white); }
 .side.has .pic img { object-position: top; }
+.side .pic .glyph { font-size: min(22vw, 36vh); }
+.side.has:first-of-type .pic.bare { background: var(--pink); }
 .side.all .pic { background: var(--pink); }
 .side.all .pic img { object-fit: contain; }
 .side.all .pic .glyph { display: none; }
@@ -192,6 +194,7 @@ a { color: inherit; }
 .t-rof .votes { padding: 0 4vw 3vh; color: var(--lilac); }
 .t-ans { display: grid; grid-template-columns: 1fr 0; }
 .t-ans.haspic { grid-template-columns: 1fr 36vw; }
+.t-ans.haspic.wide { grid-template-columns: 1fr 46vw; }
 .t-ans .say { padding: 5vh 4vw; display: flex; flex-direction: column; justify-content: center; gap: 3vh; min-width: 0; }
 .t-ans .was { color: var(--lilac); max-width: 44em; font-size: clamp(16px, 1.7vw, 34px); }
 .t-ans .res { display: flex; align-items: center; gap: 2vw; font-family: var(--big); font-size: min(11vw, 20vh); line-height: 1; }
