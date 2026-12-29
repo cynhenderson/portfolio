@@ -19,6 +19,7 @@ const load = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { 
 const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 const uuid = () => crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => { const r = Math.random() * 16 | 0; return (c === 'x' ? r : (r & 3 | 8)).toString(16); });
 const isQ = s => s.type === 'tot' || s.type === 'rof';
+const hasPick = s => isQ(s) || s.type === 'match';
 const stepAt = st => STEPS[st.step] || STEPS[0];
 const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
 
@@ -53,15 +54,18 @@ function qr(url) {
 }
 
 const next = st => {
-  const s = stepAt(st), half = s.type === 'rof' || s.type === 'clip' || (s.type === 'tot' && !IS_LOCAL);
+  const s = stepAt(st);
+  if (s.type === 'match' && st.phase === 'open') return { step: st.step, phase: 'live' };
+  if (s.type === 'match' && st.phase === 'live') return { step: st.step, phase: 'revealed' };
+  const half = s.type === 'rof' || s.type === 'intro' || s.type === 'stomp' || s.type === 'clip' || (s.type === 'tot' && !IS_LOCAL);
   if (half && st.phase === 'open') return { step: st.step, phase: 'revealed' };
   return st.step < STEPS.length - 1 ? { step: st.step + 1, phase: 'open' } : null;
 };
 // going back never reopens voting once people have seen the answer
 const prev = st => {
-  if (stepAt(st).type === 'clip' && st.phase === 'revealed') return { step: st.step, phase: 'open' };
+  if (/clip|intro|stomp|match/.test(stepAt(st).type) && st.phase !== 'open') return { step: st.step, phase: 'open' };
   if (st.step < 1) return null;
-  return { step: st.step - 1, phase: isQ(STEPS[st.step - 1]) ? 'revealed' : 'open' };
+  return { step: st.step - 1, phase: hasPick(STEPS[st.step - 1]) ? 'revealed' : 'open' };
 };
 
 function onKeys(go) {
@@ -94,6 +98,8 @@ function bootPlayer() {
   $('p-go').onclick = join;
   $('p-name').addEventListener('keydown', e => { if (e.key === 'Enter') join(); });
   $('p-edit').onclick = () => { $('p-join').hidden = false; $('p-stage').hidden = true; $('p-me').hidden = true; $('p-name').value = me ? me.name : ''; };
+  $('p-stage').addEventListener('pointerdown', tap);
+  setInterval(handIn, 900 + Math.random() * 300);
   $('p-stage').addEventListener('click', e => { const b = e.target.closest('[data-choice]'); if (b) vote(+b.dataset.choice); });
   if (me && me.name) startPlayer(); else $('p-join').hidden = false;
 }
@@ -127,8 +133,29 @@ async function startPlayer() {
 
 function movePlayer(st) {
   if (st.step !== P.state.step) { P.pick = null; P.failed = false; window.scrollTo(0, 0); }
+  if (st.phase !== P.state.phase || st.step !== P.state.step) { P.taps = 0; P.owed = 0; }
   P.state = st;
   drawPlayer();
+}
+
+/* the phone match: count taps here, hand them in about once a second */
+function tap(e) {
+  if (!e.target.closest('#p-push')) return;
+  e.preventDefault();
+  const now = Date.now();
+  if (now - (P.tapAt || 0) < 45) return;
+  P.tapAt = now;
+  P.taps = (P.taps || 0) + 1; P.owed = (P.owed || 0) + 1;
+  const n = $('p-count'); if (n) n.textContent = P.taps;
+  if (navigator.vibrate) navigator.vibrate(12);
+}
+async function handIn() {
+  if (!sb || !me || !P.owed || P.handing || P.state.phase !== 'live') return;
+  const n = Math.min(P.owed, 25);
+  P.handing = true;
+  const r = await sb.rpc('dsc_tap', { p_player: me.id, p_step: P.state.step, p_side: P.pick || 1, p_add: n });
+  if (!r.error && r.data) P.owed = Math.max(0, P.owed - n);
+  P.handing = false;
 }
 
 async function refreshPlayer() {
@@ -136,7 +163,7 @@ async function refreshPlayer() {
   const st = await sb.from('dsc_state').select('step, phase').eq('id', 1).maybeSingle();
   if (st.data) movePlayer(st.data);
   const s = stepAt(P.state), step = P.state.step;
-  if (isQ(s) && !P.sending) {
+  if (hasPick(s) && !P.sending) {
     const r = await sb.from('dsc_picks').select('choice').eq('step', step).eq('player_id', me.id).maybeSingle();
     if (!r.error && step === P.state.step && !P.sending) P.pick = r.data ? r.data.choice : null;
   } else if (s.type === 'podium') {
@@ -181,6 +208,17 @@ function drawPlayer() {
 
   if (s.type === 'lobby') {
     h = '<h2>You’re in</h2><p>Buttons show up here when there’s something to vote on. Keep this page open.</p>';
+  } else if (s.type === 'intro') {
+    h = '<h2>Look up</h2>';
+  } else if (s.type === 'stomp') {
+    h = '<h2>Phone down, feet wide</h2><p>Leg up, stomp, yell “Yoisho!” Follow the screen. If you can’t stand, stomp from your seat.</p>';
+  } else if (s.type === 'match' && open) {
+    h = `<p class="q">Pick your wrestler. When it starts, tap as fast as you can.</p>${btn(1, 'pink tall', esc(s.a))}${btn(2, 'white tall', esc(s.b))}<p class="note">${P.failed ? said : P.pick ? 'Get your thumbs ready.' : ''}</p>`;
+  } else if (s.type === 'match' && P.state.phase === 'live') {
+    if (!P.pick) P.pick = Math.random() < .5 ? 1 : 2;
+    h = `<button type="button" id="p-push" class="push ${P.pick === 1 ? 'pink' : 'white'}"><span>Push for ${esc(P.pick === 1 ? s.a : s.b)}</span><b id="p-count">0</b></button>`;
+  } else if (s.type === 'match') {
+    h = '<h2>Thumbs down</h2><p>Look up. The real one’s next.</p>';
   } else if (s.type === 'slide') {
     h = `<h2>${esc(s.title)}</h2>${s.words ? '<p>Some words for this part:</p>' : ''}${wordList(s)}`;
   } else if (s.still) {
@@ -256,8 +294,13 @@ function bootTv() {
   V.join = qr(PLAYER_URL);
   V.train = qr(TRAINING_URL);
   // the click lets the browser play video with sound
-  $('tv-start').onclick = () => { $('tv-start').hidden = true; const f = document.documentElement.requestFullscreen; if (f) f.call(document.documentElement).catch(() => {}); };
+  $('tv-start').onclick = () => { wake(); $('tv-start').hidden = true; const f = document.documentElement.requestFullscreen; if (f) f.call(document.documentElement).catch(() => {}); };
+  window.addEventListener('keydown', e => {
+    const k = e.key.toLowerCase();
+    if (V.state.phase === 'live' && (k === 'a' || k === 'l')) M.keys[k === 'a' ? 0 : 1]++;
+  });
   onKeys(async move => {
+    wake();
     $('tv-start').hidden = true;
     const to = move(V.state);
     if (!to) return;
@@ -285,7 +328,7 @@ async function refreshTv() {
     if (st.data) V.state = st.data;
     const s = stepAt(V.state), step = V.state.step;
     V.players = await allRows(() => sb.from('dsc_players').select('id, name').order('created_at').order('id'));
-    if (isQ(s)) V.picks = await allRows(() => sb.from('dsc_picks').select('step, player_id, choice').eq('step', step).order('player_id'));
+    if (hasPick(s)) V.picks = await allRows(() => sb.from('dsc_picks').select('step, player_id, choice').eq('step', step).order('player_id'));
     if (s.type === 'podium') V.picks = await allRows(() => sb.from('dsc_picks').select('step, player_id, choice, updated_at').in('step', ROF).order('step').order('player_id'));
   } catch { /* keep showing what we have, the timer tries again */ }
   drawTv();
@@ -374,7 +417,21 @@ function drawTv() {
   $('tv-ticker').hidden = s.type !== 'lobby' && s.type !== 'cta';
   let h = '';
 
-  if (s.type === 'lobby') {
+  if (s.type === 'intro') {
+    const kj = s.side === 'east' ? '東' : '西';
+    h = open
+      ? `<div class="t-dark"><span lang="ja">${kj}</span></div>`
+      : `<div class="t-intro ${s.side}${s.img ? ' haspic' : ''}"><div class="who"><span class="kj" lang="ja" aria-hidden="true">${kj}</span><h1 style="--len:${Math.max(4, s.name.length)}">${esc(s.name)}</h1></div>${pic(s)}<div class="flash"></div></div>`;
+  } else if (s.type === 'stomp') {
+    h = open
+      ? `<div class="t-stomp"><div class="say"><h1>${esc(s.title)}</h1><p>${esc(s.line)}</p></div>${SHIKO}</div>`
+      : `<div class="t-stomp go"><div class="say"><h1 id="st-word">Ready</h1><p class="rep" id="st-rep"></p></div>${SHIKO}</div>`;
+  } else if (s.type === 'match') {
+    const who = `<div class="names"><h2>${esc(s.a)}</h2><h2>${esc(s.b)}</h2></div>`;
+    h = open
+      ? `<div class="t-match"><div class="top"><h1>${esc(s.title)}</h1></div>${RING}${who}<div class="nums"><p>${IS_LOCAL ? '' : one + ' in'}</p><p>${IS_LOCAL ? '' : two + ' in'}</p></div></div>`
+      : `<div class="t-match live"><div class="top"><h1 id="m-word">Push!</h1><p id="m-sub"></p></div>${RING}${who}</div>`;
+  } else if (s.type === 'lobby') {
     h = `<div class="t-lobby"><div class="l"><h1>Sumo in anime and real life</h1>
       ${IS_LOCAL ? '' : `<p class="count">${V.players.length ? plural(V.players.length, 'person').replace('persons', 'people') + ' in so far' : 'Scan the code to get your name up here'}</p>`}
       <div class="flags">${V.players.slice(-40).reverse().map(p => `<span class="flag">${esc(p.name)}</span>`).join('')}</div></div>
@@ -412,7 +469,173 @@ function drawTv() {
     h = `<div class="t-scene${s.flip ? ' flip' : ''}${s.whole ? ' whole' : ''}"><div class="say"><h2>${esc(s.title)}</h2>${s.body.map(b => `<p>${b}</p>`).join('')}${s.logos ? `<div class="logos"><img src="${CLUB.ussf}" alt="US Sumo Federation" onerror="this.remove()"><img src="${CLUB.ifs}" alt="International Sumo Federation" onerror="this.remove()"></div>` : ''}</div>${pic(s)}</div>`;
   }
   putTv($('tv-stage'), h);
+  enter(s);
   wireClip();
+}
+
+/* ---------- sound, stomp, match ---------- */
+
+let AC = null;
+function wake() {
+  try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); AC.resume(); } catch {}
+}
+function tone(at, from, to, len, vol, type) {
+  const o = AC.createOscillator(), g = AC.createGain();
+  o.type = type || 'sine';
+  o.frequency.setValueAtTime(from, at);
+  o.frequency.exponentialRampToValueAtTime(to, at + len * .6);
+  g.gain.setValueAtTime(vol, at);
+  g.gain.exponentialRampToValueAtTime(.001, at + len);
+  o.connect(g).connect(AC.destination);
+  o.start(at); o.stop(at + len);
+}
+function drum(vol = 1) {
+  if (!AC) return;
+  const t = AC.currentTime + .01;
+  tone(t, 130, 42, 1.1, .95 * vol); tone(t, 260, 70, .25, .5 * vol, 'triangle');
+}
+// wooden clappers, slow at first and then a rattle
+function clappers() {
+  if (!AC) return;
+  let t = AC.currentTime + .3, gap = .85;
+  for (let i = 0; i < 22; i++) {
+    tone(t, 2300, 1900, .09, .5, 'triangle'); tone(t, 3400, 3000, .05, .25, 'square');
+    t += gap; gap = Math.max(.07, gap * .82);
+  }
+}
+function shake() {
+  const el = $('tv-stage');
+  el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake');
+}
+
+const limb = (d, w) => `<path class="edge" d="${d}" stroke-width="${w + 13}"/><path d="${d}" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+// front view, one leg swings up
+const SHIKO = `<svg class="shiko" id="st-man" viewBox="0 0 600 600" aria-hidden="true"><g class="man">
+  <g class="leg l">${limb('M262 372 L170 430 L176 548', 74)}</g><g class="leg r">${limb('M338 372 L430 430 L424 548', 74)}</g>
+  <path d="M300 172c86 0 128 52 128 118s-46 118-128 118-128-52-128-118 42-118 128-118z" fill="currentColor"/>
+  <path class="belt" d="M182 344c70 30 166 30 236 0l-8 48c-34 14-62 20-84 22l-8 44h-36l-8-44c-22-2-50-8-84-22z"/>
+  ${limb('M206 232 L138 312 L196 392', 48)}${limb('M394 232 L462 312 L404 392', 48)}
+  <circle cx="300" cy="124" r="62" class="edge fill"/><circle cx="300" cy="124" r="56" fill="currentColor"/><path class="hair" d="M246 112a56 56 0 0 1 108 0c-32-20-76-20-108 0zM282 72c-6-26 42-26 36 0l-6 10h-24z"/>
+</g></svg>`;
+// side view, leaning in
+const man = cls => `<g class="${cls}"><g class="body">
+  ${limb('M-150 -118 L-206 -66 L-262 -14', 60)}${limb('M-138 -112 L-84 -84 L-112 -14', 62)}
+  <ellipse cx="-104" cy="-178" rx="92" ry="74" transform="rotate(-34 -104 -178)" fill="currentColor"/>
+  <path class="belt" d="M-196 -156 L-150 -74 L-104 -92 L-168 -190z"/>
+  ${limb('M-66 -214 L-26 -176 L28 -196', 42)}
+  <circle cx="-34" cy="-262" r="46" class="edge fill"/><circle cx="-34" cy="-262" r="40" fill="currentColor"/><path class="hair" d="M-76 -262a42 42 0 0 1 62 -36c-14 14-34 20-44 44zM-70 -300c-22-14 6-40 24-22l6 16z"/>
+</g></g>`;
+const RING = `<svg class="ring" viewBox="-1000 -470 2000 600" aria-hidden="true">
+  <rect class="clay" x="-760" y="0" width="1520" height="130"/><g class="bale"><rect x="-790" y="-26" width="70" height="44" rx="20"/><rect x="720" y="-26" width="70" height="44" rx="20"/></g>
+  <g id="m-pair"><g transform="scale(1.45)">${man('e')}<g transform="scale(-1 1)">${man('w')}</g></g></g></svg>`;
+
+const M = { keys: [0, 0] };
+
+// runs once each time the projector lands on a new step or phase
+function enter(s) {
+  const key = V.state.step + V.state.phase;
+  if (V.key === key) return;
+  V.key = key;
+  const now = V.state.phase;
+  if (s.type === 'intro' && now === 'open') clappers();
+  if (s.type === 'intro' && now === 'revealed') { drum(); shake(); }
+  if (s.type === 'stomp' && now === 'revealed') stomp(s, key);
+  if (s.type === 'match' && now === 'live') fight(s, key);
+  if (s.type === 'match' && now === 'revealed') settle(s, key);
+}
+
+async function stomp(s, key) {
+  const wait = ms => new Promise(r => setTimeout(r, ms)), here = () => V.key === key;
+  await wait(1400);
+  for (let i = 0; i < s.reps && here(); i++) {
+    const m = $('st-man'), w = $('st-word');
+    $('st-rep').textContent = `${i + 1} of ${s.reps}`;
+    w.className = ''; w.textContent = 'Leg up';
+    m.setAttribute('class', 'shiko up-' + (i % 2 ? 'l' : 'r'));
+    await wait(1900);
+    if (!here()) return;
+    m.setAttribute('class', 'shiko');
+    await wait(150);
+    if (!here()) return;
+    w.textContent = 'Yoisho!'; w.className = 'hit';
+    drum(); shake();
+    await wait(1350);
+  }
+  if (here()) { $('st-word').className = ''; $('st-word').textContent = s.done; $('st-rep').textContent = ''; }
+}
+
+async function totals(step) {
+  if (!sb) return null;
+  const r = await sb.rpc('dsc_match_totals', { p_step: step });
+  if (r.error) return null;
+  const out = [0, 0];
+  (r.data || []).forEach(x => { out[x.side - 1] = x.people ? x.taps / x.people : 0; });
+  return out;
+}
+
+function place(x, extra) {
+  const p = $('m-pair');
+  if (p) p.setAttribute('transform', `translate(${(x * 560).toFixed(1)} ${extra || 0})`);
+}
+
+// How far ahead a side has to be shrinks as time goes on, so it always ends.
+function fight(s, key) {
+  const step = V.state.step, t0 = performance.now(), here = () => V.key === key;
+  let avg = [0, 0], x = 0, over = false;
+  M.keys = [0, 0]; M.won = 0;
+  drum();
+  (async () => {
+    while (here() && !over) {
+      const t = await totals(step);
+      if (t) avg = t;
+      await new Promise(r => setTimeout(r, 450));
+    }
+  })();
+  const frame = () => {
+    if (!here() || over) return;
+    const t = (performance.now() - t0) / 1000;
+    const lead = avg[0] + M.keys[0] - avg[1] - M.keys[1];
+    const need = Math.max(3, 34 - t * 1.1);
+    let goal = Math.max(-1.05, Math.min(1.05, lead / need));
+    if (t < 9) goal = Math.max(-.8, Math.min(.8, goal));
+    x += (goal - x) * .045;
+    place(x + Math.sin(t * 17) * .006, Math.sin(t * 23) * 3);
+    if (Math.abs(x) >= .97 || t > 35) {
+      over = true;
+      finish(s, x >= 0 ? 1 : 2, key);
+      return;
+    }
+    requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
+}
+
+function finish(s, side, key) {
+  M.won = side; M.step = V.state.step;
+  showWin(s, side);
+  drum(); shake();
+  // tells the phones to stop, if this laptop has logged in as host
+  const pass = load('dsc_host_pass');
+  if (IS_LOCAL) { V.state = { step: V.state.step, phase: 'revealed' }; V.key = V.state.step + 'revealed'; }
+  else if (pass && V.key === key) sb.rpc('dsc_host_set', { pass, p_step: V.state.step, p_phase: 'revealed' });
+}
+
+function showWin(s, side) {
+  const w = $('m-word'); if (!w) return;
+  w.textContent = (side === 1 ? s.a : s.b) + ' wins!';
+  w.className = 'hit ' + (side === 1 ? 'e' : 'w');
+  $('m-sub').textContent = s.end;
+  place(side === 1 ? 1 : -1);
+  document.querySelector('.t-match').classList.add(side === 1 ? 'east-won' : 'west-won');
+}
+
+async function settle(s, key) {
+  if (M.won && M.step === V.state.step) { showWin(s, M.won); return; }
+  const t = await totals(V.state.step) || [0, 0];
+  if (V.key !== key) return;
+  const lead = t[0] + M.keys[0] - t[1] - M.keys[1];
+  showWin(s, lead >= 0 ? 1 : 2);
+  drum(); shake();
 }
 
 /* ---------- host ---------- */
@@ -501,8 +724,8 @@ async function resetAll() {
 
 function drawHost() {
   const s = stepAt(H.state), to = next(H.state), open = H.state.phase === 'open';
-  const label = !to ? '' : to.step === H.state.step ? (s.still ? 'Next picture' : s.type === 'clip' ? 'Play the clip' : s.type === 'tot' ? 'Show the split' : 'Show the answer') : 'Next: ' + STEPS[to.step].label;
-  put($('h-now'), `<div class="h-top"><span>${H.state.step + 1} of ${STEPS.length}</span><span>${plural(H.players.length, 'player')}${isQ(s) ? ', ' + plural(H.votes, 'vote') : ''}</span></div>
+  const label = !to ? '' : to.step === H.state.step ? (s.type === 'intro' ? 'Bring out ' + s.name : s.type === 'stomp' ? 'Start stomping' : s.type === 'match' ? (open ? 'Start the match' : 'End it now') : s.still ? 'Next picture' : s.type === 'clip' ? 'Play the clip' : s.type === 'tot' ? 'Show the split' : 'Show the answer') : 'Next: ' + STEPS[to.step].label;
+  put($('h-now'), `<div class="h-top"><span>${H.state.step + 1} of ${STEPS.length}</span><span>${plural(H.players.length, 'player')}${hasPick(s) ? ', ' + plural(H.votes, s.type === 'match' ? 'picked' : 'vote').replace('pickeds', 'picked') : ''}</span></div>
     <h2>${esc(s.label)}</h2>
     ${s.type === 'rof' ? `<p class="h-ans">Answer: ${s.answer === 1 ? 'real' : 'fake'}</p>` : ''}
     <p>${esc(s.notes)}</p>

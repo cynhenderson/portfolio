@@ -1,7 +1,7 @@
 /*
   Everything the audience reads is in this file.
 
-  type:   lobby | tot (poll) | rof (real or fake) | slide | clip | podium | cta
+  type:   lobby | intro | tot (poll) | rof (real or fake) | slide | clip | stomp | match | podium | cta
   answer: 1 = real, 2 = fake
   skip:   add  skip: true,  to any step to drop it from the show
   notes:  only the host sees these
@@ -48,6 +48,16 @@ const DECK = [
   {
     type: 'lobby', label: 'Lobby',
     notes: 'Leave this up while people find seats. Read some of the names out loud, especially the generated ring names.'
+  },
+
+  // Ring entrance. Add a tall photo of each of them to img/ and it shows up by itself.
+  {
+    type: 'intro', label: 'Entrance: Corey', side: 'east', name: 'Corey', img: ['img/corey.jpg'],
+    notes: 'Get the lights down before this one. The screen goes dark and the clappers play. When Corey is at the door, hit the button and he walks in on the drum.'
+  },
+  {
+    type: 'intro', label: 'Entrance: Oscar', side: 'west', name: 'Oscar', img: ['img/oscar.jpg'],
+    notes: 'Same thing from the other side of the room. Once they’re both up front, have them face off for a second before you say a word.'
   },
 
   // Warm-up
@@ -161,6 +171,12 @@ const DECK = [
     words: [['Gyōji', 'the referee'], ['Kami', 'gods or spirits'], ['Dohyō-matsuri', 'the ceremony where they bury the squid']],
     src: 'https://www.sumo.or.jp/EnKyokai/information?id=237',
     notes: 'Do a real shiko here if somebody’s dressed for it. Let the crowd try one standing up.'
+  },
+  {
+    type: 'stomp', label: 'The big stomp', reps: 4,
+    title: 'Everybody up', line: 'Feet wide. Leg up, stomp, and yell “Yoisho!” Sitting down counts too.',
+    done: 'No more evil spirits',
+    notes: 'Corey and Oscar do it up front so people can copy them. Practice the yell once first. Then hit the button and follow the screen: four stomps, switching legs. That yell is what the crowd really shouts for a yokozuna.'
   },
   {
     type: 'rof', label: 'Q4: the referee’s knife',
@@ -349,6 +365,11 @@ const DECK = [
   {
     type: 'podium', label: 'Winners',
     notes: 'White dot is a win, black dot is a loss, same as the real scoreboards. Ties go to whoever answered faster.'
+  },
+  {
+    type: 'match', label: 'Phone match',
+    title: 'Pick a side', a: 'Corey', b: 'Oscar', end: 'Now watch the real one',
+    notes: 'Give everyone a few seconds to pick a side, then count down from three and start it. They tap as fast as they can. Sides are averaged, so a bigger side doesn’t win automatically. If the Wi-Fi is bad, push for them with the A key (Corey) and the L key (Oscar) on the projector laptop. When it ends, Corey and Oscar go for real.'
   },
   {
     type: 'cta', label: 'Come train, Q&A',
