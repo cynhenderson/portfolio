@@ -51,15 +51,17 @@ const DECK = [
 
   // Warm-up
   {
-    type: 'tot', label: 'Poll: Luffy or Okarun',
-    q: 'Real sumo rules, no powers. Who wins?',
-    a: 'Luffytaro', b: 'Okarun',
-    notes: 'This one is here to make sure everyone’s phone works. Give it a minute.'
+    type: 'tot', label: 'Poll: alien or Urashima',
+    q: 'Real sumo rules. Who wins?',
+    a: 'Sumo alien, Dandadan', b: 'Urashima, One Piece',
+    imgA: 'img/poll_alien.jpg', imgB: 'img/poll_urashima.jpg',
+    notes: 'This one is here to make sure everyone’s phone works. Give it a minute. Both of these guys come back in the next few slides, so don’t say how their matches end.'
   },
   {
     type: 'tot', label: 'Poll: push or throw',
     q: 'You’re in the ring. What’s the plan?',
     a: 'Push them out', b: 'Grab the belt and throw',
+    imgA: 'img/poll_push.jpg', imgB: 'img/hinomaru.jpg',
     notes: 'Both are real styles. Pushing is oshi-zumo, belt fighting is yotsu-zumo. Say which one you are.'
   },
   {

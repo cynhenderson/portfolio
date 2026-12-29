@@ -345,9 +345,11 @@ function drawTv() {
       : `<div class="t-clip${s.file && s.tall ? ' tall' : ''}">${s.file && s.tall ? `<div><h1>${esc(s.title)}</h1><p>${esc(s.line)}</p></div>` : ''}${s.file ? `<video src="${esc(s.file)}" autoplay playsinline onerror="noFile(this)"></video>` : ytFrame(s)}</div>`;
   } else if (s.type === 'tot') {
     const pa = picks.length ? Math.round(one / picks.length * 100) : 50;
-    const side = (kj, dir, txt, n) => `<div class="side" style="--n:${n}"><div class="${open ? 'dir' : 'pct'}">${open ? `<span lang="ja">${kj}</span><small>${dir}</small>` : n + '%'}</div><h3>${esc(txt)}</h3></div>`;
+    const side = (kj, dir, txt, n, img) => img
+      ? `<div class="side has" style="--n:${n}">${pic({ img: [img], glyph: kj })}${open ? '' : `<div class="pct">${n}%</div>`}<div class="bar"><h3>${esc(txt)}</h3></div></div>`
+      : `<div class="side" style="--n:${n}"><div class="${open ? 'dir' : 'pct'}">${open ? `<span lang="ja">${kj}</span><small>${dir}</small>` : n + '%'}</div><h3>${esc(txt)}</h3></div>`;
     h = `<div class="t-tot"><div class="top"><h2>${esc(s.q)}</h2><p>${IS_LOCAL ? 'Hands up' : open ? voted : plural(picks.length, 'vote')}</p></div>
-      <div class="sides${open ? '' : ' shown'}">${side('東', 'East', s.a, pa)}${side('西', 'West', s.b, 100 - pa)}</div></div>`;
+      <div class="sides${open ? '' : ' shown'}">${side('東', 'East', s.a, pa, s.imgA)}${side('西', 'West', s.b, 100 - pa, s.imgB)}</div></div>`;
   } else if (s.type === 'rof') {
     h = open
       ? `<div class="t-rof"><div class="ask"><h2>${esc(s.statement)}</h2></div><p class="votes">${voted}</p><div class="pads"><div>${MARU}Real</div><div>${BATSU}Fake</div></div></div>`

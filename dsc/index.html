@@ -166,6 +166,14 @@ a { color: inherit; }
 .side .dir small { font-size: .3em; padding: 0 .4em; }
 .side h3 { font-size: clamp(24px, 3.3vw, 64px); line-height: 1.12; }
 .side .pct { font-family: var(--big); font-size: min(8.4vw, 20vh); line-height: 1; }
+.side.has { position: relative; min-width: 27vw; padding: 0; justify-content: flex-start; align-items: stretch; }
+.side.has .pic { flex: 1; min-height: 0; background: var(--white); }
+.side.has:last-child .pic img { object-position: top; }
+.side .bar { display: flex; align-items: center; height: 15.5vh; padding: 0 3vw; }
+.side.has:last-child .bar { justify-content: flex-end; }
+.side.has h3 { font-size: clamp(20px, 2.7vw, 52px); }
+.side.has .pct { position: absolute; left: 0; bottom: 15.4vh; padding: 1.6vh 2vw 0 3vw; background: var(--pink); font-size: min(7vw, 14vh); }
+.side.has:last-child .pct { left: auto; right: 0; padding: 1.6vh 3vw 0 2vw; background: var(--white); }
 .shown .side { flex-grow: var(--n); animation: push .9s cubic-bezier(.3, 0, .1, 1); }
 @keyframes push { from { flex-grow: 50; } }
 
