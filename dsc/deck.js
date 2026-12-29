@@ -47,7 +47,7 @@ const WATCH = [
 const DECK = [
   {
     type: 'lobby', label: 'Lobby',
-    notes: 'Leave this up while people find seats. Read some of the names out loud, especially the generated ring names.'
+    notes: 'Leave this up while people find seats. Read some of the names out loud.'
   },
 
   // Ring entrances, off for now. Take out the skip lines to bring them back.
@@ -252,16 +252,30 @@ const DECK = [
     notes: 'They take trains and taxis, in a robe, with their hair done.'
   },
   {
-    type: 'slide', layout: 'names', label: 'Ring names',
-    title: 'Ring names are basically anime names',
+    type: 'slide', layout: 'names', label: 'Normal ring names',
+    title: 'Most ring names sound like a final boss',
     names: [
-      { kj: '龍', name: '-ryū, dragon', who: 'Hōshōryū' },
-      { kj: '鵬', name: '-hō, giant mythical bird', who: 'Hakuhō' },
-      { kj: '富士', name: '-fuji, the mountain', who: 'Harumafuji' },
-      { kj: '錦', name: '-nishiki, brocade', who: 'Aonishiki' }
+      { kj: '朝青龍', who: 'Morning Blue Dragon', name: 'Asashōryū' },
+      { kj: '白鵬', who: 'White Mythical Bird', name: 'Hakuhō' },
+      { kj: '照ノ富士', who: 'Shining Mount Fuji', name: 'Terunofuji' },
+      { kj: '豊昇龍', who: 'Rising Dragon', name: 'Hōshōryū' }
     ],
-    words: [['Shikona', 'a ring name'], ['天馬 Tenma', 'our stable name. It means heavenly horse.']],
-    notes: 'You usually take a piece of it from your coach. Tell them yours and what it means.'
+    words: [['Shikona', 'a ring name'], ['Ryū', 'dragon'], ['Fuji', 'the mountain'], ['Nishiki', 'brocade, the fancy cloth. Aonishiki is a blue one.']],
+    notes: 'All four of these guys made yokozuna. Don’t say where they’re from yet, that’s a question later. Read the English ones in your best anime announcer voice. This sets up the next one.'
+  },
+  {
+    type: 'slide', layout: 'names', label: 'Which name is fake',
+    title: 'Which of these ring names did we make up?',
+    twist: 'None of them. They’re all real.',
+    names: [
+      { kj: '電気燈', who: 'Electric Light', name: 'From when light bulbs were still exciting.' },
+      { kj: '自動車', who: 'Automobile', name: 'His first name was Hayatarō. The “haya” means fast.' },
+      { kj: '三毛猫', who: 'Calico Cat', name: 'His first name was Nakitarō. The “naki” means crying.' },
+      { kj: '宇瑠寅', who: 'Ultra Tarō', name: 'This one’s recent. Yes, it sounds just like Ultraman Taro.' }
+    ],
+    words: [['Black Cat', 'His first name was Whitey, more or less.'], ['Hero', 'Just Hero.']],
+    src: 'https://www.excite.co.jp/news/article/Shueishapn_20190524_108927/',
+    notes: 'They pick one on their phones. Keep a straight face and act like there’s a right answer. It doesn’t count toward the score. The first three wrestled around 1900, when everything modern was cool. Ultra Tarō comes from a stable that’s famous for silly names. Osunaarashi, the driving guy, means Great Sandstorm. He’s from Egypt.'
   },
 
   // Sumo and anime now

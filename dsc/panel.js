@@ -19,7 +19,7 @@ const load = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { 
 const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 const uuid = () => crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => { const r = Math.random() * 16 | 0; return (c === 'x' ? r : (r & 3 | 8)).toString(16); });
 const isQ = s => s.type === 'tot' || s.type === 'rof';
-const hasPick = s => isQ(s) || s.type === 'match';
+const hasPick = s => isQ(s) || s.type === 'match' || !!s.twist;
 const stepAt = st => STEPS[st.step] || STEPS[0];
 const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
 
@@ -57,13 +57,13 @@ const next = st => {
   const s = stepAt(st);
   if (s.type === 'match' && st.phase === 'open') return { step: st.step, phase: 'live' };
   if (s.type === 'match' && st.phase === 'live') return { step: st.step, phase: 'revealed' };
-  const half = s.type === 'rof' || s.type === 'intro' || s.type === 'stomp' || s.type === 'clip' || (s.type === 'tot' && !IS_LOCAL);
+  const half = s.twist || s.type === 'rof' || s.type === 'intro' || s.type === 'stomp' || s.type === 'clip' || (s.type === 'tot' && !IS_LOCAL);
   if (half && st.phase === 'open') return { step: st.step, phase: 'revealed' };
   return st.step < STEPS.length - 1 ? { step: st.step + 1, phase: 'open' } : null;
 };
 // going back never reopens voting once people have seen the answer
 const prev = st => {
-  if (/clip|intro|stomp|match/.test(stepAt(st).type) && st.phase !== 'open') return { step: st.step, phase: 'open' };
+  if ((stepAt(st).twist || /clip|intro|stomp|match/.test(stepAt(st).type)) && st.phase !== 'open') return { step: st.step, phase: 'open' };
   if (st.step < 1) return null;
   return { step: st.step - 1, phase: hasPick(STEPS[st.step - 1]) ? 'revealed' : 'open' };
 };
@@ -83,18 +83,8 @@ const P_KEY = 'dsc_panel_player';
 let me = load(P_KEY);
 const P = { state: { step: 0, phase: 'open' }, pick: null, mine: {}, failed: false };
 
-const FRONT = [['Tetsu', 'iron'], ['Rai', 'thunder'], ['Kuro', 'black'], ['Aka', 'red'], ['Ao', 'blue'], ['Gin', 'silver'], ['Tora', 'tiger'], ['Oni', 'demon'], ['Hoshi', 'star'], ['Kiri', 'mist'], ['Haya', 'fast'], ['Yuki', 'snow'], ['Taka', 'hawk'], ['Koto', 'harp']];
-const BACK = [['ryū', 'dragon'], ['hō', 'giant bird'], ['fuji', 'Mount Fuji'], ['umi', 'sea'], ['yama', 'mountain'], ['zakura', 'cherry tree'], ['nishiki', 'brocade'], ['arashi', 'storm']];
-
-function rollName() {
-  const f = FRONT[Math.random() * FRONT.length | 0], b = BACK[Math.random() * BACK.length | 0];
-  $('p-name').value = f[0] + b[0];
-  $('p-mean').textContent = f[0] + b[0] + ' means ' + f[1] + ' ' + b[1] + '. Tap again for another.';
-}
-
 function bootPlayer() {
   $('view-player').classList.add('on');
-  $('p-roll').onclick = rollName;
   $('p-go').onclick = join;
   $('p-name').addEventListener('keydown', e => { if (e.key === 'Enter') join(); });
   $('p-edit').onclick = () => { $('p-join').hidden = false; $('p-stage').hidden = true; $('p-me').hidden = true; $('p-name').value = me ? me.name : ''; };
@@ -219,8 +209,10 @@ function drawPlayer() {
     h = `<button type="button" id="p-push" class="push ${P.pick === 1 ? 'pink' : 'white'}"><span>Push for ${esc(P.pick === 1 ? s.a : s.b)}</span><b id="p-count">0</b></button>`;
   } else if (s.type === 'match') {
     h = '<h2>Thumbs down</h2><p>Look up. The real one’s next.</p>';
+  } else if (s.twist && open) {
+    h = `<p class="q">${esc(s.title)}</p>${s.names.map((n, i) => btn(i + 1, i % 2 ? 'white' : 'pink', esc(n.who))).join('')}<p class="note">${said}</p>`;
   } else if (s.type === 'slide') {
-    h = `<h2>${esc(s.title)}</h2>${s.words ? '<p>Some words for this part:</p>' : ''}${wordList(s)}`;
+    h = `<h2>${esc(s.twist ? (P.pick ? 'Got you. ' : '') + 'They’re all real.' : s.title)}</h2>${s.words ? `<p>${s.twist ? 'So were these:' : 'Some words for this part:'}</p>` : ''}${wordList(s)}`;
   } else if (s.still) {
     h = `<h2>${esc(s.title)}</h2>${wordList(s)}`;
   } else if (s.type === 'clip') {
@@ -460,7 +452,7 @@ function drawTv() {
   } else if (s.layout === 'pair') {
     h = `<div class="t-pair"><h2>${esc(s.title)}</h2><div class="two">${s.pair.map(p => `<article>${pic(p)}<div><h3>${esc(p.name)}</h3><p>${esc(p.text)}</p></div></article>`).join('')}</div></div>`;
   } else if (s.layout === 'names') {
-    h = `<div class="t-names"><h2>${esc(s.title)}</h2><div class="row">${s.names.map(n => `<div><div class="kj${n.kj.length > 1 ? ' s' : ''}" lang="ja">${n.kj}</div><h3>${esc(n.who)}</h3><p>${esc(n.name)}</p></div>`).join('')}</div></div>`;
+    h = `<div class="t-names${open ? '' : ' told'}"><h2>${esc(open ? s.title : s.twist)}</h2><div class="row">${s.names.map((n, i) => `<div><div class="kj" lang="ja" style="--n:${n.kj.length}">${n.kj}</div><h3>${esc(n.who)}</h3>${s.twist && !open && picks.length ? `<p class="got">${Math.round(picks.filter(p => p.choice === i + 1).length / picks.length * 100)}% said fake</p>` : ''}<p>${s.twist && open ? '' : esc(n.name)}</p></div>`).join('')}</div>${s.twist && open ? `<p class="in">${IS_LOCAL ? 'Hands up' : voted}</p>` : ''}</div>`;
   } else if (s.layout === 'table') {
     h = `<div class="t-table"><h2>${esc(s.title)}</h2><table><thead><tr>${s.cols.map(c => c ? `<th>${esc(c)}</th>` : '<td></td>').join('')}</tr></thead><tbody>${s.rows.map(r => `<tr><th>${esc(r[0])}</th><td>${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join('')}</tbody></table></div>`;
   } else if (s.layout === 'banzuke') {
@@ -523,15 +515,17 @@ const man = cls => `<g class="${cls}"><g class="body">
     <path class="skin2 ln leg2" d="M-118 -172 C-58 -190 8 -156 34 -116 C48 -92 40 -58 32 -26 C46 -20 66 -14 72 -6 C74 0 68 2 60 2 L-20 2 C-30 -16 -22 -46 -28 -66 C-62 -66 -110 -84 -132 -108Z"/>
     <path class="thin" d="M44 2 L42 -7 M56 2 L54 -6"/>
   </g>
+  <path class="belt ln" d="M-112 -112 L-44 -104 C-46 -78 -62 -62 -88 -64 C-104 -68 -112 -88 -112 -112Z"/>
   <path class="skin ln leg1" d="M-66 -148 C-74 -92 -124 -58 -172 -46 C-196 -38 -214 -28 -224 -16 C-208 -12 -196 -8 -194 -2 C-194 3 -200 4 -208 4 L-262 4 C-280 2 -284 -12 -276 -26 C-264 -54 -244 -84 -216 -106 C-206 -152 -176 -196 -122 -204Z"/>
+  <path class="belt ln strap" d="M-186 -178 C-200 -158 -209 -132 -215 -106 C-200 -110 -182 -124 -164 -140Z"/>
   <path class="thin" d="M-206 -84 C-196 -76 -184 -72 -172 -72 M-214 4 L-216 -5 M-204 3 L-206 -6"/>
   <path class="skin ln" d="M-170 -150 C-206 -204 -160 -266 -86 -294 C-34 -312 26 -300 38 -256 C46 -226 36 -200 14 -182 C22 -146 -2 -108 -46 -98 C-92 -90 -142 -110 -170 -150Z"/>
   <path class="shade" d="M14 -182 C22 -146 -2 -108 -46 -98 C-64 -94 -84 -96 -102 -102 C-52 -112 -18 -140 -14 -178 C-6 -176 6 -176 14 -182Z"/>
   <path class="thin" d="M14 -182 C2 -172 -18 -172 -32 -184"/>
-  <path class="belt ln" d="M-192 -184 C-190 -204 -178 -222 -162 -232 C-126 -190 -78 -156 -18 -140 C-20 -122 -30 -106 -46 -96 C-104 -106 -156 -140 -192 -184Z"/>
-  <path class="fold" d="M-184 -200 C-146 -156 -92 -124 -34 -110"/>
-  <path class="belt ln" d="M-190 -204 C-212 -214 -222 -196 -208 -184 C-222 -172 -206 -156 -190 -170 C-180 -178 -178 -196 -190 -204Z"/>
-  <path class="str" d="M-34 -100 q4 30 -6 56 M-50 -98 q4 32 -8 60 M-66 -101 q2 30 -10 56 M-82 -106 q0 28 -10 48"/>
+  <path class="belt ln" d="M11 -150 C-34 -128 -122 -158 -182 -213 C-188 -194 -185 -172 -170 -150 C-142 -110 -92 -90 -46 -98 C-20 -104 2 -122 11 -150Z"/>
+  <path class="fold" d="M4 -134 C-44 -114 -124 -138 -186 -196 M-10 -118 C-54 -102 -128 -118 -178 -168"/>
+  <g transform="rotate(-24 -200 -192)"><rect class="belt ln" x="-224" y="-226" width="42" height="66" rx="13"/><path class="fold" d="M-211 -222 V-164 M-197 -224 V-162"/><rect class="belt ln" x="-230" y="-204" width="54" height="21" rx="9"/></g>
+  <path class="str" d="M-22 -106 q6 28 -2 54 M-39 -100 q5 30 -4 58 M-56 -97 q4 30 -6 58 M-73 -96 q2 28 -8 52"/>
   <g class="head" transform="translate(34 -300) rotate(16)">
     <path class="hair" d="M-26 -52 C-46 -66 -28 -90 -6 -80 C8 -94 34 -82 24 -66 C16 -54 -8 -46 -26 -52Z"/>
     <path class="skin ln" d="M-38 -14 C-40 -52 4 -62 28 -44 C38 -36 40 -24 39 -14 L50 2 C53 9 46 12 40 11 C43 17 41 21 38 23 C41 34 32 46 12 47 C-12 48 -34 36 -40 14Z"/>
@@ -748,7 +742,7 @@ async function resetAll() {
 
 function drawHost() {
   const s = stepAt(H.state), to = next(H.state), open = H.state.phase === 'open';
-  const label = !to ? '' : to.step === H.state.step ? (s.type === 'intro' ? 'Bring out ' + s.name : s.type === 'stomp' ? 'Start stomping' : s.type === 'match' ? (open ? 'Start the match' : 'End it now') : s.still ? 'Next picture' : s.type === 'clip' ? 'Play the clip' : s.type === 'tot' ? 'Show the split' : 'Show the answer') : 'Next: ' + STEPS[to.step].label;
+  const label = !to ? '' : to.step === H.state.step ? (s.twist ? 'Tell them' : s.type === 'intro' ? 'Bring out ' + s.name : s.type === 'stomp' ? 'Start stomping' : s.type === 'match' ? (open ? 'Start the match' : 'End it now') : s.still ? 'Next picture' : s.type === 'clip' ? 'Play the clip' : s.type === 'tot' ? 'Show the split' : 'Show the answer') : 'Next: ' + STEPS[to.step].label;
   put($('h-now'), `<div class="h-top"><span>${H.state.step + 1} of ${STEPS.length}</span><span>${plural(H.players.length, 'player')}${hasPick(s) ? ', ' + plural(H.votes, s.type === 'match' ? 'picked' : 'vote').replace('pickeds', 'picked') : ''}</span></div>
     <h2>${esc(s.label)}</h2>
     ${s.type === 'rof' ? `<p class="h-ans">Answer: ${s.answer === 1 ? 'real' : 'fake'}</p>` : ''}

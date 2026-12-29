@@ -135,11 +135,17 @@ a { color: inherit; }
 .t-pair h3 { font-size: clamp(22px, 2.6vw, 50px); margin-bottom: .8vh; }
 .t-pair p { font-size: clamp(16px, 1.75vw, 34px); }
 
-.t-names { padding: 5vh 4vw; display: flex; flex-direction: column; justify-content: space-between; }
-.t-names .row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2vw; }
-.t-names .kj { font-family: var(--big); font-size: min(19vw, 36vh); line-height: 1.1; color: var(--pink); white-space: nowrap; }
-.t-names .kj.s { font-size: min(10.6vw, 20.1vh); line-height: 1.972; }
-.t-names h3 { font-size: clamp(20px, 2.4vw, 46px); }
+.t-names { padding: 6vh 4vw 5vh; display: flex; flex-direction: column; justify-content: space-between; }
+.t-names > h2 { font-size: min(6.2vw, 11.5vh); max-width: 15em; }
+.t-names.told > h2 { color: var(--pink); }
+.t-names .row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2.6vw; }
+.t-names .row > div { border-top: 3px solid var(--mauve); padding-top: 2.4vh; }
+.t-names .kj { font-family: var(--big); font-size: min(calc(20.5vw / var(--n)), 11vh); height: 13vh; display: flex; align-items: center; color: var(--pink); white-space: nowrap; }
+.t-names h3 { font-size: clamp(17px, 2.35vw, 46px); margin: 1.4vh 0 1vh; }
+.t-names p { min-height: 13vh; font-size: clamp(16px, 1.8vw, 36px); color: var(--lilac); }
+
+.t-names .in { min-height: 0; }
+.t-names p.got { min-height: 0; margin-bottom: .6vh; color: var(--white); font-weight: 700; }
 
 .t-table { padding: 5vh 4vw; display: flex; flex-direction: column; justify-content: center; gap: 3.5vh; }
 .t-table table { width: 100%; border-collapse: collapse; }
@@ -358,7 +364,6 @@ a { color: inherit; }
       <p>Put in a name and your phone turns into the buzzer for this panel. It shows up on the big screen, so keep it con-friendly.</p>
       <label for="p-name">Name or handle</label>
       <input id="p-name" maxlength="24" autocomplete="off">
-      <button class="btn line" id="p-roll" type="button">Give me a sumo ring name</button>
       <p class="note" id="p-mean" aria-live="polite"></p>
       <button class="btn pink" id="p-go" type="button">Join</button>
     </section>
