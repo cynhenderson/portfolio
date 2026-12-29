@@ -28,7 +28,8 @@ const CLUB = {
 const PRACTICE = {
   where: 'Ridgewood/Belcher Recreation Center, 6818 Fisher Rd, Dallas',
   when: 'Saturdays, 10:30 am to 1:30 pm',
-  cost: 'First practice is free. We have loaner mawashi.'
+  cost: 'First practice is free. We have loaner mawashi.',
+  who: 'Any age, any size. There’s no minimum weight.'
 };
 
 const yt = id => ['https://i.ytimg.com/vi/' + id + '/maxresdefault.jpg', 'https://i.ytimg.com/vi/' + id + '/hqdefault.jpg'];
@@ -68,6 +69,7 @@ const DECK = [
     type: 'tot', label: 'Poll: stomps or cooking',
     q: 'Your first day at a sumo stable. Pick one.',
     a: 'Leg stomps at 5 am', b: 'Lunch for 30 wrestlers',
+    imgA: 'img/poll_shiko.jpg', imgB: 'img/poll_chanko.jpg', wholeA: true,
     notes: 'Trick question: a new recruit does both. We come back to this.'
   },
 
@@ -97,6 +99,7 @@ const DECK = [
     type: 'tot', label: 'Poll: call the match',
     q: 'Real match coming up. Who’s winning?',
     a: 'Mitakeumi, the big one', b: 'Midorifuji, the small one',
+    imgA: 'img/poll_mitakeumi.jpg', imgB: 'img/poll_midorifuji.jpg',
     notes: 'Watch the clip beforehand so you know how it ends. Close the poll, then go straight to the video.'
   },
   {
@@ -195,10 +198,10 @@ const DECK = [
   {
     type: 'rof', label: 'Q5: demotion',
     statement: 'If a yokozuna has a bad year, he gets knocked back down to ozeki.',
-    answer: 2,
+    answer: 2, img: ['img/rope.jpg'],
     fact: 'It’s the one rank you can’t lose. If you can’t win anymore, you’re expected to retire, and that’s how almost all of them go out.',
     src: 'https://the-sumo.com/ranks/yokozuna/',
-    notes: 'Every other rank moves up or down after each tournament, six times a year.'
+    notes: 'Every other rank moves up or down after each tournament, six times a year. That’s the rope in the picture. Only a yokozuna gets to wear one, and the word yokozuna comes from it.'
   },
   {
     type: 'slide', layout: 'scene', flip: true, label: 'Life in the stable',
@@ -216,9 +219,9 @@ const DECK = [
   {
     type: 'rof', label: 'Q6: who eats first',
     statement: 'The new guys eat first so they can put on weight faster.',
-    answer: 2,
+    answer: 2, img: ['img/stable.jpg'],
     fact: 'Highest rank eats first and bathes first. The new guys cook it, serve it, wait, and get what’s left.',
-    notes: 'Go back to the poll from the start. Whoever picked cooking has regrets.'
+    notes: 'Go back to the poll from the start. Whoever picked cooking has regrets. See the wooden board on the wall? That’s everybody in the stable listed by rank, highest on the right. The guy on the right is Aonishiki. He comes up later.'
   },
   {
     type: 'rof', label: 'Q7: driving',
@@ -326,12 +329,11 @@ const DECK = [
     notes: 'The club promo, about 20 seconds with sound. If the file won’t load, it plays the September 2025 practice from YouTube.'
   },
   {
-    type: 'rof', label: 'Q11: how big',
-    statement: 'You have to weigh at least 250 pounds to train with us.',
-    answer: 2,
-    fact: 'Come as you are. There’s no minimum. They just added featherweight, which is under 165 pounds for men and under 132 for women.',
-    src: 'https://sumocup.com/international-sumo-federation',
-    notes: 'Last question. Next click shows the winners.'
+    type: 'rof', label: 'Q11: under the belt',
+    statement: 'To practice with us, you have to wear the belt with nothing underneath.',
+    answer: 2, img: ['img/mell_and_hayden.jpg'], credit: 'Mell Miranda and Hayden Southall',
+    fact: 'Shorts are fine. Mell and Hayden both have them on here. In pro sumo there’s nothing under there, so that part of the rumor is true.',
+    notes: 'Last question. Everybody wonders and nobody asks. Say it with a straight face. Next click shows the winners.'
   },
 
   {
@@ -340,6 +342,6 @@ const DECK = [
   },
   {
     type: 'cta', label: 'Come train, Q&A',
-    notes: 'Leave this up through the demo and questions. Phones have the practice info and the anime list.'
+    notes: 'Leave this up through the demo and questions. Phones have the practice info and the anime list. The club usually skips practice on event weekends, so check Instagram before you tell people to come this Saturday.'
   }
 ];

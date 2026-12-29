@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#F59BE2">
+<link rel="preconnect" href="https://www.youtube.com">
+<link rel="preconnect" href="https://i.ytimg.com">
 <title>Dallas Sumo Club: Sumo in Anime and Real Life</title>
 <link rel="icon" type="image/x-icon" href="https://images.squarespace-cdn.com/content/v1/62ce08f459dafa4c0a65b395/5a9537f2-e6c3-4d49-9c53-965168888192/favicon.ico">
 <script src="lib/supabase.js"></script>
@@ -168,7 +170,10 @@ a { color: inherit; }
 .side .pct { font-family: var(--big); font-size: min(8.4vw, 20vh); line-height: 1; }
 .side.has { position: relative; min-width: 27vw; padding: 0; justify-content: flex-start; align-items: stretch; }
 .side.has .pic { flex: 1; min-height: 0; background: var(--white); }
-.side.has:last-child .pic img { object-position: top; }
+.side.has .pic img { object-position: top; }
+.side.all .pic { background: var(--pink); }
+.side.all .pic img { object-fit: contain; }
+.side.all .pic .glyph { display: none; }
 .side .bar { display: flex; align-items: center; height: 15.5vh; padding: 0 3vw; }
 .side.has:last-child .bar { justify-content: flex-end; }
 .side.has h3 { font-size: clamp(20px, 2.7vw, 52px); }

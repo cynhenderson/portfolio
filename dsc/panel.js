@@ -200,12 +200,54 @@ function drawPlayer() {
     const w = res.filter(x => x === 'w').length, r = rankFor(w, ROF.length);
     h = `<h2>${w}-${ROF.length - w}</h2><div class="dots">${res.map(x => `<i class="${x}"></i>`).join('')}</div><p>White is a win, black is a loss. A dotted one means you sat out, and that counts as a loss too.</p><h3>${r[0]}</h3><p>${r[1]}</p>${watchList()}`;
   } else {
-    h = `<h2>Come train with us</h2><p>${esc(PRACTICE.when)}<br>${esc(PRACTICE.where)}</p><p style="margin-top:14px">${esc(PRACTICE.cost)}</p><a class="btn pink" style="margin-top:22px" href="${TRAINING_URL}" target="_blank" rel="noopener">How to join</a>${watchList()}`;
+    h = `<h2>Come train with us</h2><p>${esc(PRACTICE.when)}<br>${esc(PRACTICE.where)}</p><p style="margin-top:14px">${esc(PRACTICE.who)} ${esc(PRACTICE.cost)}</p><a class="btn pink" style="margin-top:22px" href="${TRAINING_URL}" target="_blank" rel="noopener">How to join</a>${watchList()}`;
   }
   put($('p-stage'), h);
 }
 
 /* ---------- projector ---------- */
+
+// Everything the deck needs is downloaded before the show and kept in memory,
+// so slides come up right away even if the Wi-Fi drops later.
+const KEPT = {}, HELD = [];
+
+async function preload(tell) {
+  const mine = new Set(), far = new Set();
+  const add = u => { if (u) (/^https?:/.test(u) ? far : mine).add(u); };
+  STEPS.forEach(s => {
+    [s, s.still, ...(s.pair || [])].forEach(x => x && x.img && add(x.img[0]));
+    add(s.imgA); add(s.imgB); add(s.file);
+    if (s.type === 'clip' && !s.img) yt(s.yt).forEach(add);
+  });
+  [CLUB.wordmark, CLUB.ussf, CLUB.ifs].forEach(add);
+  const total = mine.size + far.size;
+  let done = 0;
+  const step = () => tell(++done, total);
+  tell(0, total);
+  const look = u => new Promise(ok => {
+    const i = new Image();
+    i.onload = i.onerror = ok;
+    i.src = u;
+    HELD.push(i);
+  });
+  const grab = async u => {
+    try {
+      const r = await fetch(u);
+      if (!r.ok) throw 0;
+      KEPT[u] = URL.createObjectURL(await r.blob());
+      if (!/\.mp4$/.test(u)) await look(KEPT[u]);
+    } catch { if (!/\.mp4$/.test(u)) await look(u); }
+    step();
+  };
+  const jobs = [...[...mine].map(u => () => grab(u)), ...[...far].map(u => () => look(u).then(step))];
+  await Promise.all([0, 1, 2, 3].map(async () => { while (jobs.length) await jobs.shift()(); }));
+}
+
+function putTv(el, html) {
+  if (el._h === html) return;
+  el._h = html;
+  el.innerHTML = html.replace(/ src="([^"]+)"/g, (m, u) => KEPT[u] ? ` src="${KEPT[u]}"` : m);
+}
 
 const V = { state: { step: 0, phase: 'open' }, players: [], picks: [] };
 
@@ -224,6 +266,8 @@ function bootTv() {
     if (pass) await sb.rpc('dsc_host_set', { pass, p_step: to.step, p_phase: to.phase });
   });
   drawTv();
+  preload((n, all) => { $('tv-start').innerHTML = n < all ? `<span>Loading pictures, ${n} of ${all}</span>` : '<span>Ready. Click to go full screen</span>'; });
+  if (STEPS.some(s => s.type === 'clip' && !s.still)) ytReady(() => {});
   if (!sb) return;
   refreshTv();
   const again = soon(refreshTv, 300);
@@ -337,7 +381,7 @@ function drawTv() {
       <div class="r">${IS_LOCAL ? '<h2>Starting soon</h2>' : `${V.join ? `<img src="${V.join}" alt="QR code to join">` : ''}<h2>Scan to play along</h2><p>${esc(SHORT_URL)}</p>`}</div></div>`;
   } else if (s.type === 'cta') {
     h = `<div class="t-lobby t-cta"><div class="l"><img src="${CLUB.wordmark}" alt="Dallas Sumo Club" onerror="this.remove()"><h1>Come train with us</h1>
-      <p>${esc(PRACTICE.when)}<br>${esc(PRACTICE.where)}</p><p>${esc(PRACTICE.cost)}</p><p>@dallassumoclub</p></div>
+      <p>${esc(PRACTICE.when)}<br>${esc(PRACTICE.where)}</p><p>${esc(PRACTICE.who)}</p><p>${esc(PRACTICE.cost)}</p><p>@dallassumoclub</p></div>
       <div class="r">${V.train ? `<img src="${V.train}" alt="QR code for training info">` : ''}<h2>Try a practice</h2><p>dallassumoclub.org/training</p></div></div>`;
   } else if (s.type === 'clip') {
     h = open || s.still
@@ -345,11 +389,11 @@ function drawTv() {
       : `<div class="t-clip${s.file && s.tall ? ' tall' : ''}">${s.file && s.tall ? `<div><h1>${esc(s.title)}</h1><p>${esc(s.line)}</p></div>` : ''}${s.file ? `<video src="${esc(s.file)}" autoplay playsinline onerror="noFile(this)"></video>` : ytFrame(s)}</div>`;
   } else if (s.type === 'tot') {
     const pa = picks.length ? Math.round(one / picks.length * 100) : 50;
-    const side = (kj, dir, txt, n, img) => img
-      ? `<div class="side has" style="--n:${n}">${pic({ img: [img], glyph: kj })}${open ? '' : `<div class="pct">${n}%</div>`}<div class="bar"><h3>${esc(txt)}</h3></div></div>`
+    const side = (kj, dir, txt, n, img, whole) => img
+      ? `<div class="side has${whole ? ' all' : ''}" style="--n:${n}">${pic({ img: [img], glyph: kj })}${open ? '' : `<div class="pct">${n}%</div>`}<div class="bar"><h3>${esc(txt)}</h3></div></div>`
       : `<div class="side" style="--n:${n}"><div class="${open ? 'dir' : 'pct'}">${open ? `<span lang="ja">${kj}</span><small>${dir}</small>` : n + '%'}</div><h3>${esc(txt)}</h3></div>`;
     h = `<div class="t-tot"><div class="top"><h2>${esc(s.q)}</h2><p>${IS_LOCAL ? 'Hands up' : open ? voted : plural(picks.length, 'vote')}</p></div>
-      <div class="sides${open ? '' : ' shown'}">${side('東', 'East', s.a, pa, s.imgA)}${side('西', 'West', s.b, 100 - pa, s.imgB)}</div></div>`;
+      <div class="sides${open ? '' : ' shown'}">${side('東', 'East', s.a, pa, s.imgA, s.wholeA)}${side('西', 'West', s.b, 100 - pa, s.imgB)}</div></div>`;
   } else if (s.type === 'rof') {
     h = open
       ? `<div class="t-rof"><div class="ask"><h2>${esc(s.statement)}</h2></div><p class="votes">${voted}</p><div class="pads"><div>${MARU}Real</div><div>${BATSU}Fake</div></div></div>`
@@ -367,7 +411,7 @@ function drawTv() {
   } else {
     h = `<div class="t-scene${s.flip ? ' flip' : ''}${s.whole ? ' whole' : ''}"><div class="say"><h2>${esc(s.title)}</h2>${s.body.map(b => `<p>${b}</p>`).join('')}${s.logos ? `<div class="logos"><img src="${CLUB.ussf}" alt="US Sumo Federation" onerror="this.remove()"><img src="${CLUB.ifs}" alt="International Sumo Federation" onerror="this.remove()"></div>` : ''}</div>${pic(s)}</div>`;
   }
-  put($('tv-stage'), h);
+  putTv($('tv-stage'), h);
   wireClip();
 }
 
