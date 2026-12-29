@@ -99,17 +99,17 @@ const DECK = [
   },
   {
     type: 'clip', label: 'Clip: Mitakeumi vs. Midorifuji',
-    title: 'Mitakeumi vs. Midorifuji', line: 'Watch how long the staring takes compared to the match.',
-    yt: 'CgtEJfxYwhw', start: 515, end: 584, glyph: '立合', credit: 'Japan Sumo Association',
-    notes: 'From the Japan Sumo Association’s English channel. Point out the salt, and that they start when they both put their hands down. Nobody says go.'
+    title: 'Mitakeumi vs. Midorifuji', line: 'Big one or small one?',
+    yt: 'CgtEJfxYwhw', start: 544, end: 578, glyph: '立合', credit: 'Japan Sumo Association',
+    notes: 'From the Japan Sumo Association’s English channel. Point out that they start when they both put their hands down. Nobody says go.'
   },
 
   // Small guys
   {
     type: 'clip', label: 'Clip: Hinomaru Sumo',
     title: 'Hinomaru Sumo', line: 'Who’s seen this one?',
-    yt: 'wPcE4ZEg3vs', start: 0, end: 60, img: ['img/hinomaru_fire.jpg'], glyph: '小', credit: 'Hinomaru Sumo',
-    notes: 'Crunchyroll’s upload of the first opening. Get a show of hands before you hit play.'
+    yt: 'iAyLI4Y3vGs', start: 0, img: ['img/hinomaru_fire.jpg'], glyph: '小', credit: 'Hinomaru Sumo',
+    notes: 'The Japanese trailer. Get a show of hands before you hit play. If YouTube blocks it, the picture stays up and you just keep talking.'
   },
   {
     type: 'slide', layout: 'scene', flip: true, label: 'Too short to go pro',
@@ -241,10 +241,14 @@ const DECK = [
 
   // Sumo and anime now
   {
-    type: 'clip', label: 'Clip: JJK season 4',
-    title: 'Jujutsu Kaisen is about to have a sumo guy', line: 'Manga readers, keep it to yourselves.',
-    yt: 'p8uEJBTwXoc', start: 0, end: 67, img: ['img/jjk.jpg'], glyph: '呪', credit: 'Jujutsu Kaisen',
-    notes: 'Miyo turns up in the Sakurajima fight with Maki, which this season should reach. He’s an old sorcerer who mostly just wants to wrestle. That’s him on the title card, facing Maki. He probably isn’t in the trailer itself. Airs in Japan October 2027.'
+    type: 'clip', label: 'JJK season 4',
+    title: 'JJK is getting a sumo guy', line: 'Manga readers, keep it to yourselves.',
+    img: ['img/jjk.jpg'], glyph: '呪', credit: 'Jujutsu Kaisen, TOHO animation',
+    still: { img: ['img/jjk_ring.jpg'], title: 'They drew a real ring', line: 'Four of the bales stick out. That’s correct.' },
+    yt: 'p8uEJBTwXoc', start: 20,
+    words: [['Dohyō', 'the ring'], ['Tokudawara', 'the four bales that sit a little farther out'], ['Shikiri-sen', 'the two white lines you start behind']],
+    src: 'https://www.japantimes.co.jp/sports/2018/09/09/sumo/sumo-101-ring',
+    notes: 'From the season 4 trailer. His name is Miyo. He’s an old sorcerer who mostly just wants to wrestle, and that’s Maki across from him. Second picture: the four bales that stick out are called tokudawara. When sumo was outdoors, that’s where they let the rainwater out. If you’re about to get pushed out, they give you a few extra inches. Airs in Japan October 2027.'
   },
   {
     type: 'rof', label: 'Q8: anime in the ring',

@@ -183,6 +183,8 @@ function drawPlayer() {
     h = '<h2>You’re in</h2><p>Buttons show up here when there’s something to vote on. Keep this page open.</p>';
   } else if (s.type === 'slide') {
     h = `<h2>${esc(s.title)}</h2>${s.words ? '<p>Some words for this part:</p>' : ''}${wordList(s)}`;
+  } else if (s.still) {
+    h = `<h2>${esc(s.title)}</h2>${wordList(s)}`;
   } else if (s.type === 'clip') {
     h = `<h2>${esc(s.title)}</h2><p>Eyes up, this one’s a video.</p>`;
   } else if (s.type === 'tot') {
@@ -263,9 +265,46 @@ function pic(s) {
   return `<div class="pic${list.length ? '' : ' bare'}">${g}${im}${s.credit ? `<small>${esc(s.credit)}</small>` : ''}</div>`;
 }
 
-const ytSrc = s => `https://www.youtube.com/embed/${s.yt}?autoplay=1&start=${s.start || 0}${s.end ? '&end=' + s.end : ''}&rel=0&playsinline=1&iv_load_policy=3`;
+const ytSrc = s => `https://www.youtube.com/embed/${s.yt}?autoplay=1&enablejsapi=1&start=${s.start || 0}${s.end && !s.slow ? '&end=' + s.end : ''}${s.slow ? '&mute=1&controls=0' : ''}&rel=0&playsinline=1&iv_load_policy=3`;
 const ytFrame = s => `<iframe src="${ytSrc(s)}" title="${esc(s.title)}" allow="autoplay; encrypted-media; fullscreen" referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
-function noFile(v) { const box = v.closest('.t-clip'); box.classList.remove('tall'); box.innerHTML = ytFrame(stepAt(V.state)); }
+function noFile(v) { const box = v.closest('.t-clip'); box.classList.remove('tall'); box.innerHTML = ytFrame(stepAt(V.state)); wireClip(); }
+
+// YouTube's own player script. Clips still play without it, they just can't loop or fall back.
+function ytReady(fn) {
+  if (window.YT && YT.Player) { fn(); return; }
+  (ytReady.q = ytReady.q || []).push(fn);
+  if (ytReady.q.length > 1) return;
+  window.onYouTubeIframeAPIReady = () => ytReady.q.splice(0).forEach(f => f());
+  const tag = document.createElement('script');
+  tag.src = 'https://www.youtube.com/iframe_api';
+  tag.onerror = () => { ytReady.q = []; };
+  document.head.appendChild(tag);
+}
+
+function wireClip() {
+  const f = $('tv-stage').querySelector('.t-clip iframe');
+  if (!f || f._on) return;
+  f._on = true;
+  const s = stepAt(V.state);
+  ytReady(() => {
+    if (!f.isConnected) return;
+    new YT.Player(f, { events: {
+      onReady: e => {
+        if (!s.slow) return;
+        const p = e.target;
+        p.setPlaybackRate(s.slow);
+        const t = setInterval(() => {
+          if (!f.isConnected) { clearInterval(t); return; }
+          if (p.getCurrentTime() >= s.end || p.getPlayerState() === 0) { p.seekTo(s.start, true); p.playVideo(); }
+        }, 80);
+      },
+      // blocked or removed: show the picture instead of an error
+      onError: () => { const box = f.closest('.t-clip') || $('tv-stage').querySelector('.t-clip'); if (box) box.outerHTML = clipCard(s); }
+    } });
+  });
+}
+
+const clipCard = s => `<div class="t-pre">${pic({ ...s, img: [...(s.img || []), ...yt(s.yt)] })}<div class="cap"><h2>${esc(s.title)}</h2>${s.line ? `<p>${esc(s.line)}</p>` : ''}</div></div>`;
 
 function standings() {
   const by = {}, first = {};
@@ -301,8 +340,8 @@ function drawTv() {
       <p>${esc(PRACTICE.when)}<br>${esc(PRACTICE.where)}</p><p>${esc(PRACTICE.cost)}</p><p>@dallassumoclub</p></div>
       <div class="r">${V.train ? `<img src="${V.train}" alt="QR code for training info">` : ''}<h2>Try a practice</h2><p>dallassumoclub.org/training</p></div></div>`;
   } else if (s.type === 'clip') {
-    h = open
-      ? `<div class="t-pre">${pic({ ...s, img: [...(s.img || []), ...yt(s.yt)] })}<div class="cap"><h2>${esc(s.title)}</h2>${s.line ? `<p>${esc(s.line)}</p>` : ''}</div></div>`
+    h = open || s.still
+      ? clipCard(open ? s : { ...s, ...s.still })
       : `<div class="t-clip${s.file && s.tall ? ' tall' : ''}">${s.file && s.tall ? `<div><h1>${esc(s.title)}</h1><p>${esc(s.line)}</p></div>` : ''}${s.file ? `<video src="${esc(s.file)}" autoplay playsinline onerror="noFile(this)"></video>` : ytFrame(s)}</div>`;
   } else if (s.type === 'tot') {
     const pa = picks.length ? Math.round(one / picks.length * 100) : 50;
@@ -327,6 +366,7 @@ function drawTv() {
     h = `<div class="t-scene${s.flip ? ' flip' : ''}${s.whole ? ' whole' : ''}"><div class="say"><h2>${esc(s.title)}</h2>${s.body.map(b => `<p>${b}</p>`).join('')}${s.logos ? `<div class="logos"><img src="${CLUB.ussf}" alt="US Sumo Federation" onerror="this.remove()"><img src="${CLUB.ifs}" alt="International Sumo Federation" onerror="this.remove()"></div>` : ''}</div>${pic(s)}</div>`;
   }
   put($('tv-stage'), h);
+  wireClip();
 }
 
 /* ---------- host ---------- */
@@ -415,7 +455,7 @@ async function resetAll() {
 
 function drawHost() {
   const s = stepAt(H.state), to = next(H.state), open = H.state.phase === 'open';
-  const label = !to ? '' : to.step === H.state.step ? (s.type === 'clip' ? 'Play the clip' : s.type === 'tot' ? 'Show the split' : 'Show the answer') : 'Next: ' + STEPS[to.step].label;
+  const label = !to ? '' : to.step === H.state.step ? (s.still ? 'Next picture' : s.type === 'clip' ? 'Play the clip' : s.type === 'tot' ? 'Show the split' : 'Show the answer') : 'Next: ' + STEPS[to.step].label;
   put($('h-now'), `<div class="h-top"><span>${H.state.step + 1} of ${STEPS.length}</span><span>${plural(H.players.length, 'player')}${isQ(s) ? ', ' + plural(H.votes, 'vote') : ''}</span></div>
     <h2>${esc(s.label)}</h2>
     ${s.type === 'rof' ? `<p class="h-ans">Answer: ${s.answer === 1 ? 'real' : 'fake'}</p>` : ''}
