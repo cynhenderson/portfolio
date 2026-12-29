@@ -50,12 +50,14 @@ const DECK = [
     notes: 'Leave this up while people find seats. Read some of the names out loud, especially the generated ring names.'
   },
 
-  // Ring entrance. Add a tall photo of each of them to img/ and it shows up by itself.
+  // Ring entrances, off for now. Take out the skip lines to bring them back.
   {
+    skip: true,
     type: 'intro', label: 'Entrance: Corey', side: 'east', name: 'Corey', img: ['img/corey.jpg'],
     notes: 'Get the lights down before this one. The screen goes dark and the clappers play. When Corey is at the door, hit the button and he walks in on the drum.'
   },
   {
+    skip: true,
     type: 'intro', label: 'Entrance: Oscar', side: 'west', name: 'Oscar', img: ['img/oscar.jpg'],
     notes: 'Same thing from the other side of the room. Once they’re both up front, have them face off for a second before you say a word.'
   },
@@ -173,6 +175,7 @@ const DECK = [
     notes: 'Do a real shiko here if somebody’s dressed for it. Let the crowd try one standing up.'
   },
   {
+    skip: true,
     type: 'stomp', label: 'The big stomp', reps: 4,
     title: 'Everybody up', line: 'Feet wide. Leg up, stomp, and yell “Yoisho!” Sitting down counts too.',
     done: 'No more evil spirits',

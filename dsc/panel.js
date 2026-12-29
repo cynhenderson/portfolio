@@ -517,17 +517,41 @@ const SHIKO = `<svg class="shiko" id="st-man" viewBox="0 0 600 600" aria-hidden=
   ${limb('M206 232 L138 312 L196 392', 48)}${limb('M394 232 L462 312 L404 392', 48)}
   <circle cx="300" cy="124" r="62" class="edge fill"/><circle cx="300" cy="124" r="56" fill="currentColor"/><path class="hair" d="M246 112a56 56 0 0 1 108 0c-32-20-76-20-108 0zM282 72c-6-26 42-26 36 0l-6 10h-24z"/>
 </g></svg>`;
-// side view, leaning in
+// side view, locked up. Drawn once, flipped for the other guy.
 const man = cls => `<g class="${cls}"><g class="body">
-  ${limb('M-150 -118 L-206 -66 L-262 -14', 60)}${limb('M-138 -112 L-84 -84 L-112 -14', 62)}
-  <ellipse cx="-104" cy="-178" rx="92" ry="74" transform="rotate(-34 -104 -178)" fill="currentColor"/>
-  <path class="belt" d="M-196 -156 L-150 -74 L-104 -92 L-168 -190z"/>
-  ${limb('M-66 -214 L-26 -176 L28 -196', 42)}
-  <circle cx="-34" cy="-262" r="46" class="edge fill"/><circle cx="-34" cy="-262" r="40" fill="currentColor"/><path class="hair" d="M-76 -262a42 42 0 0 1 62 -36c-14 14-34 20-44 44zM-70 -300c-22-14 6-40 24-22l6 16z"/>
+  <g class="far">
+    <path class="skin2 ln leg2" d="M-118 -172 C-58 -190 8 -156 34 -116 C48 -92 40 -58 32 -26 C46 -20 66 -14 72 -6 C74 0 68 2 60 2 L-20 2 C-30 -16 -22 -46 -28 -66 C-62 -66 -110 -84 -132 -108Z"/>
+    <path class="thin" d="M44 2 L42 -7 M56 2 L54 -6"/>
+  </g>
+  <path class="skin ln leg1" d="M-66 -148 C-74 -92 -124 -58 -172 -46 C-196 -38 -214 -28 -224 -16 C-208 -12 -196 -8 -194 -2 C-194 3 -200 4 -208 4 L-262 4 C-280 2 -284 -12 -276 -26 C-264 -54 -244 -84 -216 -106 C-206 -152 -176 -196 -122 -204Z"/>
+  <path class="thin" d="M-206 -84 C-196 -76 -184 -72 -172 -72 M-214 4 L-216 -5 M-204 3 L-206 -6"/>
+  <path class="skin ln" d="M-170 -150 C-206 -204 -160 -266 -86 -294 C-34 -312 26 -300 38 -256 C46 -226 36 -200 14 -182 C22 -146 -2 -108 -46 -98 C-92 -90 -142 -110 -170 -150Z"/>
+  <path class="shade" d="M14 -182 C22 -146 -2 -108 -46 -98 C-64 -94 -84 -96 -102 -102 C-52 -112 -18 -140 -14 -178 C-6 -176 6 -176 14 -182Z"/>
+  <path class="thin" d="M14 -182 C2 -172 -18 -172 -32 -184"/>
+  <path class="belt ln" d="M-192 -184 C-190 -204 -178 -222 -162 -232 C-126 -190 -78 -156 -18 -140 C-20 -122 -30 -106 -46 -96 C-104 -106 -156 -140 -192 -184Z"/>
+  <path class="fold" d="M-184 -200 C-146 -156 -92 -124 -34 -110"/>
+  <path class="belt ln" d="M-190 -204 C-212 -214 -222 -196 -208 -184 C-222 -172 -206 -156 -190 -170 C-180 -178 -178 -196 -190 -204Z"/>
+  <path class="str" d="M-34 -100 q4 30 -6 56 M-50 -98 q4 32 -8 60 M-66 -101 q2 30 -10 56 M-82 -106 q0 28 -10 48"/>
+  <g class="head" transform="translate(34 -300) rotate(16)">
+    <path class="hair" d="M-26 -52 C-46 -66 -28 -90 -6 -80 C8 -94 34 -82 24 -66 C16 -54 -8 -46 -26 -52Z"/>
+    <path class="skin ln" d="M-38 -14 C-40 -52 4 -62 28 -44 C38 -36 40 -24 39 -14 L50 2 C53 9 46 12 40 11 C43 17 41 21 38 23 C41 34 32 46 12 47 C-12 48 -34 36 -40 14Z"/>
+    <path class="hair" d="M-42 12 C-56 -40 -18 -66 14 -59 C28 -56 36 -48 37 -36 C18 -42 4 -34 -2 -18 C-6 -8 -14 -8 -16 4 C-20 20 -34 24 -42 12Z"/>
+    <path class="skin ln s" d="M-14 -4 C-4 -10 4 0 -2 10 C-6 18 -16 16 -17 8Z"/>
+    <circle class="blush" cx="20" cy="14" r="8"/>
+    <g class="mad"><path class="brow" d="M13 -21 L36 -11"/><path class="eye" d="M20 -4 L35 -3"/><path class="teeth" d="M20 25 L38 20 L37 30 L23 34Z"/><path class="thin" d="M29 22 L30 32"/></g>
+    <g class="oops"><path class="brow" d="M14 -20 Q24 -28 34 -20"/><circle class="white" cx="26" cy="-6" r="7.5"/><circle cx="28" cy="-6" r="2.8"/><path class="mouth" d="M24 24 C30 18 38 20 37 28 C36 36 26 36 24 24Z"/></g>
+  </g>
+  <path class="skin ln arm" d="M-52 -258 C-34 -294 22 -290 34 -246 C40 -222 62 -206 92 -200 L168 -190 C192 -187 197 -160 178 -151 C140 -138 62 -138 22 -162 C-12 -184 -50 -220 -52 -258Z"/>
+  <path class="thin" d="M34 -246 C32 -234 26 -226 18 -222 M160 -190 C169 -184 171 -172 166 -163 M173 -188 C182 -181 184 -168 179 -159"/>
+  <path class="tape" d="M124 -196 L146 -193 C151 -177 147 -158 138 -145 L116 -144 C126 -160 129 -179 124 -196Z"/>
 </g></g>`;
-const RING = `<svg class="ring" viewBox="-1000 -470 2000 600" aria-hidden="true">
-  <rect class="clay" x="-760" y="0" width="1520" height="130"/><g class="bale"><rect x="-790" y="-26" width="70" height="44" rx="20"/><rect x="720" y="-26" width="70" height="44" rx="20"/></g>
-  <g id="m-pair"><g transform="scale(1.45)">${man('e')}<g transform="scale(-1 1)">${man('w')}</g></g></g></svg>`;
+
+const bales = Array.from({ length: 20 }, (_, i) => `<rect x="${-810 + i * 81}" y="26" width="80" height="34" rx="16"/>`).join('');
+const heads = Array.from({ length: 34 }, (_, i) => { const r = i % 2, x = -1010 + i * 62, y = r ? -150 : -92; return `<g class="fan f${i % 5}"><circle cx="${x}" cy="${y}" r="31"/><path d="M${x - 58} ${y + 110} C${x - 56} ${y + 40} ${x - 24} ${y + 32} ${x} ${y + 32} S${x + 56} ${y + 40} ${x + 58} ${y + 110}Z"/></g>`; });
+const RING = `<svg class="ring" viewBox="-1000 -560 2000 700" aria-hidden="true">
+  <g class="crowd">${heads.filter((_, i) => i % 2).join('')}${heads.filter((_, i) => !(i % 2)).join('')}</g>
+  <path class="clay2" d="M-806 44 L806 44 L860 140 L-860 140Z"/><path class="clay" d="M-748 -30 L748 -30 L806 46 L-806 46Z"/><g class="bale">${bales}</g>
+  <g id="m-pair"><g transform="scale(1.32)"><ellipse class="dust" cx="0" cy="4" rx="370" ry="13"/><g transform="translate(-98 0)">${man('e')}</g><g transform="translate(98 0) scale(-1 1)">${man('w')}</g></g></g></svg>`;
 
 const M = { keys: [0, 0] };
 
@@ -575,7 +599,7 @@ async function totals(step) {
 
 function place(x, extra) {
   const p = $('m-pair');
-  if (p) p.setAttribute('transform', `translate(${(x * 560).toFixed(1)} ${extra || 0})`);
+  if (p) p.setAttribute('transform', `translate(${(x * 300).toFixed(1)} ${extra || 0})`);
 }
 
 // How far ahead a side has to be shrinks as time goes on, so it always ends.
