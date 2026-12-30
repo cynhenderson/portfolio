@@ -126,8 +126,8 @@ const DECK = [
   {
     type: 'clip', label: 'Clip: Hinomaru Sumo',
     title: 'Hinomaru Sumo', line: 'Who’s seen this one?',
-    yt: 'iAyLI4Y3vGs', start: 0, img: ['img/hinomaru_fire.jpg'], glyph: '小', credit: 'Hinomaru Sumo',
-    notes: 'The Japanese trailer. Get a show of hands before you hit play. If YouTube blocks it, the picture stays up and you just keep talking.'
+    yt: 'zoEzDFQzyDw', start: 66, end: 126, img: ['img/hinomaru_fire.jpg'], glyph: '小', credit: 'Hinomaru Sumo',
+    notes: 'Get a show of hands before you hit play. The clip runs one minute. Hinomaru is the short one with the red in his hair. When it ends, go straight to the next slide, which is about how short he is. If YouTube blocks it, the picture stays up and you just keep talking.'
   },
   {
     type: 'slide', layout: 'scene', flip: true, label: 'Too short to go pro',
