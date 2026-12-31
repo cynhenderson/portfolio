@@ -5,6 +5,8 @@
   answer: 1 = real, 2 = fake
   skip:   add  skip: true,  to any step to drop it from the show
   notes:  only the host sees these
+  phone:  extra fact on phones, after the answer is up (on slides it shows right away)
+  words:  vocab on phones, same timing
   src:    link shown to the host in case somebody argues
 
   Pictures: put the file in img/ with the name listed here. If it isn't there
@@ -16,12 +18,12 @@ const TRAINING_URL = SITE + '/training';
 const CDN = 'https://images.squarespace-cdn.com/content/v1/62ce08f459dafa4c0a65b395/';
 
 const CLUB = {
-  cowboyzuna: CDN + 'd6232595-7d6f-4ed2-a08f-6146e16af1a8/Cowboyzuna+White+%281%29.png?format=1000w',
-  wordmark: CDN + 'b1a18529-3f76-4f29-a847-7307495ec58f/horizontal+logo+v2+master.png?format=1500w',
+  cowboyzuna: 'img/logo_cowboyzuna.webp',
+  wordmark: 'img/logo_club.webp',
   bout: CDN + 'dd4a2b5d-736a-4ac1-a14c-38149a02e28d/CHRISTIAN+VS+BUBBA.jpg?format=1500w',
   team: CDN + '0405051e-cfbc-4a3f-94a2-c9c30433dcc4/our+team.jpg?format=1500w',
-  ussf: CDN + '462c63eb-184f-4a1a-ae60-5b57e4792c5b/USSFTeamLogo.png?format=750w',
-  ifs: CDN + '47be6d67-c27e-402d-83c8-943fbde9fa70/International_Sumo_Federation_logo.svg.png?format=750w'
+  ussf: 'img/logo_ussf.webp',
+  ifs: 'img/logo_ifs.webp'
 };
 
 // Check these against the website the week of the con.
@@ -92,6 +94,7 @@ const DECK = [
     a: 'Goku', b: 'Luffy',
     imgA: 'img/poll_goku.jpg', imgB: 'img/poll_luffy.jpg',
     src: 'https://thetvdb.com/series/dragon-ball/episodes/206779',
+    phone: 'In episode 903 we find out Luffy has never lost to Usopp at sumo. So he’s got that going for him.',
     notes: 'Let them argue. This is also the phone test, so give it a minute. After you show the split: Goku has already lost this way. In the original Dragon Ball he was falling out of the ring in the tournament final, got hit by a truck, and touched the ground first. In sumo that’s a loss too. Luffy has actually been in a sumo match. That picture is from it, in Wano.'
   },
   {
@@ -99,6 +102,8 @@ const DECK = [
     q: 'You’re in the ring. What’s the plan?',
     a: 'Push them out', b: 'Grab the belt and throw',
     imgA: 'img/poll_push.jpg', imgB: 'img/hinomaru.jpg',
+    phone: 'If the belt comes off, the guy wearing it loses. It happened in 2000, for the first time in 83 years.',
+    words: [['Oshi', 'pushing'], ['Yotsu', 'belt fighting']],
     notes: 'Both are real styles. Pushing is oshi-zumo, belt fighting is yotsu-zumo. Say which one you are.'
   },
   {
@@ -106,6 +111,8 @@ const DECK = [
     q: 'Your first day at a sumo stable. Pick one.',
     a: 'Leg stomps at 5 am', b: 'Lunch for 30 wrestlers',
     imgA: 'img/poll_shiko.jpg', imgB: 'img/poll_chanko.jpg', wholeA: true,
+    phone: 'Getting up early is the only thing the new guys get to do first.',
+    words: [['Asa-geiko', 'morning practice']],
     notes: 'Trick question: a new recruit does both. We come back to this.'
   },
 
@@ -129,6 +136,8 @@ const DECK = [
     answer: 1, img: ['img/onepiece.jpg'], credit: 'One Piece',
     fact: 'It counts the same as a knee or a fingertip. The topknot is a big deal in general: when a wrestler retires, there’s a ceremony where people take turns snipping at it. So when Kiku lops off Urashima’s in One Piece, she’s ending his career.',
     src: 'https://www.sumo.or.jp/pdf/en/sumo_introduction.pdf',
+    phone: 'You can’t pull it, either. In 2003 a yokozuna got disqualified for yanking a guy down by his topknot. That had never happened before, and it made the front page.',
+    words: [['Mage', 'the topknot'], ['Danpatsu-shiki', 'the haircut ceremony when you retire']],
     notes: 'One Piece episode 902. The rule comes from the Japan Sumo Association’s own handbook. There’s an exception if you’re already throwing the other guy, if a sumo nerd brings it up.'
   },
   {
@@ -136,6 +145,8 @@ const DECK = [
     q: 'Real match coming up. Who’s winning?',
     a: 'Mitakeumi, the big one', b: 'Midorifuji, the small one',
     imgA: 'img/poll_mitakeumi.jpg', imgB: 'img/poll_midorifuji.jpg',
+    phone: 'Watch their hands. It starts when both of them have both hands on the ground. Nobody says go.',
+    words: [['Tachiai', 'the first hit, when they crash into each other']],
     notes: 'Watch the clip beforehand so you know how it ends. Close the poll, then go straight to the video.'
   },
   {
@@ -169,8 +180,10 @@ const DECK = [
     type: 'rof', label: 'Q2: the height check',
     statement: 'A wrestler once had silicone put in his scalp so he’d be tall enough to pass the height check.',
     answer: 1, img: ['img/mainoumi.jpg'],
-    fact: 'His name is Mainoumi. He was short by about an inch, so he talked a doctor into it, passed, and went on to beat men twice his size. He made it to komusubi, the fourth-highest rank.',
+    fact: 'His name is Mainoumi. He was short by about an inch and a half, so he talked a doctor into it, passed, and went on to beat men twice his size. He made it to komusubi, the fourth-highest rank.',
     src: 'https://en.wikipedia.org/wiki/Mainoumi_Sh%C5%ABhei',
+    phone: 'A year and a half later he beat a guy who was 6′8″ and 440 pounds. Remember that guy. He comes up again.',
+    words: [['Mitokorozeme', 'the move he used. Trip one leg, grab the other, shove with your head.']],
     notes: 'He weighed around 215 pounds. The association banned implants after another kid got four of them.'
   },
   {
@@ -180,6 +193,8 @@ const DECK = [
     fact: 'There are none. A 220-pound wrestler can get matched with somebody who weighs 400. Amateur sumo, which is what we do, does have weight classes.',
     img: ['img/club_throw.jpg'], credit: 'Photo: Scott Fischer',
     src: 'https://www.sumo.or.jp/pdf/en/sumo_introduction.pdf',
+    phone: 'There’s a guy in pro sumo right now who weighs about 133 pounds. He went 5-2 in November. You’ll find out his name later, and it’s a good one.',
+    words: [['Kohyō', 'a small wrestler']],
     notes: 'Good place to say what class you compete in.'
   },
   {
@@ -200,6 +215,7 @@ const DECK = [
     ],
     words: [['Gyōji', 'the referee'], ['Kami', 'gods or spirits'], ['Dohyō-matsuri', 'the ceremony where they bury the squid']],
     src: 'https://www.sumo.or.jp/EnKyokai/information?id=237',
+    phone: 'They throw about 100 pounds of salt a day.',
     notes: 'Do a real shiko here if somebody’s dressed for it. Let the crowd try one standing up.'
   },
   {
@@ -214,6 +230,8 @@ const DECK = [
     answer: 1, img: ['img/gyoji.jpg'],
     fact: 'Only the top two referees carry one. It means they’d stake their life on the call. If they blow one today, they offer to resign.',
     src: 'https://www.insidejapantours.com/blog/?p=6780',
+    phone: 'Referees also write the ranking sheet by hand. Every wrestler’s name, with a brush, before every tournament.',
+    words: [['Gunbai', 'the fan he points at the winner'], ['Tantō', 'the dagger']],
     notes: 'That’s Kimura Shonosuke, the top referee’s name. This is the 36th one. The dagger is stuck in his belt, and only the top two get purple tassels.'
   },
   {
@@ -248,6 +266,8 @@ const DECK = [
     answer: 2, img: ['img/rope.jpg'],
     fact: 'It’s the one rank you can’t lose. If you can’t win anymore, you’re expected to retire, and that’s how almost all of them go out.',
     src: 'https://the-sumo.com/ranks/yokozuna/',
+    phone: 'When a yokozuna loses to somebody ranked lower, the crowd throws seat cushions. They get asked not to. They do it anyway.',
+    words: [['Zabuton', 'the seat cushion'], ['Tsuna', 'the rope']],
     notes: 'Every other rank moves up or down after each tournament, six times a year. That’s the rope in the picture. Only a yokozuna gets to wear one, and the word yokozuna comes from it.'
   },
   {
@@ -268,6 +288,8 @@ const DECK = [
     statement: 'The new guys eat first so they can put on weight faster.',
     answer: 2, img: ['img/stable.jpg'],
     fact: 'Highest rank eats first and bathes first. The new guys cook it, serve it, wait, and get what’s left.',
+    phone: 'It gets worse. The bottom two divisions wear a thin cotton robe and wooden sandals outside, even in winter. No coat.',
+    words: [['Yukata', 'the cotton robe'], ['Geta', 'the wooden sandals']],
     notes: 'Go back to the poll from the start. Whoever picked cooking has regrets. See the wooden board on the wall? That’s everybody in the stable listed by rank, highest on the right. The guy on the right is Aonishiki. He comes up later.'
   },
   {
@@ -276,6 +298,7 @@ const DECK = [
     answer: 1, img: ['img/osunaarashi.jpg'],
     fact: 'It’s been banned since a wrestler caused a crash in 1985. Osunaarashi, the first pro from Egypt, got caught behind the wheel in 2018. His career was over two months later.',
     src: 'https://www.ksl.com/article/46277084',
+    phone: 'He told them his wife was driving. Then somebody checked the security camera.',
     notes: 'They take trains and taxis, in a robe, with their hair done.'
   },
   {
@@ -302,6 +325,7 @@ const DECK = [
     ],
     words: [['Black Cat', 'His first name was Whitey, more or less.'], ['Hero', 'Just Hero.']],
     src: 'https://www.excite.co.jp/news/article/Shueishapn_20190524_108927/',
+    phone: 'Ultra Tarō is the 133-pound guy. The head of his stable said he wanted him to go all out for three minutes, like Ultraman.',
     notes: 'They pick one on their phones. Keep a straight face and act like there’s a right answer. It doesn’t count toward the score. The first three wrestled around 1900, when everything modern was cool. Ultra Tarō comes from a stable that’s famous for silly names. Osunaarashi, the driving guy, means Great Sandstorm. He’s from Egypt.'
   },
 
@@ -327,6 +351,8 @@ const DECK = [
     answer: 2, img: ['img/kisenosato_raoh.jpg'], credit: 'Coamix, NHK',
     fact: 'Kisenosato did it in 2017. His ceremonial apron had Raoh from Fist of the North Star on it, and the two wrestlers beside him wore Kenshiro and Toki. He picked the villain himself.',
     src: 'https://www.animenewsnetwork.com/interest/2017-04-30/sumo-champion-kisenosato-to-wear-fist-of-the-north-star-apron/.115290',
+    phone: 'In 2026 the sumo association sold official Sanrio merch. Pompompurin wore the apron and Kuromi was the referee.',
+    words: [['Keshō-mawashi', 'the fancy apron'], ['Dohyō-iri', 'the ring entrance']],
     notes: 'He wore it on opening day in May 2017. The funny part is that the paper strips on his rope covered Raoh, so people watching on TV could barely see him. You can see it in the photo. The other two came through fine.'
   },
 
@@ -337,6 +363,7 @@ const DECK = [
     answer: 2, img: ['img/mell.jpg'], credit: 'Mell Miranda',
     fact: 'They can’t compete in pro sumo in Japan. Amateur sumo has had women’s world championships since 2001. Our own Mell Miranda came home from the 2025 worlds with a team silver for the US.',
     src: 'https://oakcliff.advocatemag.com/2026/02/dallas-sumo-club/',
+    phone: 'Mell’s first tournament was in February 2025. She had a world silver medal before the year was over.',
     notes: 'If Mell or anyone else who competes is in the room, get them to stand up. Her belt says Dallas in katakana. The medal in the photo is from the US Sumo Federation, not the worlds silver, so tell them which one it is.'
   },
   {
@@ -361,11 +388,11 @@ const DECK = [
     body: [
       'He’s from Ukraine. At 15 he met a Japanese wrestler named Arata at a junior tournament and they stayed in touch.',
       'Then the war started. He messaged Arata, and Arata’s family took him in.',
-      'He’s 22 now and has won three top-division titles. His full ring name is Aonishiki Arata. He took his friend’s name.'
+      'He won his first top-division title at 21 and has three now. His full ring name is Aonishiki Arata. He took his friend’s name.'
     ],
-    words: [['Ozeki', 'his rank, second from the top'], ['14', 'tournaments it took him to get there, a modern record']],
+    words: [['Ozeki', 'his rank, second from the top'], ['14', 'tournaments it took him to get there, the fastest since 1958 for anyone who started at the bottom']],
     src: 'https://en.wikipedia.org/wiki/Aonishiki_Arata',
-    notes: 'Check his results the week before. He went 7-8 in November, so he needs a winning record in January to stay ozeki.'
+    notes: 'Check his results the week before. He went 7-8 in November with a bad left leg, then broke a bone in his right foot. He needs a winning record in January (the 10th to the 24th) or he loses ozeki. If that happens, change the rank on the phones. He already lost it once, in 2026, and won it right back.'
   },
   {
     type: 'rof', label: 'Q10: foreign yokozuna',
@@ -373,7 +400,8 @@ const DECK = [
     answer: 1, img: ['img/hoshoryu.jpg'],
     fact: 'Six out of eight, and all six are from Mongolia. The latest is Hōshōryū, who was promoted in 2025. His uncle was one too.',
     src: 'https://en.wikipedia.org/wiki/List_of_yokozuna',
-    notes: 'Mongolia: Asashoryu, Hakuho, Harumafuji, Kakuryu, Terunofuji, Hoshoryu. Japan: Kisenosato and Onosato. Check for a new promotion before the con.'
+    phone: 'The first yokozuna from outside Japan was Akebono, from Hawaii, in 1993. He’s the 6′8″ guy Mainoumi beat.',
+    notes: 'Mongolia: Asashoryu, Hakuho, Harumafuji, Kakuryu, Terunofuji, Hoshoryu. Japan: Kisenosato and Onosato. Onosato is the newest one overall, a few months after Hoshoryu. There have been 75 in all. If anyone gets promoted before the con, change this and the 75 on the ranks slide.'
   },
 
   // The club
@@ -405,6 +433,8 @@ const DECK = [
     answer: 1, img: ['img/nakizumo.jpg'], wide: true,
     fact: 'It’s a festival, and it’s about 400 years old. A good loud cry is supposed to scare off demons and keep the baby healthy. If nobody’s crying, they put on scary masks. If both babies go at once, the louder one wins.',
     src: 'https://en.wikipedia.org/wiki/Naki_Sumo_Crying_Baby_Festival',
+    phone: 'The wrestlers yell “Naki! Naki!” at them, which means “Cry! Cry!” Some of the babies just laugh.',
+    words: [['Naku ko wa sodatsu', 'an old saying: crying babies grow fastest'], ['Oni', 'a demon, like the masks']],
     notes: 'Last question. It’s called nakizumo, crying sumo. Parents sign up for this. In some towns it’s the other way around and the first one to cry loses. Next click shows the winners.'
   },
   {

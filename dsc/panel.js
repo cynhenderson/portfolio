@@ -201,6 +201,7 @@ async function vote(choice) {
 }
 
 const wordList = s => s.words ? '<dl class="words">' + s.words.map(w => `<div><dt>${esc(w[0])}</dt><dd>${esc(w[1])}</dd></div>`).join('') + '</dl>' : '';
+const extra = s => (s.phone ? `<p>${esc(s.phone)}</p>` : '') + wordList(s);
 const watchList = () => '<h3>Sumo to watch</h3><ul class="watch">' + WATCH.map(w => `<li><b>${esc(w[0])}</b>${esc(w[1])}</li>`).join('') + '</ul>';
 
 function rankFor(w, n) {
@@ -240,19 +241,21 @@ function drawPlayer() {
   } else if (s.twist && open) {
     h = `<p class="q">${esc(s.title)}</p>${s.names.map((n, i) => btn(i + 1, i % 2 ? 'white' : 'pink', esc(n.who))).join('')}<p class="note">${said}</p>`;
   } else if (s.type === 'slide') {
-    h = `<h2>${esc(s.twist ? (P.pick ? 'Got you. ' : '') + 'They’re all real.' : s.title)}</h2>${s.words ? `<p>${s.twist ? 'So were these:' : 'Some words for this part:'}</p>` : ''}${wordList(s)}`;
+    h = `<h2>${esc(s.twist ? (P.pick ? 'Got you. ' : '') + 'They’re all real.' : s.title)}</h2>${s.phone ? `<p style="margin-bottom:14px">${esc(s.phone)}</p>` : ''}${s.words ? `<p>${s.twist ? 'These are real too:' : 'Some words for this part:'}</p>` : ''}${wordList(s)}`;
   } else if (s.still) {
     h = `<h2>${esc(s.title)}</h2>${wordList(s)}`;
   } else if (s.type === 'clip') {
     h = `<h2>${esc(s.title)}</h2><p>Eyes up, this one’s a video.</p>`;
+  } else if (s.type === 'tot' && !open) {
+    h = `<h2>${P.pick ? 'You picked “' + esc(P.pick === 1 ? s.a : s.b) + '”' : 'Voting’s closed'}</h2>${extra(s)}`;
   } else if (s.type === 'tot') {
-    h = `<p class="q">${esc(s.q)}</p>${btn(1, 'pink tall', esc(s.a))}${btn(2, 'white tall', esc(s.b))}<p class="note">${open ? said : 'Voting’s closed. Check the screen.'}</p>`;
+    h = `<p class="q">${esc(s.q)}</p>${btn(1, 'pink tall', esc(s.a))}${btn(2, 'white tall', esc(s.b))}<p class="note">${said}</p>`;
   } else if (s.type === 'rof' && open) {
     h = `<p class="q">${esc(s.statement)}</p>${btn(1, 'pink tall', MARU + 'Real')}${btn(2, 'white tall', BATSU + 'Fake')}<p class="note">${said}</p>`;
   } else if (s.type === 'rof') {
     const c = !P.pick ? 'n' : P.pick === s.answer ? 'w' : 'l';
     const truth = s.answer === 1 ? 'It’s real' : 'It’s fake';
-    h = `<div class="star ${c}"><i></i><b>${c === 'w' ? truth + '. You got it.' : c === 'l' ? truth + '. That’s a loss.' : truth + '.'}</b></div><p>${esc(s.fact)}</p>`;
+    h = `<div class="star ${c}"><i></i><b>${c === 'w' ? truth + '. You got it.' : c === 'l' ? truth + '. That’s a loss.' : truth + '.'}</b></div>${s.phone ? extra(s) : `<p>${esc(s.fact)}</p>`}`;
   } else if (s.type === 'podium') {
     const res = ROF.map(i => !P.mine[i] ? 'n' : P.mine[i] === STEPS[i].answer ? 'w' : 'l');
     const w = res.filter(x => x === 'w').length, r = rankFor(w, ROF.length);
@@ -278,7 +281,7 @@ async function preload(tell) {
     if (s.type === 'clip' && !s.img) yt(s.yt).forEach(add);
   });
   if (STEPS.some(s => s.layout === 'event')) [ROLLERTOWN.back, ROLLERTOWN.logo, ROLLERTOWN.wrestlers].forEach(add);
-  [CLUB.wordmark, CLUB.ussf, CLUB.ifs].forEach(add);
+  [CLUB.cowboyzuna, CLUB.wordmark, CLUB.ussf, CLUB.ifs].forEach(add);
   const total = mine.size + far.size;
   let done = 0;
   const step = () => tell(++done, total);
@@ -493,9 +496,9 @@ function drawTv() {
       ? `<div class="t-match"><div class="top"><h1>${esc(s.title)}</h1></div>${RING}${who}<div class="nums"><p>${IS_LOCAL ? '' : one + ' in'}</p><p>${IS_LOCAL ? '' : two + ' in'}</p></div></div>`
       : `<div class="t-match live"><div class="top"><h1 id="m-word">Push!</h1><p id="m-sub"></p></div>${RING}${who}</div>`;
   } else if (s.type === 'lobby') {
-    h = `<div class="t-lobby"><div class="l"><h1>Sumo in anime and manga</h1><p class="sub">and a little real life</p>
+    h = `<div class="t-lobby"><div class="l"><h1>Sumo in anime and manga</h1><div class="low"><div class="in"><p class="sub">and a little real life</p>
       ${IS_LOCAL ? '' : `<p class="count">${V.players.length ? plural(V.players.length, 'person').replace('persons', 'people') + ' in so far' : 'Scan the code to get your name up here'}</p>`}
-      <div class="flags">${V.players.slice(-40).reverse().map(p => `<span class="flag">${esc(p.name)}</span>`).join('')}</div></div>
+      <div class="flags">${V.players.slice(-40).reverse().map(p => `<span class="flag">${esc(p.name)}</span>`).join('')}</div></div><img class="zuna" src="${CLUB.cowboyzuna}" alt="Dallas Sumo Club" onerror="this.remove()"></div></div>
       <div class="r">${IS_LOCAL ? '<h2>Starting soon</h2>' : `${V.join ? `<img src="${V.join}" alt="QR code to join">` : ''}<h2>Scan to play along</h2><p>${esc(SHORT_URL)}</p>`}</div></div>`;
   } else if (s.type === 'cta') {
     h = `<div class="t-lobby t-cta"><div class="l"><img src="${CLUB.wordmark}" alt="Dallas Sumo Club" onerror="this.remove()"><h1>Come train with us</h1>
@@ -521,7 +524,7 @@ function drawTv() {
   } else if (s.layout === 'pair') {
     h = `<div class="t-pair"><h2>${esc(s.title)}</h2><div class="two">${s.pair.map(p => `<article>${pic(p)}<div><h3>${esc(p.name)}</h3><p>${esc(p.text)}</p></div></article>`).join('')}</div></div>`;
   } else if (s.layout === 'names') {
-    h = `<div class="t-names${open ? '' : ' told'}"><h2>${esc(open ? s.title : s.twist)}</h2><div class="row">${s.names.map((n, i) => `<div><div class="kj" lang="ja" style="--n:${n.kj.length}">${n.kj}</div><h3>${esc(n.who)}</h3>${s.twist && !open && picks.length ? `<p class="got">${Math.round(picks.filter(p => p.choice === i + 1).length / picks.length * 100)}% said fake</p>` : ''}<p>${s.twist && open ? '' : esc(n.name)}</p></div>`).join('')}</div>${s.twist && open ? `<p class="in">${IS_LOCAL ? 'Hands up' : voted}</p>` : ''}</div>`;
+    h = `<div class="t-names${open ? '' : ' told'}${s.twist ? ' bars' : ''}"><h2>${esc(open ? s.title : s.twist)}</h2><div class="row">${s.names.map((n, i) => `<div>${s.twist ? `<div class="fill" style="--p:${!open && picks.length ? Math.round(picks.filter(p => p.choice === i + 1).length / picks.length * 100) : 0}%"></div>` : ''}<div class="kj" lang="ja" style="--n:${n.kj.length}">${n.kj}</div><h3>${esc(n.who)}</h3>${s.twist && !open && picks.length ? `<p class="got">${Math.round(picks.filter(p => p.choice === i + 1).length / picks.length * 100)}% said fake</p>` : ''}<p>${s.twist && open ? '' : esc(n.name)}</p></div>`).join('')}</div>${s.twist && open ? `<p class="in">${IS_LOCAL ? 'Hands up' : voted}</p>` : ''}</div>`;
   } else if (s.layout === 'event') {
     V.event = V.event || qr(ROLLERTOWN.link);
     const back = `<img class="back" src="${ROLLERTOWN.back}" alt="" decoding="sync">`;
@@ -839,6 +842,7 @@ function drawHost() {
     ${s.type === 'moves' && H.moves ? `<p class="h-ans">${open && s.round < 3 ? 'Leading' : 'Move'}: ${esc(s.moves[movesLeft(s, H.moves).won - 1].en)}</p>` : ''}
     ${s.type === 'rof' ? `<p class="h-ans">Answer: ${s.answer === 1 ? 'real' : 'fake'}</p>` : ''}
     <p>${esc(s.notes)}</p>
+    ${s.phone ? `<p style="margin-top:8px"><b>On their phones${isQ(s) || s.twist ? ' after the answer' : ''}:</b> ${esc(s.phone)}</p>` : ''}
     ${s.src ? `<p style="margin-top:8px"><a href="${esc(s.src)}" target="_blank" rel="noopener">Where this comes from</a></p>` : ''}
     ${s.yt ? `<p style="margin-top:8px"><a href="https://www.youtube.com/watch?v=${s.yt}&t=${s.start || 0}s" target="_blank" rel="noopener">Open this clip on YouTube</a></p>` : ''}
     <div class="h-row"><button class="h-btn" type="button" data-move="prev"${prev(H.state) ? '' : ' disabled'}>Back</button>${to ? `<button class="h-btn go" type="button" data-move="next">${esc(label)}</button>` : '<p>That’s the end.</p>'}</div>`);
