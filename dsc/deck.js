@@ -61,11 +61,16 @@ const WATCH = [
 ];
 
 // Corey and Oscar do all three of these during the panel. The crowd picks the first,
-// then picks from the two that are left, and the last one plays by itself. The real fight comes later.
+// then picks from the two that are left, and the last one plays by itself.
+// watch goes on the big screen. say is for the host, and shows up for whichever move won.
+// The real fight comes later.
 const MOVES = [
-  { img: ['img/move_kake.jpg'], en: 'Hook and throw', jp: 'Kake-nage' },
-  { img: ['img/move_kaina.jpg'], en: 'Twist him down', jp: 'Kaina-hineri' },
-  { img: ['img/move_tsuri.jpg'], en: 'Lift him out', jp: 'Tsuri-dashi' }
+  { img: ['img/move_kake.jpg'], en: 'Hook and throw', jp: 'Kake-nage', watch: 'Watch the leg.',
+    say: 'One leg goes between the other guy’s legs and hooks up and back. That tips him over, and the arms finish it. If anybody here does judo, it looks a lot like uchi mata.' },
+  { img: ['img/move_kaina.jpg'], en: 'Twist him down', jp: 'Kaina-hineri', watch: 'Watch the arm.',
+    say: 'He traps one of the other guy’s arms with both of his, turns in, and twists him down. He doesn’t even need the belt.' },
+  { img: ['img/move_tsuri.jpg'], en: 'Lift him out', jp: 'Tsuri-dashi', watch: 'Watch the feet.',
+    say: 'He grabs the belt, picks the guy up, and sets him down outside the ring. Now picture doing that to somebody who weighs 400 pounds.' }
 ];
 const MOVE_CREDIT = 'Drawings: zuragbaatar.com';
 
@@ -128,7 +133,7 @@ const DECK = [
     ],
     words: [['Dohyō', 'the ring, about 15 feet across'], ['Rikishi', 'a sumo wrestler'], ['Mawashi', 'the belt'], ['Shiko', 'the big leg stomp the alien does']],
     src: 'https://www.crunchyroll.com/news/features/2024/10/14/dan-da-dan-episode-2-recap',
-    notes: 'If you have the room for it, have two people from the club show both ways to lose right now. It takes 20 seconds.'
+    notes: 'Keep it moving. No demo here, because Corey and Oscar get up for the first time in a few minutes.'
   },
   {
     type: 'rof', label: 'Q1: topknot',
@@ -153,7 +158,12 @@ const DECK = [
     type: 'clip', label: 'Clip: Mitakeumi vs. Midorifuji',
     title: 'Mitakeumi vs. Midorifuji', line: 'Big one or small one?',
     yt: 'CgtEJfxYwhw', start: 544, end: 578, glyph: '立合', credit: 'Japan Sumo Association',
-    notes: 'From the Japan Sumo Association’s English channel. Point out that they start when they both put their hands down. Nobody says go.'
+    notes: 'From the Japan Sumo Association’s English channel. Point out that they start when they both put their hands down. Nobody says go. Corey and Oscar are up next, so have them ready.'
+  },
+  {
+    type: 'moves', round: 1, label: 'Live move 1', moves: MOVES,
+    title: 'Which one do you want to see up close?',
+    notes: 'Lead in: “That was fast. Want to see one up close?” There are 82 official ways to win in pro sumo, and Corey and Oscar are ready with three. When the winner comes up, your page tells you what to say about that move. Then they do it once, and once more for anybody who blinked. Mats for this. They sit back down after, and they’re up again for the big stomp. If you need filler: about 60% of pro matches are won by just shoving or knocking the guy over, so people don’t see these every day.'
   },
 
   // Small guys
@@ -161,7 +171,7 @@ const DECK = [
     type: 'clip', label: 'Clip: Hinomaru Sumo',
     title: 'Hinomaru Sumo', line: 'Who’s seen this one?',
     yt: 'zoEzDFQzyDw', start: 66, end: 126, img: ['img/hinomaru_fire.jpg'], glyph: '小', credit: 'Hinomaru Sumo',
-    notes: 'Get a show of hands before you hit play. The clip runs one minute. Hinomaru is the short one with the red in his hair. When it ends, go straight to the next slide, which is about how short he is. If YouTube blocks it, the picture stays up and you just keep talking.'
+    notes: 'Lead in: “That’s how it looks in real life. Here’s how it looks in anime.” Get a show of hands before you hit play. The clip runs one minute. Hinomaru is the short one with the red in his hair. When it ends, go straight to the next slide, which is about how short he is. If YouTube blocks it, the picture stays up and you just keep talking.'
   },
   {
     type: 'slide', layout: 'scene', flip: true, label: 'Too short to go pro',
@@ -196,11 +206,6 @@ const DECK = [
     phone: 'There’s a guy in pro sumo right now who weighs about 133 pounds. He went 5-2 in November. You’ll find out his name later, and it’s a good one.',
     words: [['Kohyō', 'a small wrestler']],
     notes: 'Good place to say what class you compete in.'
-  },
-  {
-    type: 'moves', round: 1, label: 'Live move 1', moves: MOVES,
-    title: 'Which move do you want to see first?',
-    notes: 'Lead in: “You’ve seen it in anime. Want to see it for real?” There are 82 official ways to win in pro sumo, and Corey and Oscar are ready with three. When the winner comes up, they do it slowly once so people can follow, then at full speed. Mats for this. They sit back down after, because they’ll be back.'
   },
 
   // Gods and legends
@@ -290,7 +295,12 @@ const DECK = [
     fact: 'Highest rank eats first and bathes first. The new guys cook it, serve it, wait, and get what’s left.',
     phone: 'It gets worse. The bottom two divisions wear a thin cotton robe and wooden sandals outside, even in winter. No coat.',
     words: [['Yukata', 'the cotton robe'], ['Geta', 'the wooden sandals']],
-    notes: 'Go back to the poll from the start. Whoever picked cooking has regrets. See the wooden board on the wall? That’s everybody in the stable listed by rank, highest on the right. The guy on the right is Aonishiki. He comes up later.'
+    notes: 'Go back to the poll from the start. Whoever picked cooking has regrets. See the wooden board on the wall? That’s everybody in the stable listed by rank, highest on the right. The guy on the right is Aonishiki. He comes up later. Corey and Oscar are up next.'
+  },
+  {
+    type: 'moves', round: 2, label: 'Live move 2', moves: MOVES,
+    title: 'It’s 5 am. What are they practicing?',
+    notes: 'Lead in: “They eat last, but they practice first. So let’s practice.” Bring Corey and Oscar back up. Same as before: read the line about the move, they do it once, then once more. Tell people the last one is coming later.'
   },
   {
     type: 'rof', label: 'Q7: driving',
@@ -341,11 +351,6 @@ const DECK = [
     notes: 'From the season 4 trailer. His name is Miyo. He’s an old sorcerer who mostly just wants to wrestle, and that’s Maki across from him. Second picture: the four bales that stick out are called tokudawara. When sumo was outdoors, that’s where they let the rainwater out. If you’re about to get pushed out, they give you a few extra inches. Airs in Japan October 2027.'
   },
   {
-    type: 'moves', round: 2, label: 'Live move 2', moves: MOVES,
-    title: 'Two moves left. Which one’s next?',
-    notes: 'Lead in: “They drew a real ring. Let’s use ours.” Bring Corey and Oscar back up. Same as before, slowly once and then full speed. Tell people the last one is coming later.'
-  },
-  {
     type: 'rof', label: 'Q8: anime in the ring',
     statement: 'No yokozuna has ever walked into the ring wearing anime characters.',
     answer: 2, img: ['img/kisenosato_raoh.jpg'], credit: 'Coamix, NHK',
@@ -379,7 +384,12 @@ const DECK = [
     ],
     words: [['Basho', 'a pro tournament'], ['Featherweight', 'the new lightest class. Under 165 lb for men, under 132 lb for women.'], ['Openweight', 'anybody can enter, any size']],
     src: 'https://sumocup.com/international-sumo-federation',
-    notes: 'Most people in the room only know the left side. Featherweight is new. It starts at the 2027 worlds in Tokyo.'
+    notes: 'Most people in the room only know the left side. Featherweight is new. It starts at the 2027 worlds in Tokyo. Read the last row out loud at the end, because it sets up the last move.'
+  },
+  {
+    type: 'moves', round: 3, label: 'Live move 3', moves: MOVES,
+    title: 'Same rules. One move left.',
+    notes: 'Lead in: “The last row says the rules are the same. Here, we’ll prove it.” No vote this time, it’s whichever one they haven’t seen. Hit the button to show it, then they do it once, and once more. If Mell’s there, she’s practiced it, and she said yes ahead of time, she could do this one. After this Corey and Oscar rest until the phone match, so don’t give the real fight away.'
   },
   {
     type: 'slide', layout: 'scene', label: 'Aonishiki',
@@ -420,12 +430,7 @@ const DECK = [
     type: 'clip', label: 'Clip: our practice',
     title: 'This is us', line: PRACTICE.when, tall: true,
     file: 'clips/club.mp4', yt: 'HMOuQ4-NqJw', start: 0, end: 45, img: ['img/club_garden.jpg', CLUB.bout], glyph: '稽古', credit: 'Dallas Sumo Club',
-    notes: 'The club promo, about 20 seconds with sound. If the file won’t load, it plays the September 2025 practice from YouTube.'
-  },
-  {
-    type: 'moves', round: 3, label: 'Live move 3', moves: MOVES,
-    title: 'There’s one move left',
-    notes: 'Lead in: “That’s us at practice. Here’s us right now.” No vote this time, it’s whichever one they haven’t seen. Hit the button to show it, then Corey and Oscar do it slowly once and then full speed. Save the real fight for after the phone match.'
+    notes: 'The club promo, about 20 seconds with sound. If the file won’t load, it plays the September 2025 practice from YouTube. To get into the next one: “Any age can join. How young? Well...”'
   },
   {
     type: 'rof', label: 'Q11: crying babies',

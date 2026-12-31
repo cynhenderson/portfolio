@@ -489,7 +489,7 @@ function drawTv() {
     const list = left.filter(c => c !== won).map(c => `<li>${esc(s.moves[c - 1].en)}, ${Math.round(got(c) / picks.length * 100)}%</li>`).join('');
     if (open && s.round === 3) h = `<div class="t-last"><h1>${esc(s.title)}</h1></div>`;
     else if (open) h = `<div class="t-moves" style="--n:${left.length}"><div class="top"><h2>${esc(s.title)}</h2><p>${IS_LOCAL ? 'Loudest one wins' : voted}</p></div><div class="row">${left.map(c => `<article>${pic(s.moves[c - 1])}<h3>${esc(s.moves[c - 1].en)}</h3><p>${esc(s.moves[c - 1].jp)}</p></article>`).join('')}</div><small>${esc(MOVE_CREDIT)}</small></div>`;
-    else h = `<div class="t-moves won">${pic({ ...m, credit: MOVE_CREDIT })}<div class="say"><h1>${esc(m.en)}!</h1><h2>${esc(m.jp)}</h2>${s.round < 3 && picks.length ? `<ul>${list}</ul>` : ''}</div></div>`;
+    else h = `<div class="t-moves won">${pic({ ...m, credit: MOVE_CREDIT })}<div class="say"><h1>${esc(m.en)}!</h1><h2>${esc(m.jp)}</h2><p class="eye">${esc(m.watch)}</p>${s.round < 3 && picks.length ? `<ul>${list}</ul>` : ''}</div></div>`;
   } else if (s.type === 'match') {
     const who = `<div class="names"><h2>${esc(s.a)}</h2><h2>${esc(s.b)}</h2></div>`;
     h = open
@@ -839,7 +839,7 @@ function drawHost() {
   const label = !to ? '' : to.step === H.state.step ? (s.type === 'moves' ? (s.round === 3 ? 'Show the last move' : 'Show the winner') : s.twist ? 'Tell them' : s.layout === 'event' ? 'Show the details' : s.type === 'intro' ? 'Bring out ' + s.name : s.type === 'stomp' ? 'Start stomping' : s.type === 'match' ? (open ? 'Start the match' : 'End it now') : s.still ? 'Next picture' : s.type === 'clip' ? 'Play the clip' : s.type === 'tot' ? 'Show the split' : 'Show the answer') : 'Next: ' + STEPS[to.step].label;
   put($('h-now'), `<div class="h-top"><span>${H.state.step + 1} of ${STEPS.length}, deck ${CODE}</span><span>${plural(H.players.length, 'player')}${hasPick(s) ? ', ' + plural(H.votes, s.type === 'match' ? 'picked' : 'vote').replace('pickeds', 'picked') : ''}</span></div>
     <h2>${esc(s.label)}</h2>
-    ${s.type === 'moves' && H.moves ? `<p class="h-ans">${open && s.round < 3 ? 'Leading' : 'Move'}: ${esc(s.moves[movesLeft(s, H.moves).won - 1].en)}</p>` : ''}
+    ${s.type === 'moves' && H.moves ? `<p class="h-ans">${open && s.round < 3 ? 'Leading' : 'Move'}: ${esc(s.moves[movesLeft(s, H.moves).won - 1].en)}</p>${!open || s.round === 3 ? `<p style="margin-bottom:12px"><b>Say this:</b> ${esc(s.moves[movesLeft(s, H.moves).won - 1].say)}</p>` : ''}` : ''}
     ${s.type === 'rof' ? `<p class="h-ans">Answer: ${s.answer === 1 ? 'real' : 'fake'}</p>` : ''}
     <p>${esc(s.notes)}</p>
     ${s.phone ? `<p style="margin-top:8px"><b>On their phones${isQ(s) || s.twist ? ' after the answer' : ''}:</b> ${esc(s.phone)}</p>` : ''}
