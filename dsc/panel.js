@@ -25,7 +25,7 @@ const load = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { 
 const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 const uuid = () => crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => { const r = Math.random() * 16 | 0; return (c === 'x' ? r : (r & 3 | 8)).toString(16); });
 const isQ = s => s.type === 'tot' || s.type === 'rof';
-const hasPick = s => isQ(s) || s.type === 'match' || !!s.twist;
+const hasPick = s => isQ(s) || s.type === 'match' || s.type === 'moves' || !!s.twist;
 const stepAt = st => STEPS[st.step] || STEPS[0];
 const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
 
@@ -63,13 +63,13 @@ const next = st => {
   const s = stepAt(st);
   if (s.type === 'match' && st.phase === 'open') return { step: st.step, phase: 'live' };
   if (s.type === 'match' && st.phase === 'live') return { step: st.step, phase: 'revealed' };
-  const half = s.twist || s.type === 'rof' || s.type === 'intro' || s.type === 'stomp' || s.type === 'clip' || (s.type === 'tot' && !IS_LOCAL);
+  const half = s.twist || s.type === 'moves' || s.type === 'rof' || s.type === 'intro' || s.type === 'stomp' || s.type === 'clip' || (s.type === 'tot' && !IS_LOCAL);
   if (half && st.phase === 'open') return { step: st.step, phase: 'revealed' };
   return st.step < STEPS.length - 1 ? { step: st.step + 1, phase: 'open' } : null;
 };
 // going back never reopens voting once people have seen the answer
 const prev = st => {
-  if ((stepAt(st).twist || /clip|intro|stomp|match/.test(stepAt(st).type)) && st.phase !== 'open') return { step: st.step, phase: 'open' };
+  if ((stepAt(st).twist || /clip|intro|stomp|match|moves/.test(stepAt(st).type)) && st.phase !== 'open') return { step: st.step, phase: 'open' };
   if (st.step < 1) return null;
   return { step: st.step - 1, phase: hasPick(STEPS[st.step - 1]) ? 'revealed' : 'open' };
 };
@@ -208,6 +208,10 @@ function drawPlayer() {
     h = '<h2>Look up</h2>';
   } else if (s.type === 'stomp') {
     h = '<h2>Phone down, feet wide</h2><p>Leg up, stomp, yell “Yoisho!” Follow the screen. If you can’t stand, stomp from your seat.</p>';
+  } else if (s.type === 'moves') {
+    h = open
+      ? `<p class="q">${esc(s.title)}</p>${s.moves.map((m, i) => btn(i + 1, i % 2 ? 'white two' : 'pink two', `<span>${esc(m.en)}<small>${esc(m.jp)}</small></span>`)).join('')}<p class="note">${said}</p>`
+      : '<h2>Look up</h2><p>They’re about to do it.</p>';
   } else if (s.type === 'match' && open) {
     h = `<p class="q">Pick your wrestler. When it starts, tap as fast as you can.</p>${btn(1, 'pink tall', esc(s.a))}${btn(2, 'white tall', esc(s.b))}<p class="note">${P.failed ? said : P.pick ? 'Get your thumbs ready.' : ''}</p>`;
   } else if (s.type === 'match' && P.state.phase === 'live') {
@@ -251,7 +255,7 @@ async function preload(tell) {
   const mine = new Set(), far = new Set();
   const add = u => { if (u) (/^https?:/.test(u) ? far : mine).add(u); };
   STEPS.forEach(s => {
-    [s, s.still, ...(s.pair || [])].forEach(x => x && x.img && add(x.img[0]));
+    [s, s.still, ...(s.pair || []), ...(s.moves || [])].forEach(x => x && x.img && add(x.img[0]));
     add(s.imgA); add(s.imgB); add(s.file);
     if (s.type === 'clip' && !s.img) yt(s.yt).forEach(add);
   });
@@ -350,7 +354,7 @@ function pic(s) {
   return `<div class="pic${list.length ? '' : ' bare'}">${g}${im}${s.credit ? `<small>${esc(s.credit)}</small>` : ''}</div>`;
 }
 
-const ytSrc = s => `https://www.youtube.com/embed/${s.yt}?autoplay=1&enablejsapi=1&start=${s.start || 0}${s.end && !s.slow ? '&end=' + s.end : ''}${s.slow ? '&mute=1&controls=0' : ''}&rel=0&playsinline=1&iv_load_policy=3`;
+const ytSrc = s => `https://www.youtube.com/embed/${s.yt}?autoplay=1&enablejsapi=1${/^http/.test(location.origin) ? '&origin=' + encodeURIComponent(location.origin) : ''}&start=${s.start || 0}${s.end && !s.slow ? '&end=' + s.end : ''}${s.slow ? '&mute=1&controls=0' : ''}&rel=0&playsinline=1&iv_load_policy=3`;
 const ytFrame = s => `<iframe src="${ytSrc(s)}" title="${esc(s.title)}" allow="autoplay; encrypted-media; fullscreen" referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
 function noFile(v) { const box = v.closest('.t-clip'); box.classList.remove('tall'); box.innerHTML = ytFrame(stepAt(V.state)); wireClip(); }
 
@@ -370,7 +374,7 @@ function wireClip() {
   const f = $('tv-stage').querySelector('.t-clip iframe');
   if (!f || f._on) return;
   f._on = true;
-  const s = stepAt(V.state);
+  let s = stepAt(V.state);
   ytReady(() => {
     if (!f.isConnected) return;
     new YT.Player(f, { events: {
@@ -384,7 +388,22 @@ function wireClip() {
         }, 80);
       },
       // blocked or removed: show the picture instead of an error
-      onError: () => { const box = f.closest('.t-clip') || $('tv-stage').querySelector('.t-clip'); if (box) box.outerHTML = clipCard(s); }
+      onError: e => {
+        const box = $('tv-stage').querySelector('.t-clip');
+        if (!box) return;
+        // 100, 101 and 150 mean it isn't allowed. Anything else, try once more without the extras.
+        if (/^(100|101|150)$/.test(e.data)) {
+          s = { ...s, credit: 'YouTube said no (' + e.data + ')' };
+          box.outerHTML = clipCard(s);
+          return;
+        }
+        const again = document.createElement('iframe');
+        again._on = true;
+        again.allow = 'autoplay; encrypted-media; fullscreen';
+        again.referrerPolicy = 'strict-origin-when-cross-origin';
+        again.src = ytSrc(s).replace('&enablejsapi=1', '');
+        box.replaceChildren(again);
+      }
     } });
   });
 }
@@ -424,6 +443,12 @@ function drawTv() {
     h = open
       ? `<div class="t-stomp"><div class="say"><h1>${esc(s.title)}</h1><p>${esc(s.line)}</p></div>${SHIKO}</div>`
       : `<div class="t-stomp go"><div class="say"><h1 id="st-word">Ready</h1><p class="rep" id="st-rep"></p></div>${SHIKO}</div>`;
+  } else if (s.type === 'moves') {
+    const count = s.moves.map((m, i) => picks.filter(p => p.choice === i + 1).length);
+    const top = count.indexOf(Math.max(...count)), m = s.moves[top];
+    h = open || IS_LOCAL
+      ? `<div class="t-moves"><div class="top"><h2>${esc(s.title)}</h2><p>${IS_LOCAL ? 'Loudest one wins' : voted}</p></div><div class="row">${s.moves.map(x => `<article>${pic(x)}<h3>${esc(x.en)}</h3><p>${esc(x.jp)}</p></article>`).join('')}</div><small>${esc(s.credit)}</small></div>`
+      : `<div class="t-moves won">${pic({ ...m, credit: s.credit })}<div class="say"><h1>${esc(m.en)}!</h1><h2>${esc(m.jp)}</h2><ul>${s.moves.map((x, i) => i === top ? '' : `<li>${esc(x.en)}, ${picks.length ? Math.round(count[i] / picks.length * 100) : 0}%</li>`).join('')}</ul></div></div>`;
   } else if (s.type === 'match') {
     const who = `<div class="names"><h2>${esc(s.a)}</h2><h2>${esc(s.b)}</h2></div>`;
     h = open
@@ -506,14 +531,26 @@ function shake() {
   el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake');
 }
 
-const limb = (d, w) => `<path class="edge" d="${d}" stroke-width="${w + 13}"/><path d="${d}" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
 // front view, one leg swings up
-const SHIKO = `<svg class="shiko" id="st-man" viewBox="0 0 600 600" aria-hidden="true"><g class="man">
-  <g class="leg l">${limb('M262 372 L170 430 L176 548', 74)}</g><g class="leg r">${limb('M338 372 L430 430 L424 548', 74)}</g>
-  <path d="M300 172c86 0 128 52 128 118s-46 118-128 118-128-52-128-118 42-118 128-118z" fill="currentColor"/>
-  <path class="belt" d="M182 344c70 30 166 30 236 0l-8 48c-34 14-62 20-84 22l-8 44h-36l-8-44c-22-2-50-8-84-22z"/>
-  ${limb('M206 232 L138 312 L196 392', 48)}${limb('M394 232 L462 312 L404 392', 48)}
-  <circle cx="300" cy="124" r="62" class="edge fill"/><circle cx="300" cy="124" r="56" fill="currentColor"/><path class="hair" d="M246 112a56 56 0 0 1 108 0c-32-20-76-20-108 0zM282 72c-6-26 42-26 36 0l-6 10h-24z"/>
+const halfLeg = `<path class="skin ln" d="M296 356 C350 338 430 354 470 402 C488 426 480 472 470 518 L490 538 C502 552 494 562 480 562 L408 562 C396 562 393 548 396 532 C399 500 397 472 388 450 C358 448 320 434 292 414Z"/><path class="thin" d="M440 562 V552 M458 562 V551 M474 561 L473 552 M402 452 C414 446 424 436 428 424"/>`;
+const halfArm = `<path class="skin ln" d="M396 206 C446 212 476 250 482 290 C487 326 478 356 464 384 C456 402 428 402 422 384 C430 354 436 326 428 304 C418 282 396 266 382 250Z"/><path class="thin" d="M436 396 C434 386 436 378 440 372 M450 394 C450 384 452 376 456 370"/><path class="tape" d="M432 338 L483 332 C482 344 480 354 477 362 L427 366Z"/>`;
+const flip = x => `<g transform="translate(600 0) scale(-1 1)">${x}</g>`;
+const SHIKO = `<svg class="shiko art e" id="st-man" viewBox="0 0 600 600" aria-hidden="true"><g class="man">
+  <g class="leg l">${flip(halfLeg)}</g><g class="leg r">${halfLeg}</g>
+  <path class="belt ln" d="M264 396 L336 396 L330 462 C316 476 284 476 270 462Z"/>
+  <path class="skin ln" d="M300 164 C396 164 444 232 438 302 C432 366 376 396 300 396 C224 396 168 366 162 302 C156 232 204 164 300 164Z"/>
+  <path class="thin" d="M212 262 C238 292 280 290 297 268 M388 262 C362 292 320 290 303 268 M297 326 q3 8 6 0"/>
+  <path class="belt ln" d="M166 330 C216 382 384 382 434 330 C440 356 430 382 412 396 C352 424 248 424 188 396 C170 382 160 356 166 330Z"/>
+  <path class="fold" d="M166 348 C222 398 378 398 434 348 M174 370 C230 412 370 412 426 370"/>
+  <path class="str" d="M232 414 q-6 26 -2 50 M252 418 q-4 28 0 54 M348 418 q4 28 0 54 M368 414 q6 26 2 50"/>
+  ${flip(halfArm)}${halfArm}
+  <circle class="skin ln" cx="238" cy="124" r="13"/><circle class="skin ln" cx="362" cy="124" r="13"/>
+  <path class="hair" d="M274 54 C256 26 284 10 300 24 C316 10 344 26 326 54Z"/>
+  <path class="skin ln" d="M300 50 C346 50 364 84 362 120 C360 162 336 184 300 184 C264 184 240 162 238 120 C236 84 254 50 300 50Z"/>
+  <path class="hair" d="M237 112 C232 62 266 42 300 42 C334 42 368 62 363 112 C348 86 328 78 300 78 C272 78 252 86 237 112Z"/>
+  <path class="brow" d="M260 104 L288 114 M340 104 L312 114"/><circle cx="277" cy="126" r="4.5"/><circle cx="323" cy="126" r="4.5"/>
+  <path class="thin" d="M300 128 q9 14 -4 15"/><circle class="blush" cx="258" cy="144" r="9"/><circle class="blush" cx="342" cy="144" r="9"/>
+  <path class="thin shut" d="M284 162 q16 -6 32 0"/><path class="mouth yell" d="M280 154 C290 148 310 148 320 154 C322 172 312 180 300 180 C288 180 278 172 280 154Z"/>
 </g></svg>`;
 // side view, locked up. Drawn once, flipped for the other guy.
 const man = cls => `<g class="${cls}"><g class="body">
@@ -548,7 +585,7 @@ const man = cls => `<g class="${cls}"><g class="body">
 
 const bales = Array.from({ length: 20 }, (_, i) => `<rect x="${-810 + i * 81}" y="26" width="80" height="34" rx="16"/>`).join('');
 const heads = Array.from({ length: 34 }, (_, i) => { const r = i % 2, x = -1010 + i * 62, y = r ? -150 : -92; return `<g class="fan f${i % 5}"><circle cx="${x}" cy="${y}" r="31"/><path d="M${x - 58} ${y + 110} C${x - 56} ${y + 40} ${x - 24} ${y + 32} ${x} ${y + 32} S${x + 56} ${y + 40} ${x + 58} ${y + 110}Z"/></g>`; });
-const RING = `<svg class="ring" viewBox="-1000 -560 2000 700" aria-hidden="true">
+const RING = `<svg class="ring art" viewBox="-1000 -560 2000 700" aria-hidden="true">
   <g class="crowd">${heads.filter((_, i) => i % 2).join('')}${heads.filter((_, i) => !(i % 2)).join('')}</g>
   <path class="clay2" d="M-806 44 L806 44 L860 140 L-860 140Z"/><path class="clay" d="M-748 -30 L748 -30 L806 46 L-806 46Z"/><g class="bale">${bales}</g>
   <g id="m-pair"><g transform="scale(1.32)"><ellipse class="dust" cx="0" cy="4" rx="370" ry="13"/><g transform="translate(-98 0)">${man('e')}</g><g transform="translate(98 0) scale(-1 1)">${man('w')}</g></g></g></svg>`;
@@ -564,6 +601,7 @@ function enter(s) {
   if (s.type === 'intro' && now === 'open') clappers();
   if (s.type === 'intro' && now === 'revealed') { drum(); shake(); }
   if (s.type === 'stomp' && now === 'revealed') stomp(s, key);
+  if (s.type === 'moves' && now === 'revealed' && !IS_LOCAL) { drum(); shake(); }
   if (s.type === 'match' && now === 'live') fight(s, key);
   if (s.type === 'match' && now === 'revealed') settle(s, key);
 }
@@ -575,10 +613,10 @@ async function stomp(s, key) {
     const m = $('st-man'), w = $('st-word');
     $('st-rep').textContent = `${i + 1} of ${s.reps}`;
     w.className = ''; w.textContent = 'Leg up';
-    m.setAttribute('class', 'shiko up-' + (i % 2 ? 'l' : 'r'));
+    m.setAttribute('class', 'shiko art e up-' + (i % 2 ? 'l' : 'r'));
     await wait(1900);
     if (!here()) return;
-    m.setAttribute('class', 'shiko');
+    m.setAttribute('class', 'shiko art e loud');
     await wait(150);
     if (!here()) return;
     w.textContent = 'Yoisho!'; w.className = 'hit';
@@ -748,7 +786,7 @@ async function resetAll() {
 
 function drawHost() {
   const s = stepAt(H.state), to = next(H.state), open = H.state.phase === 'open';
-  const label = !to ? '' : to.step === H.state.step ? (s.twist ? 'Tell them' : s.type === 'intro' ? 'Bring out ' + s.name : s.type === 'stomp' ? 'Start stomping' : s.type === 'match' ? (open ? 'Start the match' : 'End it now') : s.still ? 'Next picture' : s.type === 'clip' ? 'Play the clip' : s.type === 'tot' ? 'Show the split' : 'Show the answer') : 'Next: ' + STEPS[to.step].label;
+  const label = !to ? '' : to.step === H.state.step ? (s.type === 'moves' ? 'Show the winner' : s.twist ? 'Tell them' : s.type === 'intro' ? 'Bring out ' + s.name : s.type === 'stomp' ? 'Start stomping' : s.type === 'match' ? (open ? 'Start the match' : 'End it now') : s.still ? 'Next picture' : s.type === 'clip' ? 'Play the clip' : s.type === 'tot' ? 'Show the split' : 'Show the answer') : 'Next: ' + STEPS[to.step].label;
   put($('h-now'), `<div class="h-top"><span>${H.state.step + 1} of ${STEPS.length}, deck ${CODE}</span><span>${plural(H.players.length, 'player')}${hasPick(s) ? ', ' + plural(H.votes, s.type === 'match' ? 'picked' : 'vote').replace('pickeds', 'picked') : ''}</span></div>
     <h2>${esc(s.label)}</h2>
     ${s.type === 'rof' ? `<p class="h-ans">Answer: ${s.answer === 1 ? 'real' : 'fake'}</p>` : ''}

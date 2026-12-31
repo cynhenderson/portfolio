@@ -1,7 +1,7 @@
 /*
   Everything the audience reads is in this file.
 
-  type:   lobby | intro | tot (poll) | rof (real or fake) | slide | clip | stomp | match | podium | cta
+  type:   lobby | intro | tot (poll) | rof (real or fake) | slide | clip | stomp | match | moves | podium | cta
   answer: 1 = real, 2 = fake
   skip:   add  skip: true,  to any step to drop it from the show
   notes:  only the host sees these
@@ -175,7 +175,6 @@ const DECK = [
     notes: 'Do a real shiko here if somebody’s dressed for it. Let the crowd try one standing up.'
   },
   {
-    skip: true,
     type: 'stomp', label: 'The big stomp', reps: 4,
     title: 'Everybody up', line: 'Feet wide. Leg up, stomp, and yell “Yoisho!” Sitting down counts too.',
     done: 'No more evil spirits',
@@ -385,8 +384,19 @@ const DECK = [
   },
   {
     type: 'match', label: 'Phone match',
-    title: 'Pick a side', a: 'Corey', b: 'Oscar', end: 'Now watch the real one',
-    notes: 'Give everyone a few seconds to pick a side, then count down from three and start it. They tap as fast as they can. Sides are averaged, so a bigger side doesn’t win automatically. If the Wi-Fi is bad, push for them with the A key (Corey) and the L key (Oscar) on the projector laptop. When it ends, Corey and Oscar go for real.'
+    title: 'Pick a side', a: 'Corey', b: 'Oscar', end: 'Now pick how the real one ends',
+    notes: 'Give everyone a few seconds to pick a side, then count down from three and start it. They tap as fast as they can. Sides are averaged, so a bigger side doesn’t win automatically. If the Wi-Fi is bad, push for them with the A key (Corey) and the L key (Oscar) on the projector laptop. When it ends, bring Corey and Oscar up for the next one.'
+  },
+  {
+    type: 'moves', label: 'Crowd picks the move',
+    title: 'How should this one end?',
+    moves: [
+      { img: ['img/move_kake.jpg'], en: 'Hook and throw', jp: 'Kake-nage' },
+      { img: ['img/move_kaina.jpg'], en: 'Twist him down', jp: 'Kaina-hineri' },
+      { img: ['img/move_tsuri.jpg'], en: 'Lift him out', jp: 'Tsuri-dashi' }
+    ],
+    credit: 'Drawings: zuragbaatar.com',
+    notes: 'Corey and Oscar are up front, ready to go. There are 82 official ways to win in pro sumo, and these are three of them. When the winner comes up, they do it slowly once, then at full speed. Mats for this one. Hit Back to vote again if the crowd wants another.'
   },
   {
     type: 'cta', label: 'Come train, Q&A',
