@@ -236,7 +236,7 @@ function drawPlayer() {
   } else if (s.type === 'match') {
     h = '<h2>Thumbs down</h2><p>Look up. The real one’s next.</p>';
   } else if (s.layout === 'event') {
-    h = `<h2>${esc(s.name)}</h2><p>${esc(ROLLERTOWN.date)}<br>${esc(ROLLERTOWN.where)}</p><p style="margin-top:14px">${esc(ROLLERTOWN.extra)} ${esc(s.body[0])}</p><a class="btn pink" style="margin-top:22px" href="${ROLLERTOWN.link}" target="_blank" rel="noopener">Rollertown details</a>`;
+    h = `<img src="${ROLLERTOWN.logo}" alt="${esc(s.name)}" style="width:62%;margin:0 auto 20px;background:#2F5562;padding:16px"><p>${esc(ROLLERTOWN.date)}<br>${esc(ROLLERTOWN.where)}</p><p style="margin-top:14px">${esc(ROLLERTOWN.extra)} ${esc(s.body[0])}</p><a class="btn pink" style="margin-top:22px" href="${ROLLERTOWN.link}" target="_blank" rel="noopener">Rollertown details</a><p class="note">${esc(ROLLERTOWN.artist)}</p>`;
   } else if (s.twist && open) {
     h = `<p class="q">${esc(s.title)}</p>${s.names.map((n, i) => btn(i + 1, i % 2 ? 'white' : 'pink', esc(n.who))).join('')}<p class="note">${said}</p>`;
   } else if (s.type === 'slide') {
@@ -277,7 +277,7 @@ async function preload(tell) {
     add(s.imgA); add(s.imgB); add(s.file);
     if (s.type === 'clip' && !s.img) yt(s.yt).forEach(add);
   });
-  if (STEPS.some(s => s.layout === 'event')) add(ROLLERTOWN.back);
+  if (STEPS.some(s => s.layout === 'event')) [ROLLERTOWN.back, ROLLERTOWN.logo, ROLLERTOWN.wrestlers].forEach(add);
   [CLUB.wordmark, CLUB.ussf, CLUB.ifs].forEach(add);
   const total = mine.size + far.size;
   let done = 0;
@@ -465,7 +465,7 @@ function drawTv() {
   const one = picks.filter(p => p.choice === 1).length, two = picks.length - one;
   const voted = IS_LOCAL ? '' : `${picks.length} of ${V.players.length} in`;
   $('tv-join').hidden = IS_LOCAL || s.type === 'lobby';
-  $('tv-join').classList.toggle('blue', s.layout === 'event');
+  $('tv-join').classList.toggle('roll', s.layout === 'event');
   $('tv-ticker').hidden = s.type !== 'lobby' && s.type !== 'cta';
   let h = '';
 
@@ -524,8 +524,11 @@ function drawTv() {
     h = `<div class="t-names${open ? '' : ' told'}"><h2>${esc(open ? s.title : s.twist)}</h2><div class="row">${s.names.map((n, i) => `<div><div class="kj" lang="ja" style="--n:${n.kj.length}">${n.kj}</div><h3>${esc(n.who)}</h3>${s.twist && !open && picks.length ? `<p class="got">${Math.round(picks.filter(p => p.choice === i + 1).length / picks.length * 100)}% said fake</p>` : ''}<p>${s.twist && open ? '' : esc(n.name)}</p></div>`).join('')}</div>${s.twist && open ? `<p class="in">${IS_LOCAL ? 'Hands up' : voted}</p>` : ''}</div>`;
   } else if (s.layout === 'event') {
     V.event = V.event || qr(ROLLERTOWN.link);
-    const back = `style="background-image:url('${ROLLERTOWN.back}')"`;
-    h = open ? `<div class="t-event full" ${back}>${pic(s)}</div>` : `<div class="t-event" ${back}>${pic(s)}<div class="say"><h1>${esc(s.title)}</h1><div class="low"><div><h2>${esc(s.name)}</h2><p class="when">${esc(ROLLERTOWN.date)}</p><p>${esc(ROLLERTOWN.where)}<br>${esc(ROLLERTOWN.extra)}</p><p class="more">${esc(s.body[0])}</p></div>${V.event ? `<figure><img src="${V.event}" alt="QR code for Rollertown"><figcaption>Scan for Rollertown</figcaption></figure>` : ''}</div></div></div>`;
+    const back = `<img class="back" src="${ROLLERTOWN.back}" alt="" decoding="sync">`;
+    const guys = `<img class="guys" src="${ROLLERTOWN.wrestlers}" alt="" decoding="sync">`, logo = `<img class="logo" src="${ROLLERTOWN.logo}" alt="5th Annual Rollertown Showdown Sumo Tournament" decoding="sync">`;
+    h = open
+      ? `<div class="t-event full">${back}<div class="poster">${guys}${logo}<div class="bill"><p>${ROLLERTOWN.days.map(d => `<span>${esc(d)}</span>`).join('')}</p><h1>East vs West</h1><p class="hosts">${esc(ROLLERTOWN.hosts)}</p></div></div><small>${esc(ROLLERTOWN.artist)}</small></div>`
+      : `<div class="t-event">${back}${guys}<small>${esc(ROLLERTOWN.artist)}</small><div class="say"><h1>${esc(s.title)}</h1><div class="pairup">${logo}${V.event ? `<figure><img src="${V.event}" alt="QR code for Rollertown"><figcaption>Scan for details</figcaption></figure>` : ''}</div><div><p class="when">${esc(ROLLERTOWN.date)}</p><p>${esc(ROLLERTOWN.where)}<br>${esc(ROLLERTOWN.extra)}</p><p class="more">${esc(s.body[0])}</p></div></div></div>`;
   } else if (s.layout === 'table') {
     h = `<div class="t-table"><h2>${esc(s.title)}</h2><table><thead><tr>${s.cols.map(c => c ? `<th>${esc(c)}</th>` : '<td></td>').join('')}</tr></thead><tbody>${s.rows.map(r => `<tr><th>${esc(r[0])}</th><td>${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join('')}</tbody></table></div>`;
   } else if (s.layout === 'banzuke') {
@@ -644,6 +647,7 @@ function enter(s) {
   if (s.type === 'intro' && now === 'revealed') { drum(); shake(); }
   if (s.type === 'stomp' && now === 'revealed') stomp(s, key);
   if (s.type === 'moves' && now === 'revealed') { drum(); shake(); }
+  if (s.layout === 'event' && now === 'open') setTimeout(() => { if (V.key === key) { drum(); shake(); } }, 900);
   if (s.type === 'match' && now === 'live') fight(s, key);
   if (s.type === 'match' && now === 'revealed') settle(s, key);
 }
