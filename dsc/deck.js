@@ -6,6 +6,7 @@
   skip:   add  skip: true,  to any step to drop it from the show
   who:    rob, oscar or both. Decides whose phone says it’s their turn (?rob and ?oscar)
   talk:   what they say. then: what they say after the click. jump: a line for the other one
+  crowd:  optional audience bit, only if there’s time
   notes:  for whoever is clicking, on the host page
   phone:  extra fact on phones, after the answer is up (on slides it shows right away)
   words:  vocab on phones, same timing
@@ -108,7 +109,7 @@ const DECK = [
     src: 'https://thetvdb.com/series/dragon-ball/episodes/206779',
     phone: 'In episode 903 we find out Luffy has never lost to Usopp at sumo. So he’s got that going for him.',
     who: 'oscar',
-    talk: ['“Real sumo rules. No Kamehameha, no Gear anything.”', '“First one to leave the ring or touch the ground loses.”', 'Get one person from each side to yell why.', '“If your phone isn’t working, wave at us now.”'],
+    talk: ['“Real sumo rules. No Kamehameha, no Gear anything.”', '“First one to leave the ring or touch the ground loses.”', '“Just walked in, or got disconnected? Go to the site at the bottom of the screen.”'],
     then: ['“Bad news for Goku. He’s already lost this way.”', 'In the original Dragon Ball he was falling out of the ring in the tournament final, got hit by a truck, and touched the ground first. In sumo that’s a loss too.', '“Luffy’s been in a real sumo match.” That picture is from it, in Wano.'],
     notes: 'This is the phone test, so give it a minute.'
   },
@@ -132,9 +133,9 @@ const DECK = [
     phone: 'Getting up early is the only thing the new guys get to do first.',
     words: [['Asa-geiko', 'morning practice']],
     who: 'rob',
-    talk: ['“You just moved into a sumo stable. It’s your first day.”', '“You can stomp at 5 in the morning, or make lunch for 30 huge guys.”', 'Ask who can cook for 30 people.'],
-    then: ['“Trick question. The new guy does both.”', '“Remember what you picked. We’re coming back to it.”'],
-    notes: 'We come back to this one after the question about who eats first.'
+    talk: ['“You just moved into a sumo stable. It’s your first day.”', '“You can stomp at 5 in the morning, or make lunch for 30 huge guys.”'],
+    then: ['“Trick question. The new guy does both.”'],
+    notes: 'Show the split once most of the votes are in.'
   },
 
   // The rules
@@ -150,7 +151,7 @@ const DECK = [
     words: [['Dohyō', 'the ring, about 15 feet across'], ['Rikishi', 'a sumo wrestler'], ['Mawashi', 'the belt'], ['Shiko', 'the big leg stomp the alien does']],
     src: 'https://www.crunchyroll.com/news/features/2024/10/14/dan-da-dan-episode-2-recap',
     who: 'oscar',
-    talk: ['“Who’s seen episode 2?”', 'Tell the scene your way: the sumo alien, the yard, dragging its hand down.', 'Two ways to lose: step out, or touch down with anything but the bottoms of your feet.', '“No pins, no points, no rounds. It’s usually over in a few seconds, so don’t look away.”'],
+    talk: ['“Who’s seen episode 2?”', 'Tell the scene your way: the sumo alien, the yard, dragging its hand down.', 'Two ways to lose: step out, or touch down with anything but the bottoms of your feet.'],
     notes: 'Keep it moving. No demo here. Rick and Bubba get up for the first time in a few minutes.'
   },
   {
@@ -162,7 +163,7 @@ const DECK = [
     phone: 'You can’t pull it, either. In 2003 a yokozuna got disqualified for yanking a guy down by his topknot. That had never happened before, and it made the front page.',
     words: [['Mage', 'the topknot'], ['Danpatsu-shiki', 'the haircut ceremony when you retire']],
     who: 'oscar',
-    talk: ['Read it out loud.', '“Who in here has long hair? You might be in trouble.”'],
+    talk: ['Read it out loud.'],
     then: ['“It counts the same as a knee or a finger.”', 'In One Piece, Kiku slices off Urashima’s topknot. When a real wrestler retires, people take turns cutting his in a ceremony. “So she pretty much retired him.”', 'If a sumo nerd argues: yes, there’s an exception if you’re already throwing the other guy.'],
     notes: 'One Piece episode 902. The rule is in the Japan Sumo Association’s own handbook.'
   },
@@ -174,7 +175,7 @@ const DECK = [
     phone: 'Watch their hands. It starts when both of them have both hands on the ground. Nobody says go.',
     words: [['Tachiai', 'the first hit, when they crash into each other']],
     who: 'rob',
-    talk: ['“This is a real match. Mitakeumi is the big one. Midorifuji is the small one.”', '“Pick now. No switching once it starts.”', 'Ask somebody why they picked the small guy.'],
+    talk: ['“This is a real match. Mitakeumi is the big one. Midorifuji is the small one.”'],
     then: ['“Okay, let’s see who’s right.” Go straight into the video.'],
     notes: 'Close the poll, then go straight to the video.'
   },
@@ -184,15 +185,15 @@ const DECK = [
     yt: 'CgtEJfxYwhw', start: 544, end: 578, glyph: '立合', credit: 'Japan Sumo Association',
     who: 'rob',
     talk: ['Watch this one ahead of time so you know who wins. Don’t give it away.', '“Watch their hands. It starts when both guys have both hands on the ground. Nobody says go.”'],
-    then: ['Let it play.', '“Who called it?”', '“That’s the whole match.”'],
+    then: ['Let it play.', '“That’s the whole match.”'],
     notes: 'About 35 seconds. Rick and Bubba are up next, so make sure they’re ready.'
   },
   {
     type: 'moves', round: 1, label: 'Live move 1', moves: MOVES,
     title: 'Which one do you want to see up close?',
     who: 'rob',
-    talk: ['“That was fast. Want to see one up close?”', '“There are 82 official ways to win. Rick and Bubba have three ready, and you’re picking.”', 'Get everybody to cheer for Rick and Bubba while they walk up.'],
-    then: ['Count them in: “Three, two, one!”', '“Who blinked?” They do it one more time.', 'Big hand. They sit back down.'],
+    talk: ['“That was fast. Want to see one up close?”', '“There are 82 official ways to win. Rick and Bubba have three ready, and you’re picking.”', 'Get everybody to cheer for Rick and Bubba while they walk up.', '“If you got disconnected, go back to the site at the bottom of the screen.”'],
+    then: ['Count them in: “Three, two, one!”', 'Big hand. They sit back down.'],
     notes: 'Mats out. Show the winner once the votes slow down. Don’t click ahead until Rick and Bubba are sitting.'
   },
 
@@ -218,7 +219,7 @@ const DECK = [
     words: [['Ōzumō', 'pro sumo in Japan'], ['Yokozuna', 'the top rank'], ['Shin-deshi', 'a new recruit']],
     src: 'https://tachiai.org/2023/09/28/sumo-world-reforms-announced/',
     who: 'oscar',
-    talk: ['“He’s too short to go pro, and that was a real rule.”', '“If you’re under 5′6″, raise your hand. You couldn’t have done it.”', 'His plan is to win so much in high school that they have to let him in.', 'If your smallest club member has ever beaten your biggest one, tell that story here.'],
+    talk: ['“He’s too short to go pro, and that was a real rule.”', 'His plan is to win so much in high school that they have to let him in.', 'If your smallest club member has ever beaten your biggest one, tell that story here.'],
     notes: 'The height check ended in 2023.'
   },
   {
@@ -230,8 +231,8 @@ const DECK = [
     phone: 'A year and a half later he beat a guy who was 6′8″ and 440 pounds. Remember that guy. He comes up again.',
     words: [['Mitokorozeme', 'the move he used. Trip one leg, grab the other, shove with your head.']],
     who: 'rob',
-    talk: ['“Same rule, but this is about a real guy.”', 'Read it, then make a face like it can’t be true.'],
-    then: ['“His name is Mainoumi, and he failed the first time.”', '“Before the silicone, a guy told him he could make him taller by putting his hands on his knees. It didn’t work.”', 'He weighed about 215 pounds.', '“They banned it after that.”'],
+    talk: ['Read it, then make a face like it can’t be true.'],
+    then: ['“His name is Mainoumi. Before the silicone, he tried a healer.”', '“For three days he lay on his back while this old man put his hands on his knees and sent energy into them. Then the guy told him he’d grown enough.”', '“He went in, they brought the measuring bar down on his head, and he was still too short. So then he went to a surgeon.”', 'He weighed about 215 pounds.', '“They banned it after that.”'],
     notes: 'Phones say he later beat a giant. We find out who after the question about foreign yokozuna.'
   },
   {
@@ -245,7 +246,7 @@ const DECK = [
     words: [['Kohyō', 'a small wrestler']],
     who: 'rob',
     talk: ['“So would a small guy only have to fight other small guys?”', 'Read it out loud.'],
-    then: ['“Nope. You get who you get.”', '“220 pounds against 400. That happens.”', '“Our club does have weight classes.” Ask Rick and Bubba what class they’re in.'],
+    then: ['“Nope. You get who you get.”', '“220 pounds against 400. That happens.”', '“Amateur sumo has weight classes.” Ask Rick and Bubba what class they’re in.'],
     jump: 'If it’s quiet: “So who does Hinomaru have to fight?”',
     notes: 'Amateur sumo has classes. The pros don’t.'
   },
@@ -264,18 +265,18 @@ const DECK = [
     src: 'https://www.sumo.or.jp/EnKyokai/information?id=237',
     phone: 'They throw about 100 pounds of salt a day.',
     who: 'rob',
-    talk: ['“Before every pro tournament, somebody buries a squid.”', 'It’s an offering to the gods, with salt, rice, kelp and chestnuts.', '“The salt cleans the ring. The stomping scares off evil spirits.”', 'Two gods wrestled for the whole country. Ask Oscar who won.'],
+    talk: ['“Before every pro tournament, somebody buries a squid.”', 'It’s an offering to the gods, with salt, rice, kelp and chestnuts.', '“The salt cleans the ring. The stomping scares off evil spirits.”', '“Two gods wrestled for all of Japan.” Ask Oscar who won.'],
     jump: 'When Rob gets to the two gods: “Takemikazuchi. If you’ve seen DanMachi, you’ve met him.”',
     notes: 'The stomp is next, so Rick and Bubba need to be on their feet.'
   },
   {
     type: 'stomp', label: 'The big stomp', reps: 4,
-    title: 'Everybody up', line: 'Feet wide. Leg up, stomp, and yell “Yoisho!” Sitting down counts too.',
+    title: 'Everybody up', line: 'Leg up, hold it, stomp, and yell “Yoisho!” Sitting down counts too.',
     done: 'No more evil spirits',
     who: 'oscar',
     talk: ['“Everybody up! If you’d rather sit, stomp from your chair.”', '“It scares off evil spirits, and this is an anime con, so we’d better do it.”', 'Practice the yell: “Yo-i-sho!” Do it twice.', '“Copy Rick and Bubba.”'],
-    then: ['Follow the big screen: four stomps, switching legs.', 'Yell it with them every time.', '“That’s what a real crowd yells for a yokozuna. Okay, sit.”'],
-    notes: 'Rick and Bubba do it up front. Start it after the practice yell. The screen does all four stomps by itself.'
+    then: ['The screen counts down 3, 2, 1, and then it’s four stomps, switching legs.', 'Call it out with the screen: “Leg up! Hold it! Yoisho!”', 'Each stomp knocks out one evil spirit. There’s a breather after each one, so point at the next spirit.', '“That’s what a real crowd yells for a yokozuna. Okay, sit.”'],
+    notes: 'Rick and Bubba do it up front. Start it after the practice yell. The screen does the countdown and all four stomps by itself. It takes about 30 seconds, so don’t click until it says “No more evil spirits.”'
   },
   {
     type: 'rof', label: 'Q4: the referee’s knife',
@@ -300,8 +301,7 @@ const DECK = [
     words: [['23 BCE', 'when the Sukune match supposedly happened'], ['96.2%', 'Raiden’s win rate, still the best ever'], ['Never', 'how often Raiden made yokozuna. Nobody knows why.']],
     src: 'https://fivethirtyeight.com/features/the-sumo-matchup-centuries-in-the-making/',
     who: 'oscar',
-    talk: ['“Both of these guys come from real sumo history.”', 'Sukune is the founding legend. He won by kicking the other man’s ribs in. “You can’t do that anymore.”', 'Raiden was real: 254 wins, 10 losses, 6′5″ in 1800.', '“He never made yokozuna, and nobody knows why.”', 'The Baki sumo arc is only in the manga so far. Don’t spoil it.'],
-    jump: 'After Raiden’s record: “That’s still the best win rate ever. 96 percent.”',
+    talk: ['“Both of these guys come from real sumo history.”', 'Sukune is the founding legend. He won by kicking the other man’s ribs in. “You can’t do that anymore.”', 'Raiden was real: 254 wins, 10 losses, 6′5″ in 1800.'],
     notes: 'Both pictures are up at once.'
   },
 
@@ -330,7 +330,7 @@ const DECK = [
     phone: 'When a yokozuna loses to somebody ranked lower, the crowd throws seat cushions. They get asked not to. They do it anyway.',
     words: [['Zabuton', 'the seat cushion'], ['Tsuna', 'the rope']],
     who: 'rob',
-    talk: ['“Everybody else moves up or down after every tournament. That’s six times a year.”', '“So what about the guy at the top?”'],
+    talk: ['“The wrestlers move up and down in rank after every tournament, six times a year.”', '“So what about the guy at the top?”', '“If you just got here, you can still play. The site’s at the bottom of the screen.”'],
     then: ['“It’s the one rank they can’t take away.”', '“But if you can’t win anymore, you’re expected to quit.”', 'That’s the rope in the picture. Only a yokozuna wears one.'],
     notes: 'The picture is the yokozuna rope.'
   },
@@ -346,19 +346,20 @@ const DECK = [
     words: [['Heya', 'the stable where wrestlers live and train'], ['Chanko-nabe', 'the hot pot'], ['Keiko', 'practice'], ['Oyakata', 'the retired wrestler who runs the place']],
     src: 'https://en.wikipedia.org/wiki/Notari_Matsutar%C5%8D',
     who: 'oscar',
-    talk: ['“Matsutaro is the laziest wrestler in anime. This would kill him.”', 'Pass the practice mawashi around while you talk. “Feel how stiff that is.”', 'Up around 5. No breakfast. Hot pot late in the morning. Then a nap. “The nap part sounds good.”', '“Chicken is lucky because it stands on two legs. A cow’s already on all fours, so it lost.”'],
+    talk: ['“Matsutaro is the laziest wrestler in anime. This would kill him.”', 'Signal Rob to pass the practice mawashi around. “Feel how stiff that is.”', 'Up around 5. No breakfast. Hot pot late in the morning. Then a nap. “The nap part sounds good.”', '“Chicken is lucky because it stands on two legs. A cow’s already on all fours, so it lost.”'],
+    jump: 'When Oscar signals, pass the practice mawashi around, or hand it to somebody in the front row to start it.',
     notes: 'Have the practice mawashi ready to pass around.'
   },
   {
     type: 'rof', label: 'Q6: who eats first',
     statement: 'The new guys eat first so they can put on weight faster.',
-    answer: 2, img: ['img/stable.jpg'],
+    answer: 2, img: ['img/stable.jpg'], at: '100% 50%',
     fact: 'Highest rank eats first and bathes first. The new guys cook it, serve it, wait, and get what’s left.',
     phone: 'It gets worse. The bottom two divisions wear a thin cotton robe and wooden sandals outside, even in winter. No coat.',
     words: [['Yukata', 'the cotton robe'], ['Geta', 'the wooden sandals']],
     who: 'rob',
     talk: ['“The new guys have been up since 5. They must be starving.”', 'Read it out loud.'],
-    then: ['“Who picked cooking at the start? You get leftovers.”', 'The board on the wall lists everybody in the stable by rank. The highest is on the right.', 'The guy on the right is Aonishiki. “Remember him.”'],
+    then: ['Read the answer off the screen.'],
     notes: 'Rick and Bubba are up next.'
   },
   {
@@ -366,7 +367,7 @@ const DECK = [
     title: 'It’s 5 am. What are they practicing?',
     who: 'rob',
     talk: ['“They eat last, but they practice first. So let’s practice.”', '“Rick, Bubba, it’s 5 am. Get up.”', '“Two moves left. You pick.”'],
-    then: ['Count them in: “Three, two, one!”', 'One more time for anybody who missed it.', '“There’s one left. You’ll get it later.”'],
+    then: ['Count them in: “Three, two, one!”', '“There’s one left. You’ll get it later.”'],
     notes: 'Mats out. Don’t click ahead until Rick and Bubba are sitting.'
   },
   {
@@ -392,7 +393,7 @@ const DECK = [
     ],
     words: [['Shikona', 'a ring name'], ['Ryū', 'dragon'], ['Fuji', 'the mountain'], ['Nishiki', 'brocade, the fancy cloth. Aonishiki is a blue one.']],
     who: 'oscar',
-    talk: ['Read the English ones like an anime announcer.', '“These are all real, and they all made yokozuna.”', 'Ask what somebody’s ring name would be.', 'Don’t say where they’re from. That’s a question later.'],
+    talk: ['Read the English ones like an anime announcer.', '“These are all real, and they all made yokozuna.”', 'Don’t say where they’re from. That’s a question later.'],
     notes: 'This sets up the fake name one.'
   },
   {
@@ -409,7 +410,7 @@ const DECK = [
     src: 'https://www.excite.co.jp/news/article/Shueishapn_20190524_108927/',
     phone: 'Ultra Tarō is the 133-pound guy. The head of his stable said he wanted him to go all out for three minutes, like Ultraman.',
     who: 'oscar',
-    talk: ['“We made one of these up.” Keep a straight face.', 'Read all four like you believe in them.', '“This one doesn’t count for points.”'],
+    talk: ['“We made one of these up.” Keep a straight face.', 'Read all four like you believe in them.'],
     then: ['“We lied. They’re all real.”', 'The first three are from around 1900, when light bulbs and cars were exciting.', '“There was also a Black Cat whose first name was basically Whitey.”', 'The guy who got caught driving? His name means Great Sandstorm.'],
     notes: 'Wait for most of the votes before you click. The bars fill in when the answer comes up.'
   },
@@ -424,8 +425,8 @@ const DECK = [
     words: [['Dohyō', 'the ring'], ['Tokudawara', 'the four bales that sit a little farther out'], ['Shikiri-sen', 'the two white lines you start behind']],
     src: 'https://www.japantimes.co.jp/sports/2018/09/09/sumo/sumo-101-ring',
     who: 'oscar',
-    talk: ['“Manga readers, keep it to yourselves.”', 'That’s Miyo. He’s an old sorcerer who mostly just wants to wrestle. That’s Maki across from him.', '“It comes out in Japan in October 2027.”'],
-    then: ['“Look at the ring. Four of the bales stick out, and they got that right.”', 'When sumo was outside, that’s where the rainwater drained.', '“If you’re about to go out, it gives you a few extra inches.”'],
+    talk: ['That’s Miyo. He’s an old sorcerer who mostly just wants to wrestle.', '“It comes out in Japan in October 2027.”'],
+    then: ['That’s him and Maki in there, from way up high.', '“Look at the ring. Four of the bales stick out, and they got that right.”', 'When sumo was outside, that’s where the rainwater drained.', '“If you’re about to go out, it gives you a few extra inches.”'],
     notes: 'Two pictures. Click for the second one when he starts talking about the ring.'
   },
   {
@@ -438,8 +439,7 @@ const DECK = [
     words: [['Keshō-mawashi', 'the fancy apron'], ['Dohyō-iri', 'the ring entrance']],
     who: 'oscar',
     talk: ['“Sumo’s really traditional. They wouldn’t do that.” Sell it.'],
-    then: ['“2017. Fist of the North Star.”', '“He picked the villain himself.”', 'The paper strips on his rope covered most of Raoh, so people watching on TV could barely see him. You can see it in the photo.'],
-    jump: 'After the answer: “He was a yokozuna. That’s the top guy, wearing that.”',
+    then: ['“2017. Fist of the North Star.”', '“He picked the villain himself.”'],
     notes: 'He wore it on opening day in May 2017.'
   },
 
@@ -453,8 +453,8 @@ const DECK = [
     phone: 'Mell’s first tournament was in February 2025. She had a world silver medal before the year was over.',
     who: 'rob',
     talk: ['Read it, then let people talk for a second.'],
-    then: ['“Not in the pros. Everywhere else, yes.”', '“Mell trains with us, and she’s got a silver medal from the world championships.”', 'If Mell or anyone else who competes is here, get them to stand up. Lead the clapping.', 'The medal in the photo is a different one, from the US Sumo Federation.'],
-    notes: 'If Mell’s doing the last move, this is her heads-up.'
+    then: ['“Not in the pros. Everywhere else, yes.”', '“Mell has since retired, but she got a silver medal from the world championships.”'],
+    notes: 'If anybody asks, the medal in the photo is a different one, from the US Sumo Federation.'
   },
   {
     type: 'slide', layout: 'table', label: 'Pro and amateur',
@@ -463,23 +463,22 @@ const DECK = [
     rows: [
       ['Who', 'Men only', 'Everybody'],
       ['Size', 'No weight classes', 'Five classes, plus an open one'],
-      ['Living', 'In the stable, with your coach', 'At home, with your cat'],
+      ['Living', 'In the stable, with your coach', 'At home, with your pets'],
       ['Season', 'Six tournaments, 15 days each', 'Usually one day, a bunch of matches'],
       ['Rules', 'Step out or touch down, you lose', 'Same']
     ],
     words: [['Basho', 'a pro tournament'], ['Featherweight', 'the new lightest class. Under 165 lb for men, under 132 lb for women.'], ['Openweight', 'anybody can enter, any size']],
     src: 'https://sumocup.com/international-sumo-federation',
     who: 'rob',
-    talk: ['“The left side is what’s on TV. The right side is us.”', '“They live with their coach. We live with our cats.”', 'Featherweight is new. It starts at the 2027 worlds in Tokyo: under 165 for men, under 132 for women.', 'Do the last row last. “The rules? Same.”'],
-    notes: 'Rick and Bubba (or Mell) are up next.'
+    talk: ['“The left side is what’s on TV. The right side is us.”', '“They live with their coach. We live with our pets.”', 'Featherweight is new. It starts at the 2027 worlds in Tokyo: under 165 for men, under 132 for women.', 'Do the last row last. “The rules? Same.”'],
+    notes: 'Rick and Bubba are up next, so have them ready. The next click goes straight to the last move.'
   },
   {
     type: 'moves', round: 3, label: 'Live move 3', moves: MOVES,
-    title: 'Same rules. One move left.',
+    title: 'One move left',
     who: 'rob',
-    talk: ['“Same rules. Here, we’ll prove it.”', '“You’ve seen two. There’s one left, so no vote.”'],
-    then: ['Count them in: “Three, two, one!”', 'One more time.', 'Big hand. Don’t mention the real fight yet.'],
-    notes: 'No vote. If Mell’s here, she’s practiced it, and she said yes ahead of time, she could do this one. After this Rick and Bubba rest until the phone match.'
+    talk: ['“You’ve seen two. There’s one left, so no vote.”', 'Count them in: “Three, two, one!”', 'Big hand. Don’t mention the real fight yet.'],
+    notes: 'This one comes up by itself, with no vote and no extra click. After this Rick and Bubba rest until the phone match.'
   },
   {
     type: 'slide', layout: 'scene', label: 'Aonishiki',
@@ -493,8 +492,7 @@ const DECK = [
     words: [['Ozeki', 'his rank, second from the top'], ['14', 'tournaments it took him to get there, the fastest since 1958 for anyone who started at the bottom']],
     src: 'https://en.wikipedia.org/wiki/Aonishiki_Arata',
     who: 'oscar',
-    talk: ['Tell it like you’re explaining a show. “So there’s this kid from Ukraine.”', '“The war starts. He messages the one guy he knows in Japan.”', '“Now he’s one of the best in the world, and he uses his friend’s name.”', 'Say how he did in his last tournament. Look it up that week.'],
-    jump: 'After Oscar’s story: “It took him 14 tournaments to get to the second-highest rank. That’s nuts.”',
+    talk: ['“So there was this kid in Ukraine doing sumo. During a tournament, he met a Japanese sumo wrestler.”', '“When the war in Ukraine started, he asked his new friend for help to join a sumo stable in Japan.”', '“After going pro, it only took him 14 tournaments to reach the second-highest rank.”'],
     notes: 'Check his results the week before. He went 7-8 in November with a bad left leg, then broke a bone in his right foot. He needs a winning record in January (the 10th to the 24th) or he loses ozeki. If that happens, change the rank on the phones. He already lost it once, in 2026, and won it right back.'
   },
   {
@@ -505,7 +503,7 @@ const DECK = [
     src: 'https://en.wikipedia.org/wiki/List_of_yokozuna',
     phone: 'The first yokozuna from outside Japan was Akebono, from Hawaii, in 1993. He’s the 6′8″ guy Mainoumi beat.',
     who: 'rob',
-    talk: ['“Remember those four ring names? I didn’t say where they were from.”', 'Read it out loud.'],
+    talk: ['Read it out loud.'],
     then: ['“Six out of eight, and all six are from Mongolia.”', '“Mongolia has its own wrestling, and they’re really good at it.”', 'The other two are Kisenosato and Onosato, both from Japan.', '“Your phone finally tells you who that giant was.”'],
     notes: 'Mongolia: Asashoryu, Hakuho, Harumafuji, Kakuryu, Terunofuji, Hoshoryu. Japan: Kisenosato and Onosato. If anyone new gets promoted before the con, change this and the 75 on the ranks slide.'
   },
@@ -523,7 +521,7 @@ const DECK = [
     who: 'both',
     talk: {
       rob: ['You go first. How did you end up in a sumo club?', 'Point out anybody in the photo who’s in the room.', '“We’ve got gold medalists and people on their first day, and they practice together.”'],
-      oscar: ['You go second. How did you end up in a sumo club?', 'Did an anime have anything to do with it? Tell them which one.', '“You don’t have to be big.”']
+      oscar: ['You go second. How did you end up in a sumo club?', '“You don’t have to be big.”']
     },
     notes: 'Let them talk. Click when they’re both done.'
   },
@@ -533,7 +531,7 @@ const DECK = [
     file: 'clips/club.mp4', yt: 'HMOuQ4-NqJw', start: 0, end: 45, img: ['img/club_garden.jpg', CLUB.bout], glyph: '稽古', credit: 'Dallas Sumo Club',
     who: 'oscar',
     talk: ['“Here’s what it looks like.”'],
-    then: ['Let it play. It’s about 20 seconds, with sound.', '“Any age can join. How young? Well...”'],
+    then: ['Let it play. It’s about 20 seconds, with sound.'],
     notes: 'If the file won’t load, it plays the September 2025 practice from YouTube.'
   },
   {
@@ -570,10 +568,10 @@ const DECK = [
     who: 'both',
     talk: {
       rob: ['You’re in Rick’s corner. Get people to pick him.', '“Two thumbs. Tap as fast as you can.”', 'Count it down with Oscar: “Three, two, one!”'],
-      oscar: ['You’re in Bubba’s corner. Get people to pick him.', '“It’s an average, so a bigger side doesn’t just win.”', 'Count it down with Rob: “Three, two, one!”']
+      oscar: ['You’re in Bubba’s corner. Get people to pick him.', '“It’s an average, so a bigger side doesn’t just win.”', '“Not on your phone yet? Last chance. The site’s at the bottom of the screen.”', 'Count it down with Rob: “Three, two, one!”']
     },
     then: {
-      rob: ['Yell for Rick the whole time.', 'Then: “Okay, phones down. Now the real one.”', 'Bring Rick in. Let them do the salt and the staring.', 'After it’s over: “Which move was that?” Let the crowd answer.'],
+      rob: ['Yell for Rick the whole time.', 'Then: “Okay, phones down. Now the real one.”', 'Bring Rick in.'],
       oscar: ['Yell for Bubba the whole time.', 'Bring Bubba in.', 'Call the match like an anime fight.', 'Let people cheer before the next slide.']
     },
     notes: 'Give everyone a few seconds to pick a side, then start it on their countdown. It ends by itself. If the Wi-Fi is bad, push for them on the projector laptop: A key for Rick, L key for Bubba. The real fight happens right after, on this screen. Don’t click ahead until the cheering dies down.'
@@ -586,7 +584,7 @@ const DECK = [
     src: 'https://www.dallassumoclub.org/rollertown',
     who: 'oscar',
     talk: ['Go while they’re still cheering. “Want to see 315 more of those?”'],
-    then: ['“Saturday, April 24th, in Frisco. Friday’s free.”', '“The pros take 15 days to do 15 matches. We do all 15 in one day.”', 'One show called it “the best party disguised as a sumo tournament.”', '“Who’s coming?”'],
+    then: ['“Saturday, April 24th, in Frisco. Friday’s free.”', '“The pros take 15 days to do 15 matches. We do all 15 in one day.”', 'One show called it “the best party disguised as a sumo tournament.”'],
     notes: 'The poster comes in with a drum hit, so give it a second. Then click for the date and QR code. It’s from Grand Sumo Breakdown, if anybody asks about the quote.'
   },
   {

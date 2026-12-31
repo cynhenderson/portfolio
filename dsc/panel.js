@@ -78,7 +78,7 @@ const next = st => {
   const s = stepAt(st);
   if (s.type === 'match' && st.phase === 'open') return { step: st.step, phase: 'live' };
   if (s.type === 'match' && st.phase === 'live') return { step: st.step, phase: 'revealed' };
-  const half = s.twist || s.layout === 'event' || s.type === 'moves' || s.type === 'rof' || s.type === 'intro' || s.type === 'stomp' || s.type === 'clip' || (s.type === 'tot' && !IS_LOCAL);
+  const half = s.twist || s.layout === 'event' || (s.type === 'moves' && s.round < 3) || s.type === 'rof' || s.type === 'intro' || s.type === 'stomp' || s.type === 'clip' || (s.type === 'tot' && !IS_LOCAL);
   if (half && st.phase === 'open') return { step: st.step, phase: 'revealed' };
   return st.step < STEPS.length - 1 ? { step: st.step + 1, phase: 'open' } : null;
 };
@@ -226,7 +226,7 @@ function drawPlayer() {
   } else if (s.type === 'intro') {
     h = '<h2>Look up</h2>';
   } else if (s.type === 'stomp') {
-    h = '<h2>Phone down, feet wide</h2><p>Leg up, stomp, yell “Yoisho!” Follow the screen. If you can’t stand, stomp from your seat.</p>';
+    h = '<h2>Phone down, feet wide</h2><p>Leg up, hold it, stomp, and yell “Yoisho!” Follow the screen. If you can’t stand, stomp from your seat.</p>';
   } else if (s.type === 'moves') {
     if (s.round === 3) h = '<h2>Look up</h2><p>You don’t want to miss this one.</p>';
     else if (!open) h = '<h2>Look up</h2><p>They’re about to do it.</p>';
@@ -280,7 +280,7 @@ async function preload(tell) {
   const add = u => { if (u) (/^https?:/.test(u) ? far : mine).add(u); };
   STEPS.forEach(s => {
     [s, s.still, ...(s.pair || []), ...(s.moves || [])].forEach(x => x && x.img && add(x.img[0]));
-    add(s.imgA); add(s.imgB); add(s.file);
+    add(s.imgA); add(s.imgB); add(s.file); add(s.top);
     if (s.type === 'clip' && !s.img) yt(s.yt).forEach(add);
   });
   if (STEPS.some(s => s.layout === 'event')) [ROLLERTOWN.back, ROLLERTOWN.logo, ROLLERTOWN.wrestlers].forEach(add);
@@ -355,10 +355,12 @@ function bootTv() {
 async function refreshTv() {
   try {
     const st = await sb.from('dsc_state').select('step, phase').eq('id', 1).maybeSingle();
+    // while they stomp, only check whether the host moved on
+    if (V.busy && (!st.data || (st.data.step === V.state.step && st.data.phase === V.state.phase))) return;
     if (st.data) V.state = st.data;
     const s = stepAt(V.state), step = V.state.step;
     V.players = await allRows(() => sb.from('dsc_players').select('id, name').order('created_at').order('id'));
-    if (s.type === 'moves') { V.moves = await moveRows(); V.counted = V.state.phase === 'open' ? -1 : step; }
+    if (s.type === 'moves') { V.moves = await moveRows(); V.counted = V.state.phase === 'open' && s.round < 3 ? -1 : step; }
     if (hasPick(s)) V.picks = await allRows(() => sb.from('dsc_picks').select('step, player_id, choice').eq('step', step).order('player_id'));
     if (s.type === 'podium') V.picks = await allRows(() => sb.from('dsc_picks').select('step, player_id, choice, updated_at').in('step', ROF).order('step').order('player_id'));
   } catch { /* keep showing what we have, the timer tries again */ }
@@ -380,7 +382,9 @@ function pic(s) {
   const list = s.img || [];
   const g = s.glyph ? `<div class="glyph${[...s.glyph].length > 1 ? ' two' : ''}" lang="ja" aria-hidden="true">${s.glyph}</div>` : '';
   const im = list.length ? `<img src="${esc(list[0])}" alt="" decoding="sync" data-more="${esc(JSON.stringify(list.slice(1)))}" onload="checkPic(this)" onerror="nextPic(this)">` : '';
-  return `<div class="pic${list.length ? '' : ' bare'}">${g}${im}${s.credit ? `<small>${esc(s.credit)}</small>` : ''}</div>`;
+  // a close-up that sits on top of the main picture
+  if (s.top) return `<div class="pic two"><div><img src="${esc(s.top)}" alt="" decoding="sync" onerror="this.closest('.pic').classList.remove('two'); this.parentNode.remove()"></div><div>${im}</div></div>`;
+  return `<div class="pic${list.length ? '' : ' bare'}"${s.at ? ` style="--at:${s.at}"` : ''}>${g}${im}${s.credit ? `<small>${esc(s.credit)}</small>` : ''}</div>`;
 }
 
 const ytSrc = s => `https://www.youtube.com/embed/${s.yt}?autoplay=1&enablejsapi=1${/^http/.test(location.origin) ? '&origin=' + encodeURIComponent(location.origin) : ''}&start=${s.start || 0}${s.end && !s.slow ? '&end=' + s.end : ''}${s.slow ? '&mute=1&controls=0' : ''}&rel=0&playsinline=1&iv_load_policy=3`;
@@ -481,17 +485,15 @@ function drawTv() {
       ? `<div class="t-dark"><span lang="ja">${kj}</span></div>`
       : `<div class="t-intro ${s.side}${s.img ? ' haspic' : ''}"><div class="who"><span class="kj" lang="ja" aria-hidden="true">${kj}</span><h1 style="--len:${Math.max(4, s.name.length)}">${esc(s.name)}</h1></div>${pic(s)}<div class="flash"></div></div>`;
   } else if (s.type === 'stomp') {
-    h = open
-      ? `<div class="t-stomp"><div class="say"><h1>${esc(s.title)}</h1><p>${esc(s.line)}</p></div>${SHIKO}</div>`
-      : `<div class="t-stomp go"><div class="say"><h1 id="st-word">Ready</h1><p class="rep" id="st-rep"></p></div>${SHIKO}</div>`;
+    h = `<div class="t-stomp"><div class="say"><h1 id="st-word">${esc(s.title)}</h1><p id="st-rep">${esc(s.line)}</p></div>${SHIKO}
+      ${Array.from({ length: s.reps }, (_, i) => `<div class="spirit s${i + 1}">${SPIRIT}</div>`).join('')}</div>`;
   } else if (s.type === 'moves') {
     // wait for the final count, so the winner can't flip after it's on screen
-    if (!open && sb && V.counted !== V.state.step) return;
+    if ((!open || s.round === 3) && sb && V.counted !== V.state.step) return;
     const { left, won } = IS_LOCAL ? localMoves(s) : movesLeft(s, V.moves || []);
     const m = s.moves[won - 1], got = c => picks.filter(x => x.choice === c).length;
     const list = left.filter(c => c !== won).map(c => `<li>${esc(s.moves[c - 1].en)}, ${Math.round(got(c) / picks.length * 100)}%</li>`).join('');
-    if (open && s.round === 3) h = `<div class="t-last"><h1>${esc(s.title)}</h1></div>`;
-    else if (open) h = `<div class="t-moves" style="--n:${left.length}"><div class="top"><h2>${esc(s.title)}</h2><p>${IS_LOCAL ? 'Loudest one wins' : voted}</p></div><div class="row">${left.map(c => `<article>${pic(s.moves[c - 1])}<h3>${esc(s.moves[c - 1].en)}</h3><p>${esc(s.moves[c - 1].jp)}</p></article>`).join('')}</div><small>${esc(MOVE_CREDIT)}</small></div>`;
+    if (open && s.round < 3) h = `<div class="t-moves" style="--n:${left.length}"><div class="top"><h2>${esc(s.title)}</h2><p>${IS_LOCAL ? 'Loudest one wins' : voted}</p></div><div class="row">${left.map(c => `<article>${pic(s.moves[c - 1])}<h3>${esc(s.moves[c - 1].en)}</h3><p>${esc(s.moves[c - 1].jp)}</p></article>`).join('')}</div><small>${esc(MOVE_CREDIT)}</small></div>`;
     else h = `<div class="t-moves won">${pic({ ...m, credit: MOVE_CREDIT })}<div class="say"><h1>${esc(m.en)}!</h1><h2>${esc(m.jp)}</h2><p class="eye">${esc(m.watch)}</p>${s.round < 3 && picks.length ? `<ul>${list}</ul>` : ''}</div></div>`;
   } else if (s.type === 'match') {
     const who = `<div class="names"><h2>${esc(s.a)}</h2><h2>${esc(s.b)}</h2></div>`;
@@ -553,14 +555,14 @@ let AC = null;
 function wake() {
   try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); AC.resume(); } catch {}
 }
-function tone(at, from, to, len, vol, type) {
+function tone(at, from, to, len, vol, type, out) {
   const o = AC.createOscillator(), g = AC.createGain();
   o.type = type || 'sine';
   o.frequency.setValueAtTime(from, at);
   o.frequency.exponentialRampToValueAtTime(to, at + len * .6);
   g.gain.setValueAtTime(vol, at);
   g.gain.exponentialRampToValueAtTime(.001, at + len);
-  o.connect(g).connect(AC.destination);
+  o.connect(g).connect(out || AC.destination);
   o.start(at); o.stop(at + len);
 }
 function drum(vol = 1) {
@@ -586,8 +588,9 @@ function shake() {
 const halfLeg = `<path class="skin ln" d="M296 356 C350 338 430 354 470 402 C488 426 480 472 470 518 L490 538 C502 552 494 562 480 562 L408 562 C396 562 393 548 396 532 C399 500 397 472 388 450 C358 448 320 434 292 414Z"/><path class="thin" d="M440 562 V552 M458 562 V551 M474 561 L473 552 M402 452 C414 446 424 436 428 424"/>`;
 const halfArm = `<path class="skin ln" d="M396 206 C446 212 476 250 482 290 C487 326 478 356 464 384 C456 402 428 402 422 384 C430 354 436 326 428 304 C418 282 396 266 382 250Z"/><path class="thin" d="M436 396 C434 386 436 378 440 372 M450 394 C450 384 452 376 456 370"/><path class="tape" d="M432 338 L483 332 C482 344 480 354 477 362 L427 366Z"/>`;
 const flip = x => `<g transform="translate(600 0) scale(-1 1)">${x}</g>`;
-const SHIKO = `<svg class="shiko art e" id="st-man" viewBox="0 0 600 600" aria-hidden="true"><g class="man">
-  <g class="leg l">${flip(halfLeg)}</g><g class="leg r">${halfLeg}</g>
+// Each piece is its own picture, so the browser draws it once and then only moves it.
+const piece = (c, x) => `<svg class="${c}" viewBox="0 0 600 600">${x}</svg>`;
+const SHIKO = `<div class="shiko art e" aria-hidden="true"><div class="man" id="st-man">${piece('leg l', flip(halfLeg))}${piece('leg r', halfLeg)}${piece('body', `
   <path class="belt ln" d="M264 396 L336 396 L330 462 C316 476 284 476 270 462Z"/>
   <path class="skin ln" d="M300 164 C396 164 444 232 438 302 C432 366 376 396 300 396 C224 396 168 366 162 302 C156 232 204 164 300 164Z"/>
   <path class="thin" d="M212 262 C238 292 280 290 297 268 M388 262 C362 292 320 290 303 268 M297 326 q3 8 6 0"/>
@@ -601,8 +604,8 @@ const SHIKO = `<svg class="shiko art e" id="st-man" viewBox="0 0 600 600" aria-h
   <path class="hair" d="M237 112 C232 62 266 42 300 42 C334 42 368 62 363 112 C348 86 328 78 300 78 C272 78 252 86 237 112Z"/>
   <path class="brow" d="M260 104 L288 114 M340 104 L312 114"/><circle cx="277" cy="126" r="4.5"/><circle cx="323" cy="126" r="4.5"/>
   <path class="thin" d="M300 128 q9 14 -4 15"/><circle class="blush" cx="258" cy="144" r="9"/><circle class="blush" cx="342" cy="144" r="9"/>
-  <path class="thin shut" d="M284 162 q16 -6 32 0"/><path class="mouth yell" d="M280 154 C290 148 310 148 320 154 C322 172 312 180 300 180 C288 180 278 172 280 154Z"/>
-</g></svg>`;
+  <path class="thin shut" d="M284 162 q16 -6 32 0"/>`)}${piece('yell', `<path class="mouth" d="M280 154 C290 148 310 148 320 154 C322 172 312 180 300 180 C288 180 278 172 280 154Z"/>`)}</div></div>`;
+const SPIRIT = `<svg viewBox="0 0 120 130"><path class="gh" d="M60 6 C64 24 104 34 104 74 C104 104 86 116 74 124 C70 114 62 114 58 124 C50 116 42 112 36 120 C22 108 16 94 16 74 C16 44 44 34 60 6Z"/><path class="gl" d="M34 58 L52 68 M86 58 L68 68"/><circle cx="46" cy="76" r="5"/><circle cx="74" cy="76" r="5"/><path class="gm" d="M44 94 L50 88 L56 94 L62 88 L68 94 L76 88"/></svg>`;
 // side view, locked up. Drawn once, flipped for the other guy.
 const man = cls => `<g class="${cls}"><g class="body">
   <g class="far">
@@ -648,34 +651,78 @@ function enter(s) {
   const key = V.state.step + V.state.phase;
   if (V.key === key) return;
   V.key = key;
+  if (V.stop) { V.stop(); V.stop = null; }
   const now = V.state.phase;
   if (s.type === 'intro' && now === 'open') clappers();
   if (s.type === 'intro' && now === 'revealed') { drum(); shake(); }
   if (s.type === 'stomp' && now === 'revealed') stomp(s, key);
-  if (s.type === 'moves' && now === 'revealed') { drum(); shake(); }
+  if (s.type === 'moves' && (now === 'revealed' || s.round === 3)) { drum(); shake(); }
   if (s.layout === 'event' && now === 'open') setTimeout(() => { if (V.key === key) { drum(); shake(); } }, 900);
   if (s.type === 'match' && now === 'live') fight(s, key);
   if (s.type === 'match' && now === 'revealed') settle(s, key);
 }
 
-async function stomp(s, key) {
-  const wait = ms => new Promise(r => setTimeout(r, ms)), here = () => V.key === key;
-  await wait(1400);
-  for (let i = 0; i < s.reps && here(); i++) {
-    const m = $('st-man'), w = $('st-word');
-    $('st-rep').textContent = `${i + 1} of ${s.reps}`;
-    w.className = ''; w.textContent = 'Leg up';
-    m.setAttribute('class', 'shiko art e up-' + (i % 2 ? 'l' : 'r'));
-    await wait(1900);
-    if (!here()) return;
-    m.setAttribute('class', 'shiko art e loud');
-    await wait(150);
-    if (!here()) return;
-    w.textContent = 'Yoisho!'; w.className = 'hit';
-    drum(); shake();
-    await wait(1350);
+// The whole routine is planned out up front on one clock: moves, drum and words.
+// All times are in milliseconds. One stomp is EACH long, counted from "Leg up".
+const FIRST = 5000, EACH = 7000, HOLD = 2000, DROP = 3000, HIT = 3150, LOW = 4400, RISE = 5500;
+const COUNT = ['Ichi', 'Ni', 'San', 'Shi', 'Go', 'Roku'];
+
+function stomp(s) {
+  const n = s.reps, total = FIRST + EACH * n, calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const box = $('tv-stage'), get = q => box.querySelector(q), runs = [], at = i => FIRST + EACH * i;
+  const play = (el, frames) => runs.push(el.animate(frames.map(f => ({ ...f, offset: f.t / total, t: undefined })), { duration: total, fill: 'forwards' }));
+  const slow = 'cubic-bezier(.35, 0, .2, 1)', flat = 'translate(0%, 0%) rotate(0deg) scale(1, 1)', low = 'translate(0%, 0%) rotate(0deg) scale(1.07, .84)';
+  const man = [{ t: 0, transform: flat }], legs = { l: [{ t: 0, transform: 'rotate(0deg)' }], r: [{ t: 0, transform: 'rotate(0deg)' }] };
+  const yell = [{ t: 0, opacity: 0 }], jolt = [{ t: 0, transform: 'none' }];
+  for (let i = 0; i < n; i++) {
+    const a = at(i), left = i % 2, d = left ? 1 : -1, leg = legs[left ? 'l' : 'r'], up = `rotate(${d * 98}deg)`, lean = `translate(${-d * 6.7}%, -5%) rotate(${d * 13}deg) scale(1, 1)`;
+    man.push({ t: a, transform: flat, easing: slow }, { t: a + HOLD - 300, transform: lean }, { t: a + DROP, transform: lean, easing: 'ease-in' }, { t: a + HIT, transform: flat, easing: 'ease-out' },
+      { t: a + HIT + 300, transform: low }, { t: a + RISE, transform: low, easing: slow }, { t: a + RISE + 800, transform: flat });
+    leg.push({ t: a, transform: 'rotate(0deg)', easing: slow }, { t: a + HOLD - 300, transform: up }, { t: a + DROP, transform: up, easing: 'ease-in' }, { t: a + HIT, transform: 'rotate(0deg)' });
+    yell.push({ t: a + HIT - 60, opacity: 0 }, { t: a + HIT - 59, opacity: 1 }, { t: a + LOW, opacity: 1 }, { t: a + LOW + 1, opacity: 0 });
+    const k = .55 + .45 * i / Math.max(1, n - 1);
+    jolt.push({ t: a + HIT, transform: 'none' }, ...[[60, -1.6, 2], [130, 1.4, -1.6], [210, -1, 1.2], [300, .7, -.7], [400, -.3, .3]].map(([t, x, y]) => ({ t: a + HIT + t, transform: `translate(${x * k}vw, ${y * k}vh)` })), { t: a + HIT + 500, transform: 'none' });
+    const g = get('.s' + (i + 1)), side = i % 2 ? 1 : -1;
+    play(g, calm ? [{ t: 0, opacity: 1 }, { t: a + HIT, opacity: 1 }, { t: a + HIT + 300, opacity: 0 }, { t: total, opacity: 0 }]
+      : [{ t: 0, transform: 'none', opacity: 1 }, { t: a + HIT, transform: 'none', opacity: 1, easing: 'cubic-bezier(.2, .6, .5, 1)' }, { t: a + HIT + 900, transform: `translate(${side * 45}vw, -110vh) rotate(${side * 620}deg)`, opacity: 1 }, { t: total, transform: `translate(${side * 45}vw, -110vh) rotate(${side * 620}deg)`, opacity: 0 }]);
   }
-  if (here()) { $('st-word').className = ''; $('st-word').textContent = s.done; $('st-rep').textContent = ''; }
+  const end = (list, last) => [...list, { ...last, t: total }];
+  play($('st-man'), end(man, { transform: flat }));
+  play(get('.leg.l'), end(legs.l, { transform: 'rotate(0deg)' }));
+  play(get('.leg.r'), end(legs.r, { transform: 'rotate(0deg)' }));
+  play(get('.yell'), end(yell, { opacity: 0 }));
+  if (!calm) play(box, end(jolt, { transform: 'none' }));
+
+  // words
+  const cues = [[0, 'Feet wide', ''], [2000, '3', ''], [3000, '2', ''], [4000, '1', '']];
+  for (let i = 0; i < n; i++) {
+    const a = at(i), no = `${COUNT[i] || ''}, ${i + 1} of ${n}`;
+    cues.push([a, 'Leg up', no], [a + HOLD, 'Hold it...', no], [a + HIT, 'Yoisho!', no, 1], [a + LOW, 'Get low', no], i < n - 1 ? [a + RISE, 'Other leg', ''] : [a + RISE, s.done, '']);
+  }
+  const t0 = performance.now(), word = $('st-word'), rep = $('st-rep');
+  rep.className = 'num';
+  let c = 0, frame = 0;
+  (function tick() {
+    while (c < cues.length && performance.now() - t0 >= cues[c][0]) {
+      const [, w, r, hit] = cues[c++];
+      word.className = hit ? 'hit' : ''; word.textContent = w; rep.textContent = r;
+    }
+    if (c < cues.length) frame = requestAnimationFrame(tick); else V.busy = false;
+  })();
+
+  // drum, each one louder, and a wood block on 3, 2, 1
+  let out = null;
+  if (AC) {
+    out = AC.createGain(); out.connect(AC.destination);
+    const now = AC.currentTime;
+    [2, 3, 4].forEach(x => tone(now + x, 1500, 1200, .09, .4, 'triangle', out));
+    for (let i = 0; i < n; i++) {
+      const v = .55 + .45 * i / Math.max(1, n - 1), t = now + (at(i) + HIT) / 1000;
+      tone(t, 130, 42, 1.1, .95 * v, 'sine', out); tone(t, 260, 70, .25, .5 * v, 'triangle', out);
+    }
+  }
+  V.busy = true;
+  V.stop = () => { V.busy = false; cancelAnimationFrame(frame); runs.forEach(r => r.cancel()); if (out) out.disconnect(); };
 }
 
 async function totals(step) {
@@ -839,7 +886,7 @@ async function resetAll() {
 
 function drawHost() {
   const s = stepAt(H.state), to = next(H.state), open = H.state.phase === 'open';
-  const label = !to ? '' : to.step === H.state.step ? (s.type === 'moves' ? (s.round === 3 ? 'Show the last move' : 'Show the winner') : s.twist ? 'Tell them' : s.layout === 'event' ? 'Show the details' : s.type === 'intro' ? 'Bring out ' + s.name : s.type === 'stomp' ? 'Start stomping' : s.type === 'match' ? (open ? 'Start the match' : 'End it now') : s.still ? 'Next picture' : s.type === 'clip' ? 'Play the clip' : s.type === 'tot' ? 'Show the split' : 'Show the answer') : 'Next: ' + STEPS[to.step].label;
+  const label = !to ? '' : to.step === H.state.step ? (s.type === 'moves' ? 'Show the winner' : s.twist ? 'Tell them' : s.layout === 'event' ? 'Show the details' : s.type === 'intro' ? 'Bring out ' + s.name : s.type === 'stomp' ? 'Start stomping' : s.type === 'match' ? (open ? 'Start the match' : 'End it now') : s.still ? 'Next picture' : s.type === 'clip' ? 'Play the clip' : s.type === 'tot' ? 'Show the split' : 'Show the answer') : 'Next: ' + STEPS[to.step].label;
   put($('h-now'), `<div class="h-top"><span>${H.state.step + 1} of ${STEPS.length}, deck ${CODE}</span><span>${plural(H.players.length, 'player')}${hasPick(s) ? ', ' + plural(H.votes, s.type === 'match' ? 'picked' : 'vote').replace('pickeds', 'picked') : ''}</span></div>
     <h2>${esc(s.label)}</h2>
     ${s.type === 'moves' && H.moves ? `<p class="h-ans">${open && s.round < 3 ? 'Leading' : 'Move'}: ${esc(s.moves[movesLeft(s, H.moves).won - 1].en)}</p>${!open || s.round === 3 ? `<p style="margin-bottom:12px"><b>Say this:</b> ${esc(s.moves[movesLeft(s, H.moves).won - 1].say)}</p>` : ''}` : ''}
@@ -909,7 +956,7 @@ async function refreshTalk() {
 // everything about one part, for reading ahead
 function part(s, all) {
   const each = all && s.type === 'moves' ? `<h3>${s.round === 1 ? 'Whichever move wins, say this' : 'What to say about each move'}</h3><ul class="say">${s.moves.map(m => `<li><b>${esc(m.en)}</b> (${esc(m.jp)}). ${esc(m.say)}</li>`).join('')}</ul>` : '';
-  return `${s.type === 'rof' ? `<p class="h-ans">Answer: ${s.answer === 1 ? 'real' : 'fake'}</p>` : ''}${points(s.talk)}${s.then ? `<h3>${clickWord(s)}</h3>${points(s.then)}` : ''}${each}`;
+  return `${s.type === 'rof' ? `<p class="h-ans">Answer: ${s.answer === 1 ? 'real' : 'fake'}</p>` : ''}${points(s.talk)}${s.then ? `<h3>${clickWord(s)}</h3>${points(s.then)}` : ''}${s.crowd ? `<p class="aside"><b>If there’s time:</b> ${esc(s.crowd)}</p>` : ''}${each}`;
 }
 
 function drawTalk() {
@@ -920,11 +967,14 @@ function drawTalk() {
     let now = open || !s.then ? points(s.talk) : points(s.then);
     if (s.type === 'moves' && (!open || s.round === 3) && T.moves) {
       const m = s.moves[movesLeft(s, T.moves).won - 1];
-      now = `<ul class="say"><li><b>${esc(m.en)}</b> (${esc(m.jp)}). ${esc(m.say)}</li></ul>` + now;
+      const line = `<li><b>${esc(m.en)}</b> (${esc(m.jp)}). ${esc(m.say)}</li>`;
+      // on the last one, he says it's the last one first
+      now = s.round === 3 ? now.replace('</li>', '</li>' + line) : now.replace('<li>', line + '<li>');
     }
     h += `<div class="t-top"><span>${s.who === 'both' ? 'You’re both up' : 'You’re up'}</span><span>${esc(open ? T.count || '' : '')}</span></div><h2>${esc(s.label)}</h2>
       ${s.type === 'rof' ? `<p class="h-ans">Answer: ${s.answer === 1 ? 'real' : 'fake'}</p>` : ''}${now}
       ${open && s.then ? `<div class="later"><h3>${clickWord(s)}</h3>${points(s.then)}</div>` : ''}
+      ${s.crowd ? `<p class="aside"><b>If there’s time:</b> ${esc(s.crowd)}</p>` : ''}
       ${s.phone ? `<p class="aside"><b>On their phones${isQ(s) || s.twist ? ' after the answer' : ''}:</b> ${esc(s.phone)}</p>` : ''}
       ${after ? `<p class="aside"><b>Next:</b> ${esc(after.label)}, ${after.who === TALKER ? 'still you' : after.who === 'both' ? 'both of you' : NAMES[after.who]}</p>` : ''}`;
   } else {
