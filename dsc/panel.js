@@ -75,13 +75,13 @@ const next = st => {
   const s = stepAt(st);
   if (s.type === 'match' && st.phase === 'open') return { step: st.step, phase: 'live' };
   if (s.type === 'match' && st.phase === 'live') return { step: st.step, phase: 'revealed' };
-  const half = s.twist || s.type === 'moves' || s.type === 'rof' || s.type === 'intro' || s.type === 'stomp' || s.type === 'clip' || (s.type === 'tot' && !IS_LOCAL);
+  const half = s.twist || s.layout === 'event' || s.type === 'moves' || s.type === 'rof' || s.type === 'intro' || s.type === 'stomp' || s.type === 'clip' || (s.type === 'tot' && !IS_LOCAL);
   if (half && st.phase === 'open') return { step: st.step, phase: 'revealed' };
   return st.step < STEPS.length - 1 ? { step: st.step + 1, phase: 'open' } : null;
 };
 // going back never reopens voting once people have seen the answer
 const prev = st => {
-  if ((stepAt(st).twist || /clip|intro|stomp|match|moves/.test(stepAt(st).type)) && st.phase !== 'open') return { step: st.step, phase: 'open' };
+  if ((stepAt(st).twist || stepAt(st).layout === 'event' || /clip|intro|stomp|match|moves/.test(stepAt(st).type)) && st.phase !== 'open') return { step: st.step, phase: 'open' };
   if (st.step < 1) return null;
   return { step: st.step - 1, phase: hasPick(STEPS[st.step - 1]) ? 'revealed' : 'open' };
 };
@@ -277,6 +277,7 @@ async function preload(tell) {
     add(s.imgA); add(s.imgB); add(s.file);
     if (s.type === 'clip' && !s.img) yt(s.yt).forEach(add);
   });
+  if (STEPS.some(s => s.layout === 'event')) add(ROLLERTOWN.back);
   [CLUB.wordmark, CLUB.ussf, CLUB.ifs].forEach(add);
   const total = mine.size + far.size;
   let done = 0;
@@ -464,6 +465,7 @@ function drawTv() {
   const one = picks.filter(p => p.choice === 1).length, two = picks.length - one;
   const voted = IS_LOCAL ? '' : `${picks.length} of ${V.players.length} in`;
   $('tv-join').hidden = IS_LOCAL || s.type === 'lobby';
+  $('tv-join').classList.toggle('blue', s.layout === 'event');
   $('tv-ticker').hidden = s.type !== 'lobby' && s.type !== 'cta';
   let h = '';
 
@@ -522,7 +524,8 @@ function drawTv() {
     h = `<div class="t-names${open ? '' : ' told'}"><h2>${esc(open ? s.title : s.twist)}</h2><div class="row">${s.names.map((n, i) => `<div><div class="kj" lang="ja" style="--n:${n.kj.length}">${n.kj}</div><h3>${esc(n.who)}</h3>${s.twist && !open && picks.length ? `<p class="got">${Math.round(picks.filter(p => p.choice === i + 1).length / picks.length * 100)}% said fake</p>` : ''}<p>${s.twist && open ? '' : esc(n.name)}</p></div>`).join('')}</div>${s.twist && open ? `<p class="in">${IS_LOCAL ? 'Hands up' : voted}</p>` : ''}</div>`;
   } else if (s.layout === 'event') {
     V.event = V.event || qr(ROLLERTOWN.link);
-    h = `<div class="t-event">${pic(s)}<div class="say"><h1>${esc(s.title)}</h1><div class="low"><div><h2>${esc(s.name)}</h2><p class="when">${esc(ROLLERTOWN.date)}</p><p>${esc(ROLLERTOWN.where)}<br>${esc(ROLLERTOWN.extra)}</p><p class="more">${esc(s.body[0])}</p></div>${V.event ? `<figure><img src="${V.event}" alt="QR code for Rollertown"><figcaption>Rollertown info</figcaption></figure>` : ''}</div></div></div>`;
+    const back = `style="background-image:url('${ROLLERTOWN.back}')"`;
+    h = open ? `<div class="t-event full" ${back}>${pic(s)}</div>` : `<div class="t-event" ${back}>${pic(s)}<div class="say"><h1>${esc(s.title)}</h1><div class="low"><div><h2>${esc(s.name)}</h2><p class="when">${esc(ROLLERTOWN.date)}</p><p>${esc(ROLLERTOWN.where)}<br>${esc(ROLLERTOWN.extra)}</p><p class="more">${esc(s.body[0])}</p></div>${V.event ? `<figure><img src="${V.event}" alt="QR code for Rollertown"><figcaption>Scan for Rollertown</figcaption></figure>` : ''}</div></div></div>`;
   } else if (s.layout === 'table') {
     h = `<div class="t-table"><h2>${esc(s.title)}</h2><table><thead><tr>${s.cols.map(c => c ? `<th>${esc(c)}</th>` : '<td></td>').join('')}</tr></thead><tbody>${s.rows.map(r => `<tr><th>${esc(r[0])}</th><td>${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join('')}</tbody></table></div>`;
   } else if (s.layout === 'banzuke') {
@@ -826,7 +829,7 @@ async function resetAll() {
 
 function drawHost() {
   const s = stepAt(H.state), to = next(H.state), open = H.state.phase === 'open';
-  const label = !to ? '' : to.step === H.state.step ? (s.type === 'moves' ? (s.round === 3 ? 'Show the last move' : 'Show the winner') : s.twist ? 'Tell them' : s.type === 'intro' ? 'Bring out ' + s.name : s.type === 'stomp' ? 'Start stomping' : s.type === 'match' ? (open ? 'Start the match' : 'End it now') : s.still ? 'Next picture' : s.type === 'clip' ? 'Play the clip' : s.type === 'tot' ? 'Show the split' : 'Show the answer') : 'Next: ' + STEPS[to.step].label;
+  const label = !to ? '' : to.step === H.state.step ? (s.type === 'moves' ? (s.round === 3 ? 'Show the last move' : 'Show the winner') : s.twist ? 'Tell them' : s.layout === 'event' ? 'Show the details' : s.type === 'intro' ? 'Bring out ' + s.name : s.type === 'stomp' ? 'Start stomping' : s.type === 'match' ? (open ? 'Start the match' : 'End it now') : s.still ? 'Next picture' : s.type === 'clip' ? 'Play the clip' : s.type === 'tot' ? 'Show the split' : 'Show the answer') : 'Next: ' + STEPS[to.step].label;
   put($('h-now'), `<div class="h-top"><span>${H.state.step + 1} of ${STEPS.length}, deck ${CODE}</span><span>${plural(H.players.length, 'player')}${hasPick(s) ? ', ' + plural(H.votes, s.type === 'match' ? 'picked' : 'vote').replace('pickeds', 'picked') : ''}</span></div>
     <h2>${esc(s.label)}</h2>
     ${s.type === 'moves' && H.moves ? `<p class="h-ans">${open && s.round < 3 ? 'Leading' : 'Move'}: ${esc(s.moves[movesLeft(s, H.moves).won - 1].en)}</p>` : ''}

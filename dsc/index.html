@@ -155,17 +155,25 @@ a { color: inherit; }
 .t-names .in { min-height: 0; }
 .t-names p.got { min-height: 0; margin-bottom: .6vh; color: var(--white); font-weight: 700; }
 
-.t-event { display: grid; grid-template-columns: 36vw 1fr; }
-.t-event .say { padding: 5vh 3.5vw 4vh; display: flex; flex-direction: column; justify-content: space-between; min-width: 0; }
-.t-event h1 { font-size: min(5.6vw, 11vh); }
-.t-event .low { display: grid; grid-template-columns: 1fr auto; gap: 3vw; align-items: end; }
-.t-event h2 { font-size: min(3.1vw, 5.8vh); color: var(--pink); }
-.t-event p { font-size: clamp(15px, 1.75vw, 34px); }
-.t-event .when { margin: 1vh 0; font-size: clamp(19px, 2.5vw, 48px); font-weight: 700; }
-.t-event .more { margin-top: 2.2vh; color: var(--lilac); }
-.t-event figure { margin: 0; padding: 1.4vh; background: var(--white); color: var(--ink); text-align: center; }
-.t-event figure img { width: min(17vw, 32vh); image-rendering: pixelated; }
-.t-event figcaption { padding-top: .8vh; font-weight: 700; font-size: clamp(13px, 1.35vw, 26px); }
+/* Rollertown keeps its own colors, from the event page */
+.t-event { --roll: #EC9B51; display: grid; grid-template-columns: 56vw 1fr; background: #263848 center / cover; }
+.t-event.full { display: block; }
+.t-event .pic { background: none; }
+.t-event.full .pic { height: 100%; }
+.t-event .pic img { object-fit: contain; }
+.t-event .pic.bare { color: var(--roll); }
+.t-event .say { padding: 4.5vh 3vw 4vh 1vw; display: flex; flex-direction: column; justify-content: space-between; min-width: 0; text-shadow: 0 .2vh .8vh rgba(20, 30, 40, .55); }
+.t-event h1 { font-size: min(4.2vw, 7.4vh); }
+.t-event h2 { font-size: min(2.7vw, 5.2vh); color: var(--roll); }
+.t-event p { font-size: clamp(14px, 1.55vw, 31px); }
+.t-event .when { margin: .8vh 0; font-size: clamp(18px, 2.3vw, 44px); font-weight: 700; }
+.t-event .low { display: grid; gap: 2.4vh; }
+.t-event .more { margin-top: 1.6vh; }
+.t-event figure { margin: 0; padding: 1.2vh; justify-self: start; display: flex; align-items: center; gap: 1.4vw; background: var(--white); color: var(--ink); text-shadow: none; }
+.t-event figure img { width: min(11vw, 20vh); image-rendering: pixelated; }
+.t-event figcaption { padding-right: 1vw; font-family: var(--big); font-size: clamp(14px, 1.7vw, 34px); max-width: 8em; }
+.join.blue { background: #1A2733; color: #D5DEE4; }
+.join.blue b { color: #EC9B51; }
 
 .t-table { padding: 5vh 4vw; display: flex; flex-direction: column; justify-content: center; gap: 3.5vh; }
 .t-table table { width: 100%; border-collapse: collapse; }

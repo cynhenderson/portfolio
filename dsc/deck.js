@@ -37,7 +37,9 @@ const ROLLERTOWN = {
   link: SITE + '/rollertown',
   date: 'Saturday, April 24, 2027',
   where: 'Rollertown Beerworks, 6450 Main St, Frisco',
-  extra: 'Friday the 23rd is free to get in.'
+  extra: 'Friday the 23rd is free to get in.',
+  art: CDN + '02dd53a9-9135-4d0c-8c03-64ca7d3a820c/Website+Page+Header+Test.png?format=2500w',
+  back: CDN + '3d75391d-fdd5-4b9b-aa3f-012f0f23e7c3/Background.jpg?format=2500w'
 };
 
 const yt = id => ['https://i.ytimg.com/vi/' + id + '/maxresdefault.jpg', 'https://i.ytimg.com/vi/' + id + '/hqdefault.jpg'];
@@ -422,11 +424,11 @@ const DECK = [
   {
     type: 'slide', layout: 'event', label: 'Rollertown',
     title: 'Want to see 315 more of those?',
-    img: ['img/rollertown.jpg'], glyph: '東西', credit: 'Photo: Scott Fischer',
+    img: [ROLLERTOWN.art, 'img/rollertown_art.png', 'img/rollertown.jpg'], glyph: '東西',
     name: 'Rollertown Showdown',
     body: ['East vs. West, with wrestlers from all over the world. The pros take 15 days to fight 15 matches. Here they do all 15 in one day.'],
     src: 'https://www.dallassumoclub.org/rollertown',
-    notes: 'Go right into this while they’re still cheering for the fight. That’s 315 matches in one afternoon. Grand Sumo Breakdown called it “the best party disguised as a sumo tournament.” There’s food, a former pro teaching a class, and last year there was sumo karaoke. Ask who’s coming, then go to the last slide.'
+    notes: 'Go right into this while they’re still cheering for the fight. The art fills the screen first, then hit the button for the date and QR code. That’s 315 matches in one afternoon. Grand Sumo Breakdown called it “the best party disguised as a sumo tournament.” There’s food, a former pro teaching a class, and last year there was sumo karaoke. Ask who’s coming, then go to the last slide.'
   },
   {
     type: 'cta', label: 'Come train, Q&A',
