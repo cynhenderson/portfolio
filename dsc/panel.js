@@ -25,8 +25,20 @@ const load = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { 
 const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 const uuid = () => crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => { const r = Math.random() * 16 | 0; return (c === 'x' ? r : (r & 3 | 8)).toString(16); });
 const isQ = s => s.type === 'tot' || s.type === 'rof';
-const hasPick = s => isQ(s) || s.type === 'match' || s.type === 'moves' || !!s.twist;
+const hasPick = s => isQ(s) || s.type === 'match' || (s.type === 'moves' && s.round < 3) || !!s.twist;
 const stepAt = st => STEPS[st.step] || STEPS[0];
+// The three live moves. Each round works out what's left from the votes in the rounds before it.
+const MOVE_STEPS = STEPS.map((s, i) => i).filter(i => STEPS[i].type === 'moves');
+function movesLeft(s, rows) {
+  let left = s.moves.map((_, i) => i + 1);
+  const pick = at => {
+    const n = left.map(c => rows.filter(x => x.step === at && x.choice === c).length);
+    return left[n.indexOf(Math.max(...n))];
+  };
+  MOVE_STEPS.filter(i => STEPS[i].round < s.round).forEach(i => { const w = pick(i); left = left.filter(c => c !== w); });
+  return { left, won: pick(MOVE_STEPS.find(i => STEPS[i].round === s.round)) };
+}
+const moveRows = () => allRows(() => sb.from('dsc_picks').select('step, player_id, choice').in('step', MOVE_STEPS).order('step').order('player_id'));
 const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
 
 // only touch the page when something changed, otherwise videos restart
@@ -128,7 +140,7 @@ async function startPlayer() {
 }
 
 function movePlayer(st) {
-  if (st.step !== P.state.step) { P.pick = null; P.failed = false; window.scrollTo(0, 0); }
+  if (st.step !== P.state.step) { P.rowsAt = -1; P.pick = null; P.failed = false; window.scrollTo(0, 0); }
   if (st.phase !== P.state.phase || st.step !== P.state.step) { P.taps = 0; P.owed = 0; }
   P.state = st;
   drawPlayer();
@@ -159,6 +171,9 @@ async function refreshPlayer() {
   const st = await sb.from('dsc_state').select('step, phase').eq('id', 1).maybeSingle();
   if (st.data) movePlayer(st.data);
   const s = stepAt(P.state), step = P.state.step;
+  if (s.type === 'moves' && s.round < 3 && P.rowsAt !== step) {
+    try { P.rows = await moveRows(); P.rowsAt = step; } catch { /* tries again on the timer */ }
+  }
   if (hasPick(s) && !P.sending) {
     const r = await sb.from('dsc_picks').select('choice').eq('step', step).eq('player_id', me.id).maybeSingle();
     if (!r.error && step === P.state.step && !P.sending) P.pick = r.data ? r.data.choice : null;
@@ -209,9 +224,10 @@ function drawPlayer() {
   } else if (s.type === 'stomp') {
     h = '<h2>Phone down, feet wide</h2><p>Leg up, stomp, yell “Yoisho!” Follow the screen. If you can’t stand, stomp from your seat.</p>';
   } else if (s.type === 'moves') {
-    h = open
-      ? `<p class="q">${esc(s.title)}</p>${s.moves.map((m, i) => btn(i + 1, i % 2 ? 'white two' : 'pink two', `<span>${esc(m.en)}<small>${esc(m.jp)}</small></span>`)).join('')}<p class="note">${said}</p>`
-      : '<h2>Look up</h2><p>They’re about to do it.</p>';
+    if (s.round === 3) h = '<h2>Look up</h2><p>You don’t want to miss this one.</p>';
+    else if (!open) h = '<h2>Look up</h2><p>They’re about to do it.</p>';
+    else if (P.rowsAt !== P.state.step) h = '<p>One second.</p>';
+    else h = `<p class="q">${esc(s.title)}</p>${movesLeft(s, P.rows).left.map((c, i) => btn(c, i % 2 ? 'white two' : 'pink two', `<span>${esc(s.moves[c - 1].en)}<small>${esc(s.moves[c - 1].jp)}</small></span>`)).join('')}<p class="note">${said}</p>`;
   } else if (s.type === 'match' && open) {
     h = `<p class="q">Pick your wrestler. When it starts, tap as fast as you can.</p>${btn(1, 'pink tall', esc(s.a))}${btn(2, 'white tall', esc(s.b))}<p class="note">${P.failed ? said : P.pick ? 'Get your thumbs ready.' : ''}</p>`;
   } else if (s.type === 'match' && P.state.phase === 'live') {
@@ -299,6 +315,8 @@ function bootTv() {
   $('tv-start').onclick = () => { wake(); $('tv-start').hidden = true; const f = document.documentElement.requestFullscreen; if (f) f.call(document.documentElement).catch(() => {}); };
   window.addEventListener('keydown', e => {
     const k = e.key.toLowerCase();
+    const at = stepAt(V.state);
+    if (IS_LOCAL && at.type === 'moves' && /^[123]$/.test(k)) (V.cheer = V.cheer || {})[at.round] = +k;
     if (V.state.phase === 'live' && (k === 'a' || k === 'l')) M.keys[k === 'a' ? 0 : 1]++;
   });
   onKeys(async move => {
@@ -310,6 +328,7 @@ function bootTv() {
     const pass = load('dsc_host_pass');
     if (pass) await sb.rpc('dsc_host_set', { pass, p_step: to.step, p_phase: to.phase });
   });
+  if (!IS_LOCAL) $('tv-join').innerHTML = `Join in at <b>${esc(SHORT_URL)}</b>`;
   drawTv();
   preload((n, all) => { $('tv-start').innerHTML = n < all ? `<span>Loading pictures, ${n} of ${all}</span>` : `<span>Ready. Click to go full screen<br><small>Deck ${CODE}</small></span>`; });
   if (STEPS.some(s => s.type === 'clip' && !s.still)) ytReady(() => {});
@@ -317,7 +336,7 @@ function bootTv() {
   refreshTv();
   const again = soon(refreshTv, 300);
   sb.channel('dsc-tv')
-    .on('postgres_changes', { event: '*', schema: 'public', table: 'dsc_state' }, m => { if (m.new && m.new.phase) { V.state = m.new; drawTv(); } again(); })
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'dsc_state' }, m => { if (m.new && m.new.phase) { V.state = m.new; if (stepAt(V.state).type === 'moves') { refreshTv(); return; } drawTv(); } again(); })
     .on('postgres_changes', { event: '*', schema: 'public', table: 'dsc_players' }, again)
     .on('postgres_changes', { event: '*', schema: 'public', table: 'dsc_picks' }, again)
     .subscribe();
@@ -330,6 +349,7 @@ async function refreshTv() {
     if (st.data) V.state = st.data;
     const s = stepAt(V.state), step = V.state.step;
     V.players = await allRows(() => sb.from('dsc_players').select('id, name').order('created_at').order('id'));
+    if (s.type === 'moves') { V.moves = await moveRows(); V.counted = V.state.phase === 'open' ? -1 : step; }
     if (hasPick(s)) V.picks = await allRows(() => sb.from('dsc_picks').select('step, player_id, choice').eq('step', step).order('player_id'));
     if (s.type === 'podium') V.picks = await allRows(() => sb.from('dsc_picks').select('step, player_id, choice, updated_at').in('step', ROF).order('step').order('player_id'));
   } catch { /* keep showing what we have, the timer tries again */ }
@@ -426,11 +446,22 @@ function standings() {
   }).filter(p => p.wins).sort((a, b) => b.wins - a.wins || a.time - b.time);
 }
 
+// Wi-Fi backup: no votes, so the host presses 1, 2 or 3 for whichever got the loudest cheer
+function localMoves(s) {
+  let left = s.moves.map((_, i) => i + 1), won = left[0];
+  for (let n = 1; n <= s.round; n++) {
+    if (n > 1) left = left.filter(c => c !== won);
+    won = left[Math.min((V.cheer || {})[n] || 1, left.length) - 1];
+  }
+  return { left, won };
+}
+
 function drawTv() {
   const s = stepAt(V.state), open = V.state.phase === 'open';
   const picks = V.picks.filter(p => p.step === V.state.step);
   const one = picks.filter(p => p.choice === 1).length, two = picks.length - one;
   const voted = IS_LOCAL ? '' : `${picks.length} of ${V.players.length} in`;
+  $('tv-join').hidden = IS_LOCAL || s.type === 'lobby';
   $('tv-ticker').hidden = s.type !== 'lobby' && s.type !== 'cta';
   let h = '';
 
@@ -444,18 +475,21 @@ function drawTv() {
       ? `<div class="t-stomp"><div class="say"><h1>${esc(s.title)}</h1><p>${esc(s.line)}</p></div>${SHIKO}</div>`
       : `<div class="t-stomp go"><div class="say"><h1 id="st-word">Ready</h1><p class="rep" id="st-rep"></p></div>${SHIKO}</div>`;
   } else if (s.type === 'moves') {
-    const count = s.moves.map((m, i) => picks.filter(p => p.choice === i + 1).length);
-    const top = count.indexOf(Math.max(...count)), m = s.moves[top];
-    h = open || IS_LOCAL
-      ? `<div class="t-moves"><div class="top"><h2>${esc(s.title)}</h2><p>${IS_LOCAL ? 'Loudest one wins' : voted}</p></div><div class="row">${s.moves.map(x => `<article>${pic(x)}<h3>${esc(x.en)}</h3><p>${esc(x.jp)}</p></article>`).join('')}</div><small>${esc(s.credit)}</small></div>`
-      : `<div class="t-moves won">${pic({ ...m, credit: s.credit })}<div class="say"><h1>${esc(m.en)}!</h1><h2>${esc(m.jp)}</h2><ul>${s.moves.map((x, i) => i === top ? '' : `<li>${esc(x.en)}, ${picks.length ? Math.round(count[i] / picks.length * 100) : 0}%</li>`).join('')}</ul></div></div>`;
+    // wait for the final count, so the winner can't flip after it's on screen
+    if (!open && sb && V.counted !== V.state.step) return;
+    const { left, won } = IS_LOCAL ? localMoves(s) : movesLeft(s, V.moves || []);
+    const m = s.moves[won - 1], got = c => picks.filter(x => x.choice === c).length;
+    const list = left.filter(c => c !== won).map(c => `<li>${esc(s.moves[c - 1].en)}, ${Math.round(got(c) / picks.length * 100)}%</li>`).join('');
+    if (open && s.round === 3) h = `<div class="t-last"><h1>${esc(s.title)}</h1></div>`;
+    else if (open) h = `<div class="t-moves" style="--n:${left.length}"><div class="top"><h2>${esc(s.title)}</h2><p>${IS_LOCAL ? 'Loudest one wins' : voted}</p></div><div class="row">${left.map(c => `<article>${pic(s.moves[c - 1])}<h3>${esc(s.moves[c - 1].en)}</h3><p>${esc(s.moves[c - 1].jp)}</p></article>`).join('')}</div><small>${esc(MOVE_CREDIT)}</small></div>`;
+    else h = `<div class="t-moves won">${pic({ ...m, credit: MOVE_CREDIT })}<div class="say"><h1>${esc(m.en)}!</h1><h2>${esc(m.jp)}</h2>${s.round < 3 && picks.length ? `<ul>${list}</ul>` : ''}</div></div>`;
   } else if (s.type === 'match') {
     const who = `<div class="names"><h2>${esc(s.a)}</h2><h2>${esc(s.b)}</h2></div>`;
     h = open
       ? `<div class="t-match"><div class="top"><h1>${esc(s.title)}</h1></div>${RING}${who}<div class="nums"><p>${IS_LOCAL ? '' : one + ' in'}</p><p>${IS_LOCAL ? '' : two + ' in'}</p></div></div>`
       : `<div class="t-match live"><div class="top"><h1 id="m-word">Push!</h1><p id="m-sub"></p></div>${RING}${who}</div>`;
   } else if (s.type === 'lobby') {
-    h = `<div class="t-lobby"><div class="l"><h1>Sumo in anime and real life</h1>
+    h = `<div class="t-lobby"><div class="l"><h1>Sumo in anime and manga</h1><p class="sub">and a little real life</p>
       ${IS_LOCAL ? '' : `<p class="count">${V.players.length ? plural(V.players.length, 'person').replace('persons', 'people') + ' in so far' : 'Scan the code to get your name up here'}</p>`}
       <div class="flags">${V.players.slice(-40).reverse().map(p => `<span class="flag">${esc(p.name)}</span>`).join('')}</div></div>
       <div class="r">${IS_LOCAL ? '<h2>Starting soon</h2>' : `${V.join ? `<img src="${V.join}" alt="QR code to join">` : ''}<h2>Scan to play along</h2><p>${esc(SHORT_URL)}</p>`}</div></div>`;
@@ -601,7 +635,7 @@ function enter(s) {
   if (s.type === 'intro' && now === 'open') clappers();
   if (s.type === 'intro' && now === 'revealed') { drum(); shake(); }
   if (s.type === 'stomp' && now === 'revealed') stomp(s, key);
-  if (s.type === 'moves' && now === 'revealed' && !IS_LOCAL) { drum(); shake(); }
+  if (s.type === 'moves' && now === 'revealed') { drum(); shake(); }
   if (s.type === 'match' && now === 'live') fight(s, key);
   if (s.type === 'match' && now === 'revealed') settle(s, key);
 }
@@ -746,6 +780,7 @@ async function refreshHost() {
     H.players = await allRows(() => sb.from('dsc_players').select('id, name').order('created_at').order('id'));
     const c = await sb.from('dsc_picks').select('step', { count: 'exact', head: true }).eq('step', H.state.step);
     H.votes = c.count || 0;
+    if (stepAt(H.state).type === 'moves') H.moves = await moveRows();
   } catch { /* timer retries */ }
   drawHost();
 }
@@ -786,9 +821,10 @@ async function resetAll() {
 
 function drawHost() {
   const s = stepAt(H.state), to = next(H.state), open = H.state.phase === 'open';
-  const label = !to ? '' : to.step === H.state.step ? (s.type === 'moves' ? 'Show the winner' : s.twist ? 'Tell them' : s.type === 'intro' ? 'Bring out ' + s.name : s.type === 'stomp' ? 'Start stomping' : s.type === 'match' ? (open ? 'Start the match' : 'End it now') : s.still ? 'Next picture' : s.type === 'clip' ? 'Play the clip' : s.type === 'tot' ? 'Show the split' : 'Show the answer') : 'Next: ' + STEPS[to.step].label;
+  const label = !to ? '' : to.step === H.state.step ? (s.type === 'moves' ? (s.round === 3 ? 'Show the last move' : 'Show the winner') : s.twist ? 'Tell them' : s.type === 'intro' ? 'Bring out ' + s.name : s.type === 'stomp' ? 'Start stomping' : s.type === 'match' ? (open ? 'Start the match' : 'End it now') : s.still ? 'Next picture' : s.type === 'clip' ? 'Play the clip' : s.type === 'tot' ? 'Show the split' : 'Show the answer') : 'Next: ' + STEPS[to.step].label;
   put($('h-now'), `<div class="h-top"><span>${H.state.step + 1} of ${STEPS.length}, deck ${CODE}</span><span>${plural(H.players.length, 'player')}${hasPick(s) ? ', ' + plural(H.votes, s.type === 'match' ? 'picked' : 'vote').replace('pickeds', 'picked') : ''}</span></div>
     <h2>${esc(s.label)}</h2>
+    ${s.type === 'moves' && H.moves ? `<p class="h-ans">${open && s.round < 3 ? 'Leading' : 'Move'}: ${esc(s.moves[movesLeft(s, H.moves).won - 1].en)}</p>` : ''}
     ${s.type === 'rof' ? `<p class="h-ans">Answer: ${s.answer === 1 ? 'real' : 'fake'}</p>` : ''}
     <p>${esc(s.notes)}</p>
     ${s.src ? `<p style="margin-top:8px"><a href="${esc(s.src)}" target="_blank" rel="noopener">Where this comes from</a></p>` : ''}

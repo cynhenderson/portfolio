@@ -44,6 +44,15 @@ const WATCH = [
   ['Record of Ragnarok', 'Season 2, starting at episode 7. Raiden vs. Shiva.']
 ];
 
+// Corey and Oscar do all three of these during the panel. The crowd picks the first,
+// then picks from the two that are left, and the last one is the finale.
+const MOVES = [
+  { img: ['img/move_kake.jpg'], en: 'Hook and throw', jp: 'Kake-nage' },
+  { img: ['img/move_kaina.jpg'], en: 'Twist him down', jp: 'Kaina-hineri' },
+  { img: ['img/move_tsuri.jpg'], en: 'Lift him out', jp: 'Tsuri-dashi' }
+];
+const MOVE_CREDIT = 'Drawings: zuragbaatar.com';
+
 const DECK = [
   {
     type: 'lobby', label: 'Lobby',
@@ -158,6 +167,11 @@ const DECK = [
     img: ['img/club_throw.jpg'], credit: 'Photo: Scott Fischer',
     src: 'https://www.sumo.or.jp/pdf/en/sumo_introduction.pdf',
     notes: 'Good place to say what class you compete in.'
+  },
+  {
+    type: 'moves', round: 1, label: 'Live move 1', moves: MOVES,
+    title: 'Which move do you want to see first?',
+    notes: 'Lead in: “You’ve seen it in anime. Want to see it for real?” There are 82 official ways to win in pro sumo, and Corey and Oscar are ready with three. When the winner comes up, they do it slowly once so people can follow, then at full speed. Mats for this. They sit back down after, because they’ll be back.'
   },
 
   // Gods and legends
@@ -289,6 +303,11 @@ const DECK = [
     notes: 'From the season 4 trailer. His name is Miyo. He’s an old sorcerer who mostly just wants to wrestle, and that’s Maki across from him. Second picture: the four bales that stick out are called tokudawara. When sumo was outdoors, that’s where they let the rainwater out. If you’re about to get pushed out, they give you a few extra inches. Airs in Japan October 2027.'
   },
   {
+    type: 'moves', round: 2, label: 'Live move 2', moves: MOVES,
+    title: 'Two moves left. Which one’s next?',
+    notes: 'Lead in: “They drew a real ring. Let’s use ours.” Bring Corey and Oscar back up. Same as before, slowly once and then full speed. Tell people the last one is coming at the end, and don’t say which it is.'
+  },
+  {
     type: 'rof', label: 'Q8: anime in the ring',
     statement: 'No yokozuna has ever walked into the ring wearing anime characters.',
     answer: 2, img: ['img/kisenosato_raoh.jpg'], credit: 'Coamix, NHK',
@@ -384,19 +403,13 @@ const DECK = [
   },
   {
     type: 'match', label: 'Phone match',
-    title: 'Pick a side', a: 'Corey', b: 'Oscar', end: 'Now pick how the real one ends',
-    notes: 'Give everyone a few seconds to pick a side, then count down from three and start it. They tap as fast as they can. Sides are averaged, so a bigger side doesn’t win automatically. If the Wi-Fi is bad, push for them with the A key (Corey) and the L key (Oscar) on the projector laptop. When it ends, bring Corey and Oscar up for the next one.'
+    title: 'Pick a side', a: 'Corey', b: 'Oscar', end: 'Now let’s see the real one',
+    notes: 'Give everyone a few seconds to pick a side, then count down from three and start it. They tap as fast as they can. Sides are averaged, so a bigger side doesn’t win automatically. If the Wi-Fi is bad, push for them with the A key (Corey) and the L key (Oscar) on the projector laptop. When it ends, bring Corey and Oscar up for the finale.'
   },
   {
-    type: 'moves', label: 'Crowd picks the move',
-    title: 'How should this one end?',
-    moves: [
-      { img: ['img/move_kake.jpg'], en: 'Hook and throw', jp: 'Kake-nage' },
-      { img: ['img/move_kaina.jpg'], en: 'Twist him down', jp: 'Kaina-hineri' },
-      { img: ['img/move_tsuri.jpg'], en: 'Lift him out', jp: 'Tsuri-dashi' }
-    ],
-    credit: 'Drawings: zuragbaatar.com',
-    notes: 'Corey and Oscar are up front, ready to go. There are 82 official ways to win in pro sumo, and these are three of them. When the winner comes up, they do it slowly once, then at full speed. Mats for this one. Hit Back to vote again if the crowd wants another.'
+    type: 'moves', round: 3, label: 'Live move 3: the finale', moves: MOVES,
+    title: 'There’s one move left',
+    notes: 'No vote this time, it’s whichever one they haven’t seen. Corey and Oscar face off for real: salt, stare, the works. Hit the button to show the move, then they go full speed. This is the big finish, so let people cheer before you move on.'
   },
   {
     type: 'cta', label: 'Come train, Q&A',
