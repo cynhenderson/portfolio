@@ -331,7 +331,7 @@ const DECK = [
     words: [['Zabuton', 'the seat cushion'], ['Tsuna', 'the rope']],
     who: 'rob',
     talk: ['“The wrestlers move up and down in rank after every tournament, six times a year.”', '“So what about the guy at the top?”', '“If you just got here, you can still play. The site’s at the bottom of the screen.”'],
-    then: ['“It’s the one rank they can’t take away.”', '“But if you can’t win anymore, you’re expected to quit.”', 'That’s the rope in the picture. Only a yokozuna wears one.'],
+    then: ['“It’s the one rank they can’t take away.”', '“But if you can’t win anymore, you’re expected to quit.”', '“See the rope in the picture? Only a yokozuna gets to wear one. The word yokozuna means ‘horizontal rope.’”', '“The zigzag paper is supposed to be lightning. You’ve probably seen it hanging on shrines in anime.”', '“The other guys in his stable make the rope for him by hand.”'],
     notes: 'The picture is the yokozuna rope.'
   },
   {
@@ -353,13 +353,13 @@ const DECK = [
   {
     type: 'rof', label: 'Q6: who eats first',
     statement: 'The new guys eat first so they can put on weight faster.',
-    answer: 2, img: ['img/stable.jpg'], at: '100% 50%',
+    answer: 2, img: ['img/stable.jpg'], at: '100% 50%', top: 'img/stable_board.jpg',
     fact: 'Highest rank eats first and bathes first. The new guys cook it, serve it, wait, and get what’s left.',
     phone: 'It gets worse. The bottom two divisions wear a thin cotton robe and wooden sandals outside, even in winter. No coat.',
     words: [['Yukata', 'the cotton robe'], ['Geta', 'the wooden sandals']],
     who: 'rob',
     talk: ['“The new guys have been up since 5. They must be starving.”', 'Read it out loud.'],
-    then: ['Read the answer off the screen.'],
+    then: ['“That board’s on the wall of a real stable. It lists everybody by rank, and the highest is on the right.”', '“First is the coach. Right after him, in the pink box, is Aonishiki. He’s the guy on the right in the photo. Remember him.”', '“The next four ranks are empty. When this was taken, he was the only one on there with a salary.”'],
     notes: 'Rick and Bubba are up next.'
   },
   {
