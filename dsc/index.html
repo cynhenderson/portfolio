@@ -85,6 +85,8 @@ a { color: inherit; }
 .watch { list-style: none; margin: 10px 0 0; padding: 0; }
 .watch li { padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,.16); font-size: 16px; line-height: 1.45; }
 .watch b { display: block; color: var(--pink); font-size: 17px; }
+.p-main .made { margin-top: 36px; font-size: 16px; }
+.made a { color: var(--pink); }
 .p-main h3 { font-size: 20px; margin-top: 36px; }
 
 /* projector */
@@ -333,7 +335,7 @@ a { color: inherit; }
 .t-last { display: grid; place-items: center; text-align: center; background: #0B080E; }
 .t-last h1 { font-size: min(9.6vw, 18vh); max-width: 9em; }
 .t-moves article { display: flex; flex-direction: column; min-height: 0; }
-.t-moves .pic { flex: 1; min-height: 0; background: var(--white); }
+.t-moves .pic { flex: 1; min-height: 0; background: var(--deep); }
 .t-moves .pic img { object-fit: contain; }
 .t-moves h3 { font-size: clamp(17px, 2.2vw, 44px); margin-top: 1.8vh; }
 .t-moves article p { color: var(--lilac); font-size: clamp(16px, 1.7vw, 32px); }
@@ -394,6 +396,8 @@ a { color: inherit; }
 
 .t-cta .l { justify-content: center; gap: 2.4vh; }
 .t-cta .l img { height: 11vh; align-self: flex-start; }
+.t-cta .made { font-size: clamp(16px, 1.95vw, 37px); font-weight: 700; padding-top: 2vh; border-top: 3px solid var(--mauve); }
+.t-cta .made b { color: var(--pink); }
 .start small { display: block; margin-top: 2vh; font-family: var(--txt); font-weight: 500; font-size: .5em; color: var(--lilac); }
 .start { position: fixed; inset: 0; z-index: 5; border: 0; background: var(--plum); font-family: var(--big); font-size: clamp(24px, 3vw, 56px); }
 
@@ -417,6 +421,27 @@ a { color: inherit; }
 .h-list em { margin-left: auto; font-style: normal; opacity: .7; }
 .h-who { display: flex; flex-wrap: wrap; gap: 8px; max-height: 260px; overflow: auto; }
 .h-who button { padding: 9px 12px; border: 0; background: var(--deep); }
+/* Rob and Oscar */
+#view-talk.on { display: block; max-width: 680px; margin: 0 auto; padding: calc(16px + env(safe-area-inset-top, 0px)) 18px 70px; }
+#view-talk h1 { font-size: 20px; margin-bottom: 12px; }
+#view-talk h2 { font-size: 27px; line-height: 1.15; margin: 4px 0 12px; }
+#view-talk h3 { font-size: 18px; margin: 18px 0 8px; }
+#view-talk p { line-height: 1.5; }
+#t-now { padding: 14px 18px 22px; margin: 0 -18px 30px; background: var(--deep); }
+#t-now.mine { border-top: 8px solid var(--pink); }
+.t-top { display: flex; justify-content: space-between; gap: 12px; font-weight: 700; color: var(--pink); }
+.t-top.off, .t-top span + span { color: var(--lilac); }
+.say { margin: 0; padding: 0 0 0 1.1em; font-size: 20px; line-height: 1.4; }
+.say li { margin-bottom: 11px; }
+.say li::marker { color: var(--pink); }
+.later { margin-top: 20px; padding-top: 2px; border-top: 2px solid var(--mauve); }
+.later .say, #t-all .say { font-size: 17px; color: var(--lilac); }
+.aside { margin-top: 14px; font-size: 16px; color: var(--lilac); }
+#t-all { margin-top: 14px; }
+#t-all details { border-bottom: 1px solid rgba(255,255,255,.16); padding: 0 0 4px; }
+#t-all summary { padding: 13px 0; cursor: pointer; font-weight: 700; }
+#t-all summary i { display: inline-block; width: 2em; font-style: normal; color: var(--pink); }
+#t-all summary em { margin-left: 10px; font-style: normal; font-weight: 500; color: var(--lilac); }
 .h-err { color: var(--pink); font-weight: 700; min-height: 1.4em; }
 
 @media (prefers-reduced-motion: reduce) { .ticker div, .shown .side, .shake, .t-intro *, .poster *, .ring *, .hit, .fill::before { animation: none !important; } .t-intro .flash { display: none; } }
@@ -450,6 +475,14 @@ a { color: inherit; }
   <main id="tv-stage"></main>
   <div class="join" id="tv-join" hidden></div>
   <button class="start" id="tv-start" type="button">Click to go full screen</button>
+</div>
+
+<div id="view-talk" class="view">
+  <h1 id="t-name"></h1>
+  <section id="t-now"></section>
+  <h3>All your parts</h3>
+  <p>Tap one to read ahead or practice.</p>
+  <div id="t-all"></div>
 </div>
 
 <div id="view-host" class="view">

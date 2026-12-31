@@ -4,6 +4,9 @@ const SUPABASE_KEY = 'sb_publishable_rd536yZBzcnnatxXhJYt5w_8Vf0IuWQ';
 const params = new URLSearchParams(location.search);
 const IS_HOST = params.has('host');
 const IS_TV = params.has('tv');
+// ?rob and ?oscar. Phones like to capitalize the first letter, so any case works.
+const TALKER = ['rob', 'oscar'].find(n => [...params.keys()].some(k => k.toLowerCase() === n)) || '';
+const NAMES = { rob: 'Rob', oscar: 'Oscar', both: 'Rob and Oscar' };
 const IS_LOCAL = params.has('local');
 // without a connection there are no scores, so the podium goes too
 const STEPS = DECK.filter(s => !s.skip && !(IS_LOCAL && s.type === 'podium'));
@@ -261,7 +264,7 @@ function drawPlayer() {
     const w = res.filter(x => x === 'w').length, r = rankFor(w, ROF.length);
     h = `<h2>${w}-${ROF.length - w}</h2><div class="dots">${res.map(x => `<i class="${x}"></i>`).join('')}</div><p>White is a win, black is a loss. A dotted one means you sat out, and that counts as a loss too.</p><h3>${r[0]}</h3><p>${r[1]}</p>${watchList()}`;
   } else {
-    h = `<h2>Come train with us</h2><p>${esc(PRACTICE.when)}<br>${esc(PRACTICE.where)}</p><p style="margin-top:14px">${esc(PRACTICE.who)} ${esc(PRACTICE.cost)}</p><a class="btn pink" style="margin-top:22px" href="${TRAINING_URL}" target="_blank" rel="noopener">How to join</a><a class="btn line" href="${ROLLERTOWN.link}" target="_blank" rel="noopener">Rollertown, April 24</a>${watchList()}`;
+    h = `<h2>Come train with us</h2><p>${esc(PRACTICE.when)}<br>${esc(PRACTICE.where)}</p><p style="margin-top:14px">${esc(PRACTICE.who)} ${esc(PRACTICE.cost)}</p><a class="btn pink" style="margin-top:22px" href="${TRAINING_URL}" target="_blank" rel="noopener">How to join</a><a class="btn line" href="${ROLLERTOWN.link}" target="_blank" rel="noopener">Rollertown, April 24</a>${watchList()}<p class="made">${esc(CREDIT.text)}<br><a href="${CREDIT.link}" target="_blank" rel="noopener">${esc(CREDIT.site)}</a></p>`;
   }
   put($('p-stage'), h);
 }
@@ -502,7 +505,7 @@ function drawTv() {
       <div class="r">${IS_LOCAL ? '<h2>Starting soon</h2>' : `${V.join ? `<img src="${V.join}" alt="QR code to join">` : ''}<h2>Scan to play along</h2><p>${esc(SHORT_URL)}</p>`}</div></div>`;
   } else if (s.type === 'cta') {
     h = `<div class="t-lobby t-cta"><div class="l"><img src="${CLUB.wordmark}" alt="Dallas Sumo Club" onerror="this.remove()"><h1>Come train with us</h1>
-      <p>${esc(PRACTICE.when)}<br>${esc(PRACTICE.where)}</p><p>${esc(PRACTICE.who)}</p><p>${esc(PRACTICE.cost)}</p><p>@dallassumoclub</p></div>
+      <p>${esc(PRACTICE.when)}<br>${esc(PRACTICE.where)}</p><p>${esc(PRACTICE.who)}</p><p>${esc(PRACTICE.cost)}</p><p>@dallassumoclub</p><p class="made">${esc(CREDIT.text)}, <b>${esc(CREDIT.site)}</b></p></div>
       <div class="r">${V.train ? `<img src="${V.train}" alt="QR code for training info">` : ''}<h2>Try a practice</h2><p>dallassumoclub.org/training</p></div></div>`;
   } else if (s.type === 'clip') {
     h = open || s.still
@@ -776,7 +779,7 @@ async function login(pass) {
   }
   H.pass = pass; save(H_KEY, pass);
   $('h-login').hidden = true; $('h-app').hidden = false;
-  $('h-links').innerHTML = `<h3>Links</h3><p>Audience: ${esc(PLAYER_URL)}<br>Projector: <a href="?tv" target="_blank">${esc(PLAYER_URL)}?tv</a><br>If the Wi-Fi dies: open index.html?tv&amp;local from the folder on your laptop</p>`;
+  $('h-links').innerHTML = `<h3>Links</h3><p>Audience: ${esc(PLAYER_URL)}<br>Projector: <a href="?tv" target="_blank">${esc(PLAYER_URL)}?tv</a><br>Rob: ${esc(PLAYER_URL)}?rob<br>Oscar: ${esc(PLAYER_URL)}?oscar<br>If the Wi-Fi dies: open index.html?tv&amp;local from the folder on your laptop</p>`;
   onKeys(move => go(move(H.state)));
   refreshHost();
   const again = soon(refreshHost, 400);
@@ -841,6 +844,7 @@ function drawHost() {
     <h2>${esc(s.label)}</h2>
     ${s.type === 'moves' && H.moves ? `<p class="h-ans">${open && s.round < 3 ? 'Leading' : 'Move'}: ${esc(s.moves[movesLeft(s, H.moves).won - 1].en)}</p>${!open || s.round === 3 ? `<p style="margin-bottom:12px"><b>Say this:</b> ${esc(s.moves[movesLeft(s, H.moves).won - 1].say)}</p>` : ''}` : ''}
     ${s.type === 'rof' ? `<p class="h-ans">Answer: ${s.answer === 1 ? 'real' : 'fake'}</p>` : ''}
+    ${s.who ? `<p style="margin-bottom:12px"><b>${NAMES[s.who]} ${s.who === 'both' ? 'are' : 'is'} talking.</b></p>` : ''}
     <p>${esc(s.notes)}</p>
     ${s.phone ? `<p style="margin-top:8px"><b>On their phones${isQ(s) || s.twist ? ' after the answer' : ''}:</b> ${esc(s.phone)}</p>` : ''}
     ${s.src ? `<p style="margin-top:8px"><a href="${esc(s.src)}" target="_blank" rel="noopener">Where this comes from</a></p>` : ''}
@@ -850,6 +854,90 @@ function drawHost() {
   put($('h-who'), H.players.map(p => `<button type="button" data-id="${esc(p.id)}"${p.id === H.kick ? ' class="armed" style="background:#fff;color:#1A1421"' : ''}>${p.id === H.kick ? 'Remove ' : ''}${esc(p.name)}</button>`).join('') || '<p>Nobody yet.</p>');
 }
 
+/* ---------- Rob and Oscar ---------- */
+
+const T = { state: { step: 0, phase: 'open' } };
+const linesFor = v => !v ? [] : Array.isArray(v) ? v : v[TALKER] || [];
+const points = v => '<ul class="say">' + linesFor(v).map(x => `<li>${esc(x)}</li>`).join('') + '</ul>';
+const mine = s => s.who === TALKER || s.who === 'both';
+const clickWord = s => s.type === 'rof' || s.twist ? 'After the answer' : s.type === 'tot' ? 'After the votes' : s.type === 'match' ? 'Once it starts' : s.type === 'moves' ? 'Once the move’s picked' : s.type === 'clip' && !s.still ? 'Once it plays' : 'After the click';
+
+function bootTalk() {
+  $('view-talk').classList.add('on');
+  document.title = NAMES[TALKER] + '’s parts';
+  $('t-name').textContent = NAMES[TALKER];
+  $('t-all').innerHTML = STEPS.map((s, i) => !mine(s) && !s.jump ? '' : `<details><summary><i>${i + 1}</i>${esc(s.label)}${s.who === 'both' ? '<em>both</em>' : mine(s) ? '' : '<em>one line</em>'}</summary>${mine(s) ? part(s, true) : `<ul class="say"><li>${esc(s.jump)}</li></ul>`}</details>`).join('');
+  drawTalk();
+  if (!sb) return;
+  refreshTalk();
+  sb.channel('dsc-t')
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'dsc_state' }, m => { if (m.new && m.new.phase) moveTalk(m.new); refreshTalk(); })
+    .subscribe(st => { T.live = st === 'SUBSCRIBED'; });
+  setInterval(() => { if (!document.hidden) refreshTalk(); }, 4000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { refreshTalk(); stayOn(); } });
+  document.addEventListener('click', stayOn);
+  stayOn();
+}
+
+// keeps the screen from going dark while they talk
+async function stayOn() {
+  try { if (!T.lock || T.lock.released) T.lock = await navigator.wakeLock.request('screen'); } catch { /* not every phone can */ }
+}
+
+function moveTalk(st) {
+  if (st.step !== T.state.step) { window.scrollTo(0, 0); T.count = ''; }
+  T.state = st;
+  drawTalk();
+}
+
+async function refreshTalk() {
+  const st = await sb.from('dsc_state').select('step, phase').eq('id', 1).maybeSingle();
+  T.lost = !!st.error;
+  if (st.data) moveTalk(st.data);
+  const s = stepAt(T.state), step = T.state.step;
+  try {
+    if (s.type === 'moves') T.moves = await moveRows();
+    if (hasPick(s) && T.state.phase === 'open') {
+      const a = await sb.from('dsc_picks').select('step', { count: 'exact', head: true }).eq('step', step);
+      const b = await sb.from('dsc_players').select('id', { count: 'exact', head: true });
+      if (step === T.state.step) T.count = `${a.count || 0} of ${b.count || 0} have voted`;
+    }
+  } catch { /* the timer tries again */ }
+  drawTalk();
+}
+
+// everything about one part, for reading ahead
+function part(s, all) {
+  const each = all && s.type === 'moves' ? `<h3>${s.round === 1 ? 'Whichever move wins, say this' : 'What to say about each move'}</h3><ul class="say">${s.moves.map(m => `<li><b>${esc(m.en)}</b> (${esc(m.jp)}). ${esc(m.say)}</li>`).join('')}</ul>` : '';
+  return `${s.type === 'rof' ? `<p class="h-ans">Answer: ${s.answer === 1 ? 'real' : 'fake'}</p>` : ''}${points(s.talk)}${s.then ? `<h3>${clickWord(s)}</h3>${points(s.then)}` : ''}${each}`;
+}
+
+function drawTalk() {
+  const i = STEPS.indexOf(stepAt(T.state)), s = STEPS[i], open = T.state.phase === 'open';
+  const nextUp = STEPS.findIndex((x, n) => n > i && mine(x)), after = STEPS[i + 1];
+  let h = T.lost ? '<p class="h-err">Lost the connection. Trying again. Your parts are all listed below.</p>' : '';
+  if (mine(s)) {
+    let now = open || !s.then ? points(s.talk) : points(s.then);
+    if (s.type === 'moves' && (!open || s.round === 3) && T.moves) {
+      const m = s.moves[movesLeft(s, T.moves).won - 1];
+      now = `<ul class="say"><li><b>${esc(m.en)}</b> (${esc(m.jp)}). ${esc(m.say)}</li></ul>` + now;
+    }
+    h += `<div class="t-top"><span>${s.who === 'both' ? 'You’re both up' : 'You’re up'}</span><span>${esc(open ? T.count || '' : '')}</span></div><h2>${esc(s.label)}</h2>
+      ${s.type === 'rof' ? `<p class="h-ans">Answer: ${s.answer === 1 ? 'real' : 'fake'}</p>` : ''}${now}
+      ${open && s.then ? `<div class="later"><h3>${clickWord(s)}</h3>${points(s.then)}</div>` : ''}
+      ${s.phone ? `<p class="aside"><b>On their phones${isQ(s) || s.twist ? ' after the answer' : ''}:</b> ${esc(s.phone)}</p>` : ''}
+      ${after ? `<p class="aside"><b>Next:</b> ${esc(after.label)}, ${after.who === TALKER ? 'still you' : after.who === 'both' ? 'both of you' : NAMES[after.who]}</p>` : ''}`;
+  } else {
+    const n = nextUp - i, up = STEPS[nextUp];
+    h += `<div class="t-top off"><span>${NAMES[s.who] || 'Hang on'}’s talking</span></div><h2>${esc(s.label)}</h2>
+      ${s.jump ? `<p class="h-ans">You’ve got a line here</p><ul class="say"><li>${esc(s.jump)}</li></ul>` : ''}
+      ${up ? `<div class="later"><h3>${n === 1 ? 'You’re next' : `You’re up in ${n}`}: ${esc(up.label)}</h3>${part(up)}</div>` : ''}`;
+  }
+  $('t-now').classList.toggle('mine', mine(s));
+  put($('t-now'), h);
+}
+
 if (IS_HOST) bootHost();
+else if (TALKER) bootTalk();
 else if (IS_TV) bootTv();
 else bootPlayer();
