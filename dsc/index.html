@@ -155,6 +155,18 @@ a { color: inherit; }
 .t-names .in { min-height: 0; }
 .t-names p.got { min-height: 0; margin-bottom: .6vh; color: var(--white); font-weight: 700; }
 
+.t-event { display: grid; grid-template-columns: 36vw 1fr; }
+.t-event .say { padding: 5vh 3.5vw 4vh; display: flex; flex-direction: column; justify-content: space-between; min-width: 0; }
+.t-event h1 { font-size: min(5.6vw, 11vh); }
+.t-event .low { display: grid; grid-template-columns: 1fr auto; gap: 3vw; align-items: end; }
+.t-event h2 { font-size: min(3.1vw, 5.8vh); color: var(--pink); }
+.t-event p { font-size: clamp(15px, 1.75vw, 34px); }
+.t-event .when { margin: 1vh 0; font-size: clamp(19px, 2.5vw, 48px); font-weight: 700; }
+.t-event .more { margin-top: 2.2vh; color: var(--lilac); }
+.t-event figure { margin: 0; padding: 1.4vh; background: var(--white); color: var(--ink); text-align: center; }
+.t-event figure img { width: min(17vw, 32vh); image-rendering: pixelated; }
+.t-event figcaption { padding-top: .8vh; font-weight: 700; font-size: clamp(13px, 1.35vw, 26px); }
+
 .t-table { padding: 5vh 4vw; display: flex; flex-direction: column; justify-content: center; gap: 3.5vh; }
 .t-table table { width: 100%; border-collapse: collapse; }
 .t-table th, .t-table td { text-align: left; vertical-align: top; padding: 1.7vh 2vw 1.7vh 0; border-top: 2px solid var(--mauve); }

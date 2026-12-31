@@ -235,6 +235,8 @@ function drawPlayer() {
     h = `<button type="button" id="p-push" class="push ${P.pick === 1 ? 'pink' : 'white'}"><span>Push for ${esc(P.pick === 1 ? s.a : s.b)}</span><b id="p-count">0</b></button>`;
   } else if (s.type === 'match') {
     h = '<h2>Thumbs down</h2><p>Look up. The real one’s next.</p>';
+  } else if (s.layout === 'event') {
+    h = `<h2>${esc(s.name)}</h2><p>${esc(ROLLERTOWN.date)}<br>${esc(ROLLERTOWN.where)}</p><p style="margin-top:14px">${esc(ROLLERTOWN.extra)} ${esc(s.body[0])}</p><a class="btn pink" style="margin-top:22px" href="${ROLLERTOWN.link}" target="_blank" rel="noopener">Rollertown details</a>`;
   } else if (s.twist && open) {
     h = `<p class="q">${esc(s.title)}</p>${s.names.map((n, i) => btn(i + 1, i % 2 ? 'white' : 'pink', esc(n.who))).join('')}<p class="note">${said}</p>`;
   } else if (s.type === 'slide') {
@@ -256,7 +258,7 @@ function drawPlayer() {
     const w = res.filter(x => x === 'w').length, r = rankFor(w, ROF.length);
     h = `<h2>${w}-${ROF.length - w}</h2><div class="dots">${res.map(x => `<i class="${x}"></i>`).join('')}</div><p>White is a win, black is a loss. A dotted one means you sat out, and that counts as a loss too.</p><h3>${r[0]}</h3><p>${r[1]}</p>${watchList()}`;
   } else {
-    h = `<h2>Come train with us</h2><p>${esc(PRACTICE.when)}<br>${esc(PRACTICE.where)}</p><p style="margin-top:14px">${esc(PRACTICE.who)} ${esc(PRACTICE.cost)}</p><a class="btn pink" style="margin-top:22px" href="${TRAINING_URL}" target="_blank" rel="noopener">How to join</a>${watchList()}`;
+    h = `<h2>Come train with us</h2><p>${esc(PRACTICE.when)}<br>${esc(PRACTICE.where)}</p><p style="margin-top:14px">${esc(PRACTICE.who)} ${esc(PRACTICE.cost)}</p><a class="btn pink" style="margin-top:22px" href="${TRAINING_URL}" target="_blank" rel="noopener">How to join</a><a class="btn line" href="${ROLLERTOWN.link}" target="_blank" rel="noopener">Rollertown, April 24</a>${watchList()}`;
   }
   put($('p-stage'), h);
 }
@@ -518,6 +520,9 @@ function drawTv() {
     h = `<div class="t-pair"><h2>${esc(s.title)}</h2><div class="two">${s.pair.map(p => `<article>${pic(p)}<div><h3>${esc(p.name)}</h3><p>${esc(p.text)}</p></div></article>`).join('')}</div></div>`;
   } else if (s.layout === 'names') {
     h = `<div class="t-names${open ? '' : ' told'}"><h2>${esc(open ? s.title : s.twist)}</h2><div class="row">${s.names.map((n, i) => `<div><div class="kj" lang="ja" style="--n:${n.kj.length}">${n.kj}</div><h3>${esc(n.who)}</h3>${s.twist && !open && picks.length ? `<p class="got">${Math.round(picks.filter(p => p.choice === i + 1).length / picks.length * 100)}% said fake</p>` : ''}<p>${s.twist && open ? '' : esc(n.name)}</p></div>`).join('')}</div>${s.twist && open ? `<p class="in">${IS_LOCAL ? 'Hands up' : voted}</p>` : ''}</div>`;
+  } else if (s.layout === 'event') {
+    V.event = V.event || qr(ROLLERTOWN.link);
+    h = `<div class="t-event">${pic(s)}<div class="say"><h1>${esc(s.title)}</h1><div class="low"><div><h2>${esc(s.name)}</h2><p class="when">${esc(ROLLERTOWN.date)}</p><p>${esc(ROLLERTOWN.where)}<br>${esc(ROLLERTOWN.extra)}</p><p class="more">${esc(s.body[0])}</p></div>${V.event ? `<figure><img src="${V.event}" alt="QR code for Rollertown"><figcaption>Rollertown info</figcaption></figure>` : ''}</div></div></div>`;
   } else if (s.layout === 'table') {
     h = `<div class="t-table"><h2>${esc(s.title)}</h2><table><thead><tr>${s.cols.map(c => c ? `<th>${esc(c)}</th>` : '<td></td>').join('')}</tr></thead><tbody>${s.rows.map(r => `<tr><th>${esc(r[0])}</th><td>${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join('')}</tbody></table></div>`;
   } else if (s.layout === 'banzuke') {

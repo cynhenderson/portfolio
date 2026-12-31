@@ -32,6 +32,14 @@ const PRACTICE = {
   who: 'Any age, any size. There’s no minimum weight.'
 };
 
+// Check these with Corey. The Rollertown page has the days mixed up right now.
+const ROLLERTOWN = {
+  link: SITE + '/rollertown',
+  date: 'Saturday, April 24, 2027',
+  where: 'Rollertown Beerworks, 6450 Main St, Frisco',
+  extra: 'Friday the 23rd is free to get in.'
+};
+
 const yt = id => ['https://i.ytimg.com/vi/' + id + '/maxresdefault.jpg', 'https://i.ytimg.com/vi/' + id + '/hqdefault.jpg'];
 
 // Shows up on phones at the end.
@@ -45,7 +53,7 @@ const WATCH = [
 ];
 
 // Corey and Oscar do all three of these during the panel. The crowd picks the first,
-// then picks from the two that are left, and the last one is the finale.
+// then picks from the two that are left, and the last one plays by itself. The real fight comes later.
 const MOVES = [
   { img: ['img/move_kake.jpg'], en: 'Hook and throw', jp: 'Kake-nage' },
   { img: ['img/move_kaina.jpg'], en: 'Twist him down', jp: 'Kaina-hineri' },
@@ -178,7 +186,7 @@ const DECK = [
   {
     type: 'slide', layout: 'scene', label: 'Squid under the ring',
     title: 'There’s a dried squid buried under the ring',
-    img: ['img/club_bout.jpg', CLUB.bout], glyph: '神', credit: 'Photo: Scott Fischer',
+    img: ['img/club_ring.jpg', CLUB.bout], glyph: '神', credit: 'Dallas Sumo Club',
     body: [
       'The day before every pro tournament, the referees dress as Shinto priests and bury squid, salt, rice, kelp and chestnuts in the middle of it. It’s an offering to the gods.',
       'The salt they throw cleans the ring. The stomping scares off evil spirits.',
@@ -305,7 +313,7 @@ const DECK = [
   {
     type: 'moves', round: 2, label: 'Live move 2', moves: MOVES,
     title: 'Two moves left. Which one’s next?',
-    notes: 'Lead in: “They drew a real ring. Let’s use ours.” Bring Corey and Oscar back up. Same as before, slowly once and then full speed. Tell people the last one is coming at the end, and don’t say which it is.'
+    notes: 'Lead in: “They drew a real ring. Let’s use ours.” Bring Corey and Oscar back up. Same as before, slowly once and then full speed. Tell people the last one is coming later.'
   },
   {
     type: 'rof', label: 'Q8: anime in the ring',
@@ -377,8 +385,13 @@ const DECK = [
   {
     type: 'clip', label: 'Clip: our practice',
     title: 'This is us', line: PRACTICE.when, tall: true,
-    file: 'clips/club.mp4', yt: 'HMOuQ4-NqJw', start: 0, end: 45, img: ['img/club_arena.jpg', CLUB.bout], glyph: '稽古', credit: 'Dallas Sumo Club',
+    file: 'clips/club.mp4', yt: 'HMOuQ4-NqJw', start: 0, end: 45, img: ['img/club_garden.jpg', CLUB.bout], glyph: '稽古', credit: 'Dallas Sumo Club',
     notes: 'The club promo, about 20 seconds with sound. If the file won’t load, it plays the September 2025 practice from YouTube.'
+  },
+  {
+    type: 'moves', round: 3, label: 'Live move 3', moves: MOVES,
+    title: 'There’s one move left',
+    notes: 'Lead in: “That’s us at practice. Here’s us right now.” No vote this time, it’s whichever one they haven’t seen. Hit the button to show it, then Corey and Oscar do it slowly once and then full speed. Save the real fight for after the phone match.'
   },
   {
     type: 'rof', label: 'Q11: crying babies',
@@ -404,12 +417,16 @@ const DECK = [
   {
     type: 'match', label: 'Phone match',
     title: 'Pick a side', a: 'Corey', b: 'Oscar', end: 'Now let’s see the real one',
-    notes: 'Give everyone a few seconds to pick a side, then count down from three and start it. They tap as fast as they can. Sides are averaged, so a bigger side doesn’t win automatically. If the Wi-Fi is bad, push for them with the A key (Corey) and the L key (Oscar) on the projector laptop. When it ends, bring Corey and Oscar up for the finale.'
+    notes: 'Give everyone a few seconds to pick a side, then count down from three and start it. They tap as fast as they can. Sides are averaged, so a bigger side doesn’t win automatically. If the Wi-Fi is bad, push for them with the A key (Corey) and the L key (Oscar) on the projector laptop. When it ends, Corey and Oscar have their real match, right then. This is the big finish: salt, stare, the works. The crowd knows three moves by now, so ask them to call out which one ended it. Let people cheer before you go to the last slide.'
   },
   {
-    type: 'moves', round: 3, label: 'Live move 3: the finale', moves: MOVES,
-    title: 'There’s one move left',
-    notes: 'No vote this time, it’s whichever one they haven’t seen. Corey and Oscar face off for real: salt, stare, the works. Hit the button to show the move, then they go full speed. This is the big finish, so let people cheer before you move on.'
+    type: 'slide', layout: 'event', label: 'Rollertown',
+    title: 'Want to see 315 more of those?',
+    img: ['img/rollertown.jpg'], glyph: '東西', credit: 'Photo: Scott Fischer',
+    name: 'Rollertown Showdown',
+    body: ['East vs. West, with wrestlers from all over the world. The pros take 15 days to fight 15 matches. Here they do all 15 in one day.'],
+    src: 'https://www.dallassumoclub.org/rollertown',
+    notes: 'Go right into this while they’re still cheering for the fight. That’s 315 matches in one afternoon. Grand Sumo Breakdown called it “the best party disguised as a sumo tournament.” There’s food, a former pro teaching a class, and last year there was sumo karaoke. Ask who’s coming, then go to the last slide.'
   },
   {
     type: 'cta', label: 'Come train, Q&A',
